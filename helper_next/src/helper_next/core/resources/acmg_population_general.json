@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "reviewed_on": "2026-11-13",
+  "exception_source": "https://www.clinicalgenome.org/site/assets/files/3460/ba1_exception_list_07_30_2018.pdf",
+  "exception_policy": "Conservatively exclude the entire seven genes containing the nine listed alleles, avoiding assembly/HGVS/liftover assumptions. Every gene covered by the bundled CSpec snapshot is additionally excluded from general fallback.",
+  "excluded_genes": {
+    "HGNC:21497": "ACAD9",
+    "HGNC:4284": "GJB2",
+    "HGNC:4886": "HFE",
+    "HGNC:6998": "MEFV",
+    "HGNC:23352": "PIBF1",
+    "HGNC:90": "ACADS",
+    "HGNC:1122": "BTD"
+  },
+  "profile": {
+    "id": "clingen-svi-general-ba1-2018",
+    "validated": true,
+    "source": "https://pubmed.ncbi.nlm.nih.gov/30311383/",
+    "version": "2018+gnomad-joint-2025;helper-2026-11-13",
+    "policy_type": "GENERAL_ACMG",
+    "gnomad_releases": [
+      "4.1.1"
+    ],
+    "criteria": {
+      "BA1": {
+        "threshold": 0.05,
+        "operator": ">",
+        "metric": "FAF95",
+        "minimum_an": 2000,
+        "strength": "STAND_ALONE",
+        "exceptions_reviewed": true
+      }
+    },
+    "unavailable_criteria": {
+      "BS1": "Senza VCEP serve una soglia validata per la malattia basata su prevalenza, penetranza ed eterogeneità genetica/allelica.",
+      "PM2": "Senza VCEP serve una soglia di rarità validata per la malattia e dati valutabili; non esiste una soglia universale né un rapporto fisso con BS1."
+    },
+    "parameters": {
+      "scope": "General BA1 only, when no CSpec gene-specific rule and no known BA1 exception gene are present in the imported snapshot.",
+      "limitations": "BS1 and PM2 remain non-evaluable until a matching reviewed local disease profile is configured. The exception list is versioned and is not represented as exhaustive for newly discovered exceptions.",
+      "exception_source": "https://www.clinicalgenome.org/site/assets/files/3460/ba1_exception_list_07_30_2018.pdf",
+      "release_guidance": "https://www.clinicalgenome.org/site/assets/files/9445/june_2025_communication_to_clingen_vceps_from_clingen_vcep_review_committee.pdf"
+    }
+  }
+}

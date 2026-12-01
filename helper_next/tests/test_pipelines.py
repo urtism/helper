@@ -88,11 +88,11 @@ def test_delete_pipeline_removes_only_selected_file(tmp_path):
 
 def test_validation_reports_errors_and_preserves_legacy_steps_as_warnings():
     config = valid_pipeline()
-    config["workflow"].append("postannotation")
-    config["postannotation"] = {"workflow": []}
+    config["workflow"].append("cnv_annotation")
+    config["cnv_annotation"] = {"workflow": []}
     errors, warnings = validate_pipeline(config)
     assert errors == []
-    assert "postannotation" in warnings[0]
+    assert "cnv_annotation" in warnings[0]
 
     config["workflow"] = []
     errors, _ = validate_pipeline(config)

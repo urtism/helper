@@ -18,7 +18,7 @@ const stepLabels = {
   cnvcalling: "BAM, SAM, or CRAM files",
   postprocessing: "VCF files",
   annotation: "VCF and TSV files",
-  postannotation: "VCF and TSV files",
+  postannotation: "Annotated VCF files",
   directory: "Working directory",
 };
 

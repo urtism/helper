@@ -226,7 +226,9 @@ def test_phenotype_worksheet_browser(tmp_path, viewport):
     pvs1_response = dict(input=asdict(pvs1_sample), result=asdict(api.calculate_pvs1(pvs1_sample)), evaluation_id="b" * 32, evaluation_signature="s1")
     script = r"""
       const until=async f=>{for(let n=0;n<250;n++){if(f())return;await new Promise(r=>setTimeout(r,10));}throw Error('Timed out');};
-      const originalFetch=window.fetch.bind(window), requests=[],pvs1Requests=[], records=new Map();let stale=false,automaticPayload;
+      const originalFetch=window.fetch.bind(window), requests=[],pvs1Requests=[], records=new Map();let stale=false,automaticPayload,provisionalCase=false;
+      const specificPolicy={id:'synthetic-vcep',policy_type:'VCEP',panel_name:'Synthetic Hereditary Cancer and Cardiomyopathy Expert Panel',
+        cspec_id:'TEST',label:'SYNTH · Disease 1',version:'test-1',source:'https://example.test/cspec?version=test-1',criteria:['BA1','BS1','PM2']};
       const key=b=>JSON.stringify([b.transcript,b.interpretation_context.disease.identifier,b.interpretation_context.inheritance_modes]);
       const evaluate=criteria=>{
         const weights={SUPPORTING:1,MODERATE:2,STRONG:4,VERY_STRONG:8};
@@ -239,6 +241,10 @@ def test_phenotype_worksheet_browser(tmp_path, viewport):
         if(String(url)==='/api/acmg-calculator/pvs1/saved')return new Response('{"saved":null}',{status:200});
         if(String(url)==='/api/acmg-calculator/pvs1'){
           const b=JSON.parse(options.body);pvs1Requests.push(b);const result=structuredClone(__PVS1__);
+          if(b.annotation_id===8)Object.assign(result.result,{status:'NOT_EVALUABLE',applied_strength:null,calculated_strength:null,
+            reason:'Il frameshift sposta lo stop al codone 885, a valle dello stop fisiologico. La traduzione raggiunge la 3′ UTR.'});
+          if(b.annotation_id===8&&provisionalCase)Object.assign(result.result,{status:'REQUIRES_REVIEW',applied_strength:'SUPPORTING',
+            requires_review:true,reason:'Lo scenario di splicing rimuove il codone di inizio. L’avvio alternativo della traduzione è da verificare.'});
           if(b.strength_override){result.strength_override={strength:b.strength_override,automatic_status:result.result.status};
             result.result.applied_strength=b.strength_override==='NONE'?null:b.strength_override;}
           return new Response(JSON.stringify(result),{status:200});
@@ -248,9 +254,20 @@ def test_phenotype_worksheet_browser(tmp_path, viewport):
           if(route==='summaries')result={items:[]};
           if(route==='automatic')result=automaticPayload;
           if(route==='load')result={saved:records.get(key(b))||null,catalog:__CATALOG__,signature:'s1',needs_review:stale,
+            population_policy:b.interpretation_context.inheritance_modes[0]==='AUTOSOMAL_DOMINANT'&&b.interpretation_context.disease.identifier==='MONDO:1'?specificPolicy:{policy_type:'LOCAL_STANDARD'},
             pvs1:{strength:'VERY_STRONG',status:'ACTIVE',manual:false,revision:1,needs_review:false},splice:false,
             source_url:__SOURCE__,pm2_source_url:__PM2_SOURCE__};
           if(route==='preview')result=evaluate(b.criteria);
+          if(route==='evaluate')result={profile:{id:'synthetic-only',version:'test-1',source:'Synthetic testing policy'},
+            population_policy:{policy_type:'LOCAL_OVERRIDE'},
+            release:'synthetic',evidence:{joint:{af:0.002,ac:2000,an:1000000,grpmax_faf95:0.0015,grpmax_faf95_population:'nfe'}},
+            results:['BA1','BS1','PM2'].map(code=>({code,status:code==='BS1'?'MET':'NOT_MET',strength:code==='BA1'?'STAND_ALONE':code==='BS1'?'STRONG':'SUPPORTING',
+              metric:code==='PM2'?'AF':'FAF95',value:0.0015,population:'nfe',ac:1000,an:500000,threshold:0.001,operator:'>',reason:'Synthetic result',warnings:['QUALITÀ gnomAD: EXOMES · AS_VQSR']})),
+            criteria:[{code:'BS1',strength:'STRONG',origin:'POPULATION_EVALUATED',population_evidence_id:'c'.repeat(64),source:'Synthetic policy',note:'Synthetic result; avviso: QUALITÀ gnomAD: EXOMES · AS_VQSR'}],requires_review:false,warnings:['QUALITÀ gnomAD: EXOMES · AS_VQSR']};
+          if(route==='evaluate')result.frequency_chart={
+            datasets:['exomes','genomes','joint'].map(id=>({id,label:id,quality:Object.fromEntries(['BA1','BS1','PM2'].map(code=>[code,{status:id==='exomes'?'WARNING':'PASS',reason:id==='exomes'?'AS_VQSR':'Controlli superati'}]))})),
+            populations:[{id:'total',label:'TOT',full_label:'Totale del dataset',values:Object.fromEntries(['exomes','genomes','joint'].map(id=>[id,{af:.002,ac:2000,an:1000000}]))}],
+            thresholds:result.results.map(row=>({code:row.code,metric:row.metric,operator:row.operator,value:row.threshold,strength:row.strength,plottable:true}))};
           if(route==='save'){
             const saved={revision:(records.get(key(b))?.revision||0)+1,note:b.note,assessment:evaluate(b.criteria),
               identity:{gene:'HGNC:1',disease:b.interpretation_context.disease.identifier,transcript:b.transcript,inheritance:b.interpretation_context.inheritance_modes},saved_at:'2026-11-11'};
@@ -290,7 +307,13 @@ def test_phenotype_worksheet_browser(tmp_path, viewport):
       tx().value='7';tx().dispatchEvent(new Event('change'));inheritance().value='AUTOSOMAL_DOMINANT';inheritance().dispatchEvent(new Event('change'));
       await until(()=>shadow.querySelector('#classification-result')?.textContent==='Non valutata');
       await until(()=>shadow.querySelector('link[rel=stylesheet]')?.sheet);
+      const policyBadge=shadow.querySelector('.classification-dialog > [data-population-vcep="TEST"]');
+      const vcepVisibleOnMain=Boolean(policyBadge&&policyBadge.querySelector('svg')&&policyBadge.textContent.includes('Synthetic Hereditary')&&
+        policyBadge.textContent.includes('vtest-1')&&policyBadge.textContent.includes('BA1, BS1, PM2')&&
+        policyBadge.querySelector('a').href==='https://example.test/cspec?version=test-1');
       const initialAdvancedClosed=!shadow.querySelector('.classification-advanced').open;
+      const criterionReason=code=>shadow.querySelector(`#classification-reason-${code}`);
+      if(criterionReason('PS3').textContent!=='Da valutare manualmente.')throw Error('Manual criterion reason is missing');
       const switches=()=>[...shadow.querySelectorAll('[role="switch"][data-criterion-switch]')];
       const allCriteriaVisible=switches().length===26&&switches().every(item=>!item.checked);
       const pathogenic=shadow.querySelector('.classification-criteria-column[data-direction="PATHOGENIC"]');
@@ -329,7 +352,9 @@ def test_phenotype_worksheet_browser(tmp_path, viewport):
       shadow.querySelector('[data-criterion-switch="PVS1"]').click();
       await until(()=>shadow.querySelector('#classification-result')?.textContent==='Non valutata');
       const offRemovesEvidence=requests.filter(item=>item.route==='preview').at(-1).body.criteria.length===0;
+      if(criterionReason('PVS1').textContent!=='Disattivato nella scheda.')throw Error('Disabled criterion reason is missing');
       add('PVS1');await until(()=>shadow.querySelector('#classification-points')?.textContent==='+8 punti');
+      if(!criterionReason('PVS1').hidden)throw Error('An active criterion shows an inactive reason');
       const toggledEvidence=requests.filter(item=>item.route==='preview').at(-1).body.criteria[0];
       const togglePreservesDetails=toggledEvidence.origin==='PVS1_SAVED'&&toggledEvidence.pvs1_revision===1&&toggledEvidence.note==='toggle note'&&
         shadow.querySelector('[data-criterion="PVS1"] details').open&&shadow.querySelector('[aria-label="Nota PVS1"]').value==='toggle note';
@@ -363,6 +388,7 @@ def test_phenotype_worksheet_browser(tmp_path, viewport):
       inheritance().value='AUTOSOMAL_RECESSIVE';inheritance().dispatchEvent(new Event('change'));
       await until(()=>shadow.querySelector('#classification-result')?.textContent==='Non valutata');
       const recessiveRows=shadow.querySelectorAll('[data-criterion][data-active="true"]').length;
+      const vcepClearedOnContextChange=!shadow.querySelector('[data-population-vcep]');
       inheritance().value='AUTOSOMAL_DOMINANT';inheritance().dispatchEvent(new Event('change'));
       await until(()=>shadow.querySelector('#classification-result')?.textContent==='P');
       tx().value='8';tx().dispatchEvent(new Event('change'));inheritance().value='AUTOSOMAL_DOMINANT';inheritance().dispatchEvent(new Event('change'));
@@ -389,13 +415,15 @@ def test_phenotype_worksheet_browser(tmp_path, viewport):
       automaticPayload={items:[],context_ready:true,contexts:autoWorkspace.detail.interpretation_context,
         mains:[{gene:'SYNTH',annotation_id:7,transcript:'TX.1'}],automatic:[{annotation_id:7,context_id:autoContext.contexts[0].id,
           automatic:true,identity:{gene:'HGNC:1',disease:'MONDO:1',transcript:'TX.1',inheritance:['AUTOSOMAL_DOMINANT']},
-          assessment:evaluate([automaticCriterion]),pvs1:{status:'ACTIVE',reason:'Synthetic predicted LoF',applied_strength:'VERY_STRONG'}}]};
+          assessment:evaluate([automaticCriterion]),pvs1:{status:'ACTIVE',reason:'Synthetic predicted LoF',applied_strength:'VERY_STRONG'},
+          population:{results:[{code:'BS1',status:'NOT_MET',reason:'Frequenza 0.0015 sotto soglia. Dettagli nel profilo.'}]}}]};
       host.activeWorkspace=autoWorkspace.key;shadow.querySelector('.detail-panel').replaceWith(host.renderDetail(autoWorkspace));
       await host.loadClassifications(autoWorkspace,1);acmgSection().open=true;
       const automaticBadge=button('1').textContent,automaticOrigin=button('1').dataset.origin;
       const automaticHeader=acmgSection().querySelector('summary').innerText;
       const savesBeforeAutomaticEditing=requests.filter(r=>r.route==='save').length;
       button('1').click();await until(()=>shadow.querySelector('#classification-result')?.textContent==='LP');
+      if(criterionReason('BS1').textContent!=='Frequenza 0.0015 sotto soglia.')throw Error('Automatic population reason is not summarized');
       const automaticMainSelection=tx().value==='7'&&inheritance().value==='AUTOSOMAL_DOMINANT';
       const automaticPrefilled=shadow.querySelector('[data-criterion="PVS1"] select').value==='VERY_STRONG'&&shadow.querySelector('#classification-save-status').textContent.includes('automaticamente');
       const automaticStrength=shadow.querySelector('[aria-label="Strength PVS1"]');automaticStrength.value='STRONG';automaticStrength.dispatchEvent(new Event('change'));
@@ -429,7 +457,52 @@ def test_phenotype_worksheet_browser(tmp_path, viewport):
       tx().value='8';tx().dispatchEvent(new Event('change'));
       await until(()=>shadow.querySelector('#classification-result')?.textContent==='Non valutata');
       const tabsResetForNewContext=shadow.querySelector('[role="tablist"]').querySelectorAll('[role="tab"]').length===1&&!shadow.querySelector('#new-acmg-calculator');
+      openCriterion('BS1');await until(()=>shadow.querySelector('[data-population-apply="BS1"]')&&!shadow.querySelector('[data-population-apply="BS1"]').disabled);
+      const populationShowsThreeCriteria=shadow.querySelectorAll('#classification-panel-BS1 [data-population-criterion]').length===3;
+      const populationPanel=shadow.querySelector('#classification-panel-BS1');
+      const populationSheet=populationPanel.querySelector(':scope > .classification-criterion-sheet');
+      const populationTitle=populationSheet.querySelector('[data-criterion-sheet-title="BS1"]');
+      const populationMetadata=populationSheet.querySelector('[data-criterion-sheet-metadata="BS1"]');
+      const populationResult=populationSheet.querySelector('[data-population-criterion="BS1"]');
+      const populationChart=populationResult.querySelector('[data-af-chart="BS1"]');
+      const populationUnifiedTitle=populationTitle.textContent.includes('BS1')&&populationTitle.textContent.includes('Soddisfatto')&&populationTitle.textContent.includes('Strong')
+        &&!populationPanel.textContent.includes('Valutazione automatica')&&!populationResult.querySelector(':scope > strong');
+      const titleWarning=populationTitle.querySelector('[data-population-warning="BS1"]');
+      const populationWarningAtTitle=!titleWarning.hidden&&titleWarning.title.includes('AS_VQSR')&&!populationResult.querySelector('[data-population-warning="BS1"]');
+      const populationMetadataCollapsed=!populationMetadata.open&&populationMetadata.querySelector('[aria-label="Fonte BS1 nella scheda"]')&&populationMetadata.querySelector('[aria-label="Nota BS1 nella scheda"]');
+      const populationLayoutOrder=[tx(),populationTitle,populationSheet.querySelector('.classification-criterion-fields'),populationMetadata,populationResult.querySelector(':scope > p'),populationChart]
+        .every((element,index,all)=>index===0||Boolean(all[index-1].compareDocumentPosition(element)&Node.DOCUMENT_POSITION_FOLLOWING));
+      const populationChartInsideSheet=populationChart.closest('.classification-criterion-sheet')===populationSheet&&!populationPanel.querySelector('[data-population-vcep]');
+      const populationFitsDialog=shadow.querySelector('#acmg-classification').scrollWidth<=shadow.querySelector('#acmg-classification').clientWidth+2;
+      const vcepRemovedForLocalPolicy=!shadow.querySelector('[data-population-vcep]');
+      shadow.querySelector('[data-population-apply="BS1"]').click();await until(()=>shadow.querySelector('#classification-points')?.textContent==='-4 punti');
+      const populationApplied=requests.filter(r=>r.route==='preview').at(-1).body.criteria[0].origin==='POPULATION_EVALUATED'&&
+        shadow.querySelector('#classification-main-tab').getAttribute('aria-selected')==='true';
+      const importedWarning=shadow.querySelector('[data-criterion-warning="BS1"]');
+      if(importedWarning.hidden||!importedWarning.title.includes('AS_VQSR'))throw Error('Imported criterion retains warning symbol on the main sheet');
+      const populationStrength=shadow.querySelector('[aria-label="Strength BS1"]');populationStrength.value='SUPPORTING';populationStrength.dispatchEvent(new Event('change'));
+      await until(()=>shadow.querySelector('#classification-points')?.textContent==='-1 punti');
+      if(!importedWarning.hidden)throw Error('Manual strength removes the population-evaluated warning binding');
+      const editedPopulation=requests.filter(r=>r.route==='preview').at(-1).body.criteria[0];
+      const populationOverrideIsManual=editedPopulation.origin==='MANUAL'&&!editedPopulation.population_evidence_id;
+      if(criterionReason('PM2').textContent!=='Synthetic result')throw Error('Population reason is missing on the main worksheet');
+      openCriterion('PVS1');await until(()=>shadow.querySelector('#new-acmg-summary'));
+      shadow.querySelector('#classification-main-tab').click();
+      if(criterionReason('PVS1').textContent!=='Il frameshift sposta lo stop al codone 885, a valle dello stop fisiologico.'||
+         !criterionReason('PVS1').title.includes('3′ UTR'))throw Error('PVS1 reason is missing or not summarized on the main worksheet');
+      provisionalCase=true;
+      openCriterion('PVS1');
+      [...shadow.querySelectorAll('#new-acmg-calculator button')].find(node=>node.textContent==='Valuta PVS1').click();
+      await until(()=>shadow.querySelector('.pvs1-review-warning')?.textContent.includes('+1 punto'));
+      shadow.querySelector('#new-acmg-apply').click();
+      await until(()=>shadow.querySelector('#classification-points')?.textContent==='0 punti');
+      if(!shadow.querySelector('[data-criterion-switch="PVS1"]').checked||
+         criterionReason('PVS1').textContent!=='Da rivalutare · Lo scenario di splicing rimuove il codone di inizio.')
+        throw Error('Provisional PVS1 must be active and explain its review warning');
       return {separateSection,initialHeader,savedHeader,headerUsesClinvarStyle,multiHeader,sectionStayedOpen,fallbackAssociations,
+        vcepVisibleOnMain,vcepClearedOnContextChange,vcepRemovedForLocalPolicy,
+        populationShowsThreeCriteria,populationApplied,populationOverrideIsManual,
+        populationUnifiedTitle,populationWarningAtTitle,populationMetadataCollapsed:Boolean(populationMetadataCollapsed),populationLayoutOrder,populationChartInsideSheet,populationFitsDialog,
         criterionOpensWithoutActivation,noDuplicateCriterionTabs,keyboardSwitchesCriterionTabs,criterionDraftPreserved,criterionEditsSynchronized,classificationDraftIntact,
         tabsLockedWhileSaving,
         pvs1EmbeddedWithoutModal:Boolean(pvs1EmbeddedWithoutModal),pvs1SelectionLocked,pvs1OpenedOnce,pvs1AppliedToClassification,tabsResetForNewContext,
@@ -466,6 +539,10 @@ def test_phenotype_worksheet_browser(tmp_path, viewport):
     assert output["tabsLockedWhileSaving"]
     assert output["pvs1EmbeddedWithoutModal"] and output["pvs1SelectionLocked"] and output["pvs1OpenedOnce"]
     assert output["pvs1AppliedToClassification"] and output["tabsResetForNewContext"]
+    assert output["populationShowsThreeCriteria"] and output["populationApplied"] and output["populationOverrideIsManual"]
+    assert output["populationUnifiedTitle"] and output["populationWarningAtTitle"] and output["populationMetadataCollapsed"]
+    assert output["populationLayoutOrder"] and output["populationChartInsideSheet"] and output["populationFitsDialog"]
+    assert output["vcepVisibleOnMain"] and output["vcepClearedOnContextChange"] and output["vcepRemovedForLocalPolicy"]
     assert output["separateSection"] and "Non valutata" in output["initialHeader"]
     assert output["headerUsesClinvarStyle"] and "P" in output["savedHeader"] and "Non valutata" in output["savedHeader"]
     assert "P" in output["multiHeader"] and "LB" in output["multiHeader"]

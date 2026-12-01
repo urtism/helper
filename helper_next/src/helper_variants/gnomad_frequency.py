@@ -435,6 +435,9 @@ def _needs_region_coverage(result):
             or coverage.get("minimum_mean") != MIN_MEAN_COVERAGE
             or coverage.get("minimum_over_20") != MIN_OVER_20):
         return True
+    if any(row.get("available") and row.get("status") != "ADEQUATE" and "locus" not in row
+           for row in (coverage.get("datasets") or {}).values()):
+        return True
     if coverage.get("status") != "ERROR":
         return False
     try:
@@ -482,6 +485,8 @@ def _summarize_region_coverage(rows, context):
         by_position[position] = (mean, over_20)
     passing = {p for p, (m, f) in by_position.items() if m >= MIN_MEAN_COVERAGE and f >= MIN_OVER_20}
     locus = set(range(context["locus_start"], context["locus_stop"] + 1))
+    focal = [by_position[position] for position in sorted(locus & by_position.keys())]
+    locus_status = "INCOMPLETE" if len(focal) < len(locus) else "ADEQUATE" if locus <= passing else "LOW"
     status = ("UNAVAILABLE" if not by_position else "INCOMPLETE" if len(by_position) != expected
               else "ADEQUATE" if len(passing) == expected else "LOW")
     return {
@@ -491,8 +496,14 @@ def _summarize_region_coverage(rows, context):
         "mean_min": min((m for m, _ in by_position.values()), default=None),
         "over_20_min": min((f for _, f in by_position.values()), default=None),
         "fraction_bases_adequate": len(passing) / expected,
-        "locus_status": "INCOMPLETE" if not locus <= by_position.keys() else
-                        "ADEQUATE" if locus <= passing else "LOW",
+        "locus_status": locus_status,
+        "locus": dict(status=locus_status, available=bool(focal), adequate=locus_status == "ADEQUATE",
+                      start=context["locus_start"], stop=context["locus_stop"],
+                      positions_evaluated=len(focal), positions_expected=len(locus),
+                      fraction_bases_adequate=len(locus & passing) / len(locus),
+                      mean=sum(mean for mean, _ in focal) / len(focal) if focal else None,
+                      mean_min=min((mean for mean, _ in focal), default=None),
+                      over_20_min=min((fraction for _, fraction in focal), default=None)),
     }
 
 
@@ -883,8 +894,8 @@ def _coverage(raw):
             "available": False, "adequate": False,
             "minimum_mean": MIN_MEAN_COVERAGE, "minimum_over_20": MIN_OVER_20,
         }
-    mean = _number(raw.get("mean"))
-    over_20 = _number(raw.get("over_20"))
+    mean = None if isinstance(raw.get("mean"), bool) else _number(raw.get("mean"))
+    over_20 = None if isinstance(raw.get("over_20"), bool) else _number(raw.get("over_20"))
     return {
         "available": mean is not None or over_20 is not None,
         "mean": mean, "median": _number(raw.get("median")), "over_20": over_20,

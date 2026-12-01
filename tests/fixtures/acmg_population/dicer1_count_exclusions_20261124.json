@@ -1,0 +1,5536 @@
+{
+  "description": "Public gnomAD replay of 15 DICER1 population-count exclusions. Only disjoint ancestry count rows and evaluator inputs retained; overlapping/sex tables and quality metrics omitted. No patient/sample metadata; not independent clinical validation.",
+  "cases": [
+    {
+      "identity": {
+        "assembly": "GRCh37",
+        "chromosome": "14",
+        "position": 95556747,
+        "reference": "A",
+        "alternate": "T",
+        "gene": "HGNC:17098",
+        "disease": "MONDO:0100216",
+        "inheritance": [
+          "AUTOSOMAL_DOMINANT"
+        ]
+      },
+      "packet": {
+        "status": "AVAILABLE",
+        "source_id": "gnomad_frequency",
+        "data": {
+          "alternate": "T",
+          "availability": "AVAILABLE",
+          "chromosome": "14",
+          "error": "",
+          "filters": [],
+          "flags": [],
+          "position": 95090410,
+          "reference": "A",
+          "reference_build": "GRCh38",
+          "release": "4.1.1",
+          "retrieval_status": "FOUND",
+          "source_url": "https://gnomad.broadinstitute.org/variant/14-95090410-A-T?dataset=gnomad_r4",
+          "status": "observed",
+          "variant_flags": [
+            "segdup"
+          ],
+          "datasets": {
+            "exomes": {
+              "ac": 1089142,
+              "ac_hemi": 0,
+              "ac_hom": 452018,
+              "af": 0.8271240038214374,
+              "an": 1316782,
+              "coverage": {
+                "adequate": false,
+                "available": true,
+                "mean": 27.587342173919588,
+                "median": null,
+                "minimum_mean": 20.0,
+                "minimum_over_20": 0.8,
+                "over_20": 0.47536825515393044,
+                "scope": "site",
+                "dataset": "exomes",
+                "coverage_index": "gnomad_v4_exome_coverage",
+                "coverage_release": "4.0",
+                "frequency_release": "4.1.1",
+                "source": "https://github.com/broadinstitute/gnomad-browser/blob/main/graphql-api/src/queries/coverage-queries.ts",
+                "reference_build": "GRCh38",
+                "chromosome": "14",
+                "position": 95090410
+              },
+              "filters": [],
+              "flags": [],
+              "grpmax_faf95": 0.9482757500000004,
+              "grpmax_faf95_population": "eas",
+              "presence": "PRESENT",
+              "populations": [
+                {
+                  "ac": 46555,
+                  "ac_hemi": 0,
+                  "ac_hom": 19535,
+                  "af": 0.8381341590753609,
+                  "an": 55546,
+                  "id": "remaining"
+                },
+                {
+                  "ac": 39952,
+                  "ac_hemi": 0,
+                  "ac_hom": 18212,
+                  "af": 0.9103171709806781,
+                  "an": 43888,
+                  "id": "amr"
+                },
+                {
+                  "ac": 41981,
+                  "ac_hemi": 0,
+                  "ac_hom": 17002,
+                  "af": 0.8079173241984527,
+                  "an": 51962,
+                  "id": "fin"
+                },
+                {
+                  "ac": 3279,
+                  "ac_hemi": 0,
+                  "ac_hom": 1398,
+                  "af": 0.8472868217054264,
+                  "an": 3870,
+                  "id": "mid"
+                },
+                {
+                  "ac": 796106,
+                  "ac_hemi": 0,
+                  "ac_hom": 322017,
+                  "af": 0.8084297023831284,
+                  "an": 984756,
+                  "id": "nfe"
+                },
+                {
+                  "ac": 76282,
+                  "ac_hemi": 0,
+                  "ac_hom": 35352,
+                  "af": 0.9249666545410452,
+                  "an": 82470,
+                  "id": "sas"
+                },
+                {
+                  "ac": 20196,
+                  "ac_hemi": 0,
+                  "ac_hom": 8099,
+                  "af": 0.8005390835579514,
+                  "an": 25228,
+                  "id": "asj"
+                },
+                {
+                  "ac": 37098,
+                  "ac_hemi": 0,
+                  "ac_hom": 17736,
+                  "af": 0.9564298236568011,
+                  "an": 38788,
+                  "id": "eas"
+                },
+                {
+                  "ac": 27693,
+                  "ac_hemi": 0,
+                  "ac_hom": 12667,
+                  "af": 0.9147453260223294,
+                  "an": 30274,
+                  "id": "afr"
+                }
+              ]
+            },
+            "genomes": {
+              "ac": 130301,
+              "ac_hemi": 0,
+              "ac_hom": 55908,
+              "af": 0.855779587547616,
+              "an": 152260,
+              "coverage": {
+                "adequate": true,
+                "available": true,
+                "mean": 32.88323896125631,
+                "median": null,
+                "minimum_mean": 20.0,
+                "minimum_over_20": 0.8,
+                "over_20": 0.94104767,
+                "scope": "site",
+                "dataset": "genomes",
+                "coverage_index": "gnomad_v3_genome_coverage",
+                "coverage_release": "3.0.1",
+                "frequency_release": "4.1.1",
+                "source": "https://github.com/broadinstitute/gnomad-browser/blob/main/graphql-api/src/queries/coverage-queries.ts",
+                "reference_build": "GRCh38",
+                "chromosome": "14",
+                "position": 95090410
+              },
+              "filters": [],
+              "flags": [],
+              "grpmax_faf95": 0.936960350000005,
+              "grpmax_faf95_population": "eas",
+              "presence": "PRESENT",
+              "populations": [
+                {
+                  "ac": 1752,
+                  "ac_hemi": 0,
+                  "ac_hom": 733,
+                  "af": 0.8295454545454546,
+                  "an": 2112,
+                  "id": "remaining"
+                },
+                {
+                  "ac": 13319,
+                  "ac_hemi": 0,
+                  "ac_hom": 5812,
+                  "af": 0.8708643912645482,
+                  "an": 15294,
+                  "id": "amr"
+                },
+                {
+                  "ac": 8592,
+                  "ac_hemi": 0,
+                  "ac_hom": 3486,
+                  "af": 0.8107190035855821,
+                  "an": 10598,
+                  "id": "fin"
+                },
+                {
+                  "ac": 753,
+                  "ac_hemi": 0,
+                  "ac_hom": 311,
+                  "af": 0.8256578947368421,
+                  "an": 912,
+                  "id": "ami"
+                },
+                {
+                  "ac": 4984,
+                  "ac_hemi": 0,
+                  "ac_hom": 2390,
+                  "af": 0.9591993841416474,
+                  "an": 5196,
+                  "id": "eas"
+                },
+                {
+                  "ac": 241,
+                  "ac_hemi": 0,
+                  "ac_hom": 101,
+                  "af": 0.8197278911564626,
+                  "an": 294,
+                  "id": "mid"
+                },
+                {
+                  "ac": 4494,
+                  "ac_hemi": 0,
+                  "ac_hom": 2093,
+                  "af": 0.9308202154101077,
+                  "an": 4828,
+                  "id": "sas"
+                },
+                {
+                  "ac": 2796,
+                  "ac_hemi": 0,
+                  "ac_hom": 1135,
+                  "af": 0.805763688760807,
+                  "an": 3470,
+                  "id": "asj"
+                },
+                {
+                  "ac": 38019,
+                  "ac_hemi": 0,
+                  "ac_hom": 17372,
+                  "af": 0.9147978825794033,
+                  "an": 41560,
+                  "id": "afr"
+                },
+                {
+                  "ac": 55351,
+                  "ac_hemi": 0,
+                  "ac_hom": 22475,
+                  "af": 0.8140331784222601,
+                  "an": 67996,
+                  "id": "nfe"
+                }
+              ]
+            },
+            "joint": {
+              "ac": 1219443,
+              "ac_hemi": 0,
+              "ac_hom": 507926,
+              "af": 0.8300940340711838,
+              "an": 1469042,
+              "coverage": {
+                "available": true,
+                "adequate": false,
+                "scope": "site",
+                "method": "ALL_COMPONENTS",
+                "mean": null,
+                "components": {
+                  "exomes": {
+                    "adequate": false,
+                    "available": true,
+                    "mean": 27.587342173919588,
+                    "median": null,
+                    "minimum_mean": 20.0,
+                    "minimum_over_20": 0.8,
+                    "over_20": 0.47536825515393044,
+                    "scope": "site",
+                    "dataset": "exomes",
+                    "coverage_index": "gnomad_v4_exome_coverage",
+                    "coverage_release": "4.0",
+                    "frequency_release": "4.1.1",
+                    "source": "https://github.com/broadinstitute/gnomad-browser/blob/main/graphql-api/src/queries/coverage-queries.ts",
+                    "reference_build": "GRCh38",
+                    "chromosome": "14",
+                    "position": 95090410
+                  },
+                  "genomes": {
+                    "adequate": true,
+                    "available": true,
+                    "mean": 32.88323896125631,
+                    "median": null,
+                    "minimum_mean": 20.0,
+                    "minimum_over_20": 0.8,
+                    "over_20": 0.94104767,
+                    "scope": "site",
+                    "dataset": "genomes",
+                    "coverage_index": "gnomad_v3_genome_coverage",
+                    "coverage_release": "3.0.1",
+                    "frequency_release": "4.1.1",
+                    "source": "https://github.com/broadinstitute/gnomad-browser/blob/main/graphql-api/src/queries/coverage-queries.ts",
+                    "reference_build": "GRCh38",
+                    "chromosome": "14",
+                    "position": 95090410
+                  }
+                },
+                "source": "https://github.com/broadinstitute/gnomad-browser/blob/main/graphql-api/src/queries/coverage-queries.ts",
+                "reference_build": "GRCh38",
+                "chromosome": "14",
+                "position": 95090410,
+                "frequency_release": "4.1.1"
+              },
+              "filters": [],
+              "flags": [],
+              "grpmax_faf95": 0.9490979400000003,
+              "grpmax_faf95_population": "eas",
+              "presence": "PRESENT",
+              "populations": [
+                {
+                  "ac": 48307,
+                  "ac_hemi": 0,
+                  "ac_hom": 20268,
+                  "af": 0.8378195566963821,
+                  "an": 57658,
+                  "id": "remaining"
+                },
+                {
+                  "ac": 53271,
+                  "ac_hemi": 0,
+                  "ac_hom": 24024,
+                  "af": 0.9001216586124159,
+                  "an": 59182,
+                  "id": "amr"
+                },
+                {
+                  "ac": 50573,
+                  "ac_hemi": 0,
+                  "ac_hom": 20488,
+                  "af": 0.8083919437340154,
+                  "an": 62560,
+                  "id": "fin"
+                },
+                {
+                  "ac": 753,
+                  "ac_hemi": 0,
+                  "ac_hom": 311,
+                  "af": 0.8256578947368421,
+                  "an": 912,
+                  "id": "ami"
+                },
+                {
+                  "ac": 42082,
+                  "ac_hemi": 0,
+                  "ac_hom": 20126,
+                  "af": 0.9567570025463805,
+                  "an": 43984,
+                  "id": "eas"
+                },
+                {
+                  "ac": 3520,
+                  "ac_hemi": 0,
+                  "ac_hom": 1499,
+                  "af": 0.8453410182516811,
+                  "an": 4164,
+                  "id": "mid"
+                },
+                {
+                  "ac": 80776,
+                  "ac_hemi": 0,
+                  "ac_hom": 37445,
+                  "af": 0.9252903846594424,
+                  "an": 87298,
+                  "id": "sas"
+                },
+                {
+                  "ac": 22992,
+                  "ac_hemi": 0,
+                  "ac_hom": 9234,
+                  "af": 0.8011708132970938,
+                  "an": 28698,
+                  "id": "asj"
+                },
+                {
+                  "ac": 65712,
+                  "ac_hemi": 0,
+                  "ac_hom": 30039,
+                  "af": 0.9147757329398335,
+                  "an": 71834,
+                  "id": "afr"
+                },
+                {
+                  "ac": 851457,
+                  "ac_hemi": 0,
+                  "ac_hom": 344492,
+                  "af": 0.8087916242381872,
+                  "an": 1052752,
+                  "id": "nfe"
+                },
+                {
+                  "ac": 1219443,
+                  "ac_hemi": 0,
+                  "ac_hom": 507926,
+                  "af": 0.8300940340711838,
+                  "an": 1469042,
+                  "id": ""
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "identity": {
+        "assembly": "GRCh37",
+        "chromosome": "14",
+        "position": 95566068,
+        "reference": "TACACACACACACAC",
+        "alternate": "T",
+        "gene": "HGNC:17098",
+        "disease": "MONDO:0100216",
+        "inheritance": [
+          "AUTOSOMAL_DOMINANT"
+        ]
+      },
+      "packet": {
+        "status": "AVAILABLE",
+        "source_id": "gnomad_frequency",
+        "data": {
+          "alternate": "T",
+          "availability": "AVAILABLE",
+          "chromosome": "14",
+          "error": "",
+          "filters": [],
+          "flags": [],
+          "position": 95099731,
+          "reference": "TACACACACACACAC",
+          "reference_build": "GRCh38",
+          "release": "4.1.1",
+          "retrieval_status": "FOUND",
+          "source_url": "https://gnomad.broadinstitute.org/variant/14-95099731-TACACACACACACAC-T?dataset=gnomad_r4",
+          "status": "observed",
+          "variant_flags": [
+            "lcr"
+          ],
+          "datasets": {
+            "exomes": {
+              "ac": 77981,
+              "ac_hemi": 0,
+              "ac_hom": 346,
+              "af": 0.0747451336730273,
+              "an": 1043292,
+              "coverage": {
+                "adequate": true,
+                "available": true,
+                "mean": 30.463430317109175,
+                "median": null,
+                "minimum_mean": 20.0,
+                "minimum_over_20": 0.8,
+                "over_20": 0.83206853574883
+              },
+              "filters": [],
+              "flags": [],
+              "grpmax_faf95": 0.07542276,
+              "grpmax_faf95_population": "nfe",
+              "presence": "PRESENT",
+              "populations": [
+                {
+                  "ac": 3002,
+                  "ac_hemi": 0,
+                  "ac_hom": 11,
+                  "af": 0.07383540754587044,
+                  "an": 40658,
+                  "id": "remaining"
+                },
+                {
+                  "ac": 1075,
+                  "ac_hemi": 0,
+                  "ac_hom": 6,
+                  "af": 0.06301289566236812,
+                  "an": 17060,
+                  "id": "amr"
+                },
+                {
+                  "ac": 3121,
+                  "ac_hemi": 0,
+                  "ac_hom": 23,
+                  "af": 0.1327181493451267,
+                  "an": 23516,
+                  "id": "fin"
+                },
+                {
+                  "ac": 179,
+                  "ac_hemi": 0,
+                  "ac_hom": 6,
+                  "af": 0.05076574021554169,
+                  "an": 3526,
+                  "id": "mid"
+                },
+                {
+                  "ac": 65283,
+                  "ac_hemi": 0,
+                  "ac_hom": 272,
+                  "af": 0.07591081818985204,
+                  "an": 859996,
+                  "id": "nfe"
+                },
+                {
+                  "ac": 1466,
+                  "ac_hemi": 0,
+                  "ac_hom": 9,
+                  "af": 0.03461629279811098,
+                  "an": 42350,
+                  "id": "sas"
+                },
+                {
+                  "ac": 2238,
+                  "ac_hemi": 0,
+                  "ac_hom": 14,
+                  "af": 0.1425659319658555,
+                  "an": 15698,
+                  "id": "asj"
+                },
+                {
+                  "ac": 1354,
+                  "ac_hemi": 0,
+                  "ac_hom": 5,
+                  "af": 0.07328426066248106,
+                  "an": 18476,
+                  "id": "eas"
+                },
+                {
+                  "ac": 263,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.011948028348173724,
+                  "an": 22012,
+                  "id": "afr"
+                }
+              ]
+            },
+            "genomes": {
+              "ac": 7206,
+              "ac_hemi": 0,
+              "ac_hom": 235,
+              "af": 0.2850700213624496,
+              "an": 25278,
+              "coverage": {
+                "adequate": false,
+                "available": true,
+                "mean": 4.3096147945664,
+                "median": null,
+                "minimum_mean": 20.0,
+                "minimum_over_20": 0.8,
+                "over_20": 0.124836124
+              },
+              "filters": [],
+              "flags": [],
+              "grpmax_faf95": 0.42139392999996744,
+              "grpmax_faf95_population": "eas",
+              "presence": "PRESENT",
+              "populations": [
+                {
+                  "ac": 119,
+                  "ac_hemi": 0,
+                  "ac_hom": 5,
+                  "af": 0.30512820512820515,
+                  "an": 390,
+                  "id": "remaining"
+                },
+                {
+                  "ac": 590,
+                  "ac_hemi": 0,
+                  "ac_hom": 16,
+                  "af": 0.32065217391304346,
+                  "an": 1840,
+                  "id": "amr"
+                },
+                {
+                  "ac": 749,
+                  "ac_hemi": 0,
+                  "ac_hom": 28,
+                  "af": 0.310530679933665,
+                  "an": 2412,
+                  "id": "fin"
+                },
+                {
+                  "ac": 71,
+                  "ac_hemi": 0,
+                  "ac_hom": 6,
+                  "af": 0.4863013698630137,
+                  "an": 146,
+                  "id": "ami"
+                },
+                {
+                  "ac": 188,
+                  "ac_hemi": 0,
+                  "ac_hom": 4,
+                  "af": 0.47715736040609136,
+                  "an": 394,
+                  "id": "eas"
+                },
+                {
+                  "ac": 11,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.21153846153846154,
+                  "an": 52,
+                  "id": "mid"
+                },
+                {
+                  "ac": 112,
+                  "ac_hemi": 0,
+                  "ac_hom": 3,
+                  "af": 0.22950819672131148,
+                  "an": 488,
+                  "id": "sas"
+                },
+                {
+                  "ac": 328,
+                  "ac_hemi": 0,
+                  "ac_hom": 17,
+                  "af": 0.4581005586592179,
+                  "an": 716,
+                  "id": "asj"
+                },
+                {
+                  "ac": 472,
+                  "ac_hemi": 0,
+                  "ac_hom": 5,
+                  "af": 0.07677293428757319,
+                  "an": 6148,
+                  "id": "afr"
+                },
+                {
+                  "ac": 4566,
+                  "ac_hemi": 0,
+                  "ac_hom": 151,
+                  "af": 0.3597541758588087,
+                  "an": 12692,
+                  "id": "nfe"
+                }
+              ]
+            },
+            "joint": {
+              "ac": 85187,
+              "ac_hemi": 0,
+              "ac_hom": 581,
+              "af": 0.07972056112374482,
+              "an": 1068570,
+              "coverage": {
+                "adequate": false,
+                "available": false,
+                "minimum_mean": 20.0,
+                "minimum_over_20": 0.8
+              },
+              "filters": [
+                "discrepant_frequencies"
+              ],
+              "flags": [],
+              "grpmax_faf95": 0.08457360000000001,
+              "grpmax_faf95_population": "amr",
+              "presence": "PRESENT",
+              "populations": [
+                {
+                  "ac": 3121,
+                  "ac_hemi": 0,
+                  "ac_hom": 16,
+                  "af": 0.07603293704930812,
+                  "an": 41048,
+                  "id": "remaining"
+                },
+                {
+                  "ac": 1665,
+                  "ac_hemi": 0,
+                  "ac_hom": 22,
+                  "af": 0.0880952380952381,
+                  "an": 18900,
+                  "id": "amr"
+                },
+                {
+                  "ac": 3870,
+                  "ac_hemi": 0,
+                  "ac_hom": 51,
+                  "af": 0.14925948781240359,
+                  "an": 25928,
+                  "id": "fin"
+                },
+                {
+                  "ac": 71,
+                  "ac_hemi": 0,
+                  "ac_hom": 6,
+                  "af": 0.4863013698630137,
+                  "an": 146,
+                  "id": "ami"
+                },
+                {
+                  "ac": 1542,
+                  "ac_hemi": 0,
+                  "ac_hom": 9,
+                  "af": 0.08171701112877583,
+                  "an": 18870,
+                  "id": "eas"
+                },
+                {
+                  "ac": 190,
+                  "ac_hemi": 0,
+                  "ac_hom": 6,
+                  "af": 0.05310229178311906,
+                  "an": 3578,
+                  "id": "mid"
+                },
+                {
+                  "ac": 1578,
+                  "ac_hemi": 0,
+                  "ac_hom": 12,
+                  "af": 0.03683645361594846,
+                  "an": 42838,
+                  "id": "sas"
+                },
+                {
+                  "ac": 2566,
+                  "ac_hemi": 0,
+                  "ac_hom": 31,
+                  "af": 0.1563299622273669,
+                  "an": 16414,
+                  "id": "asj"
+                },
+                {
+                  "ac": 735,
+                  "ac_hemi": 0,
+                  "ac_hom": 5,
+                  "af": 0.026100852272727272,
+                  "an": 28160,
+                  "id": "afr"
+                },
+                {
+                  "ac": 69849,
+                  "ac_hemi": 0,
+                  "ac_hom": 423,
+                  "af": 0.0800389142511413,
+                  "an": 872688,
+                  "id": "nfe"
+                },
+                {
+                  "ac": 85187,
+                  "ac_hemi": 0,
+                  "ac_hom": 581,
+                  "af": 0.07972056112374482,
+                  "an": 1068570,
+                  "id": ""
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "identity": {
+        "assembly": "GRCh37",
+        "chromosome": "14",
+        "position": 95579534,
+        "reference": "C",
+        "alternate": "T",
+        "gene": "HGNC:17098",
+        "disease": "MONDO:0100216",
+        "inheritance": [
+          "AUTOSOMAL_DOMINANT"
+        ]
+      },
+      "packet": {
+        "status": "AVAILABLE",
+        "source_id": "gnomad_frequency",
+        "data": {
+          "alternate": "T",
+          "availability": "AVAILABLE",
+          "chromosome": "14",
+          "error": "",
+          "filters": [],
+          "flags": [],
+          "position": 95113197,
+          "reference": "C",
+          "reference_build": "GRCh38",
+          "release": "4.1.1",
+          "retrieval_status": "FOUND",
+          "source_url": "https://gnomad.broadinstitute.org/variant/14-95113197-C-T?dataset=gnomad_r4",
+          "status": "observed",
+          "variant_flags": [],
+          "datasets": {
+            "exomes": {
+              "ac": 14619,
+              "ac_hemi": 0,
+              "ac_hom": 104,
+              "af": 0.010004297625630272,
+              "an": 1461272,
+              "coverage": {
+                "adequate": true,
+                "available": true,
+                "mean": 33.298152944057506,
+                "median": null,
+                "minimum_mean": 20.0,
+                "minimum_over_20": 0.8,
+                "over_20": 0.9813255954262073,
+                "scope": "site",
+                "dataset": "exomes",
+                "coverage_index": "gnomad_v4_exome_coverage",
+                "coverage_release": "4.0",
+                "frequency_release": "4.1.1",
+                "source": "https://github.com/broadinstitute/gnomad-browser/blob/main/graphql-api/src/queries/coverage-queries.ts",
+                "reference_build": "GRCh38",
+                "chromosome": "14",
+                "position": 95113197
+              },
+              "filters": [],
+              "flags": [],
+              "grpmax_faf95": 0.013955679999999929,
+              "grpmax_faf95_population": "mid",
+              "presence": "PRESENT",
+              "populations": [
+                {
+                  "ac": 638,
+                  "ac_hemi": 0,
+                  "ac_hom": 6,
+                  "af": 0.01056886326740218,
+                  "an": 60366,
+                  "id": "remaining"
+                },
+                {
+                  "ac": 304,
+                  "ac_hemi": 0,
+                  "ac_hom": 1,
+                  "af": 0.006797245326893838,
+                  "an": 44724,
+                  "id": "amr"
+                },
+                {
+                  "ac": 1379,
+                  "ac_hemi": 0,
+                  "ac_hom": 18,
+                  "af": 0.025818168201902195,
+                  "an": 53412,
+                  "id": "fin"
+                },
+                {
+                  "ac": 96,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.01664932362122789,
+                  "an": 5766,
+                  "id": "mid"
+                },
+                {
+                  "ac": 11003,
+                  "ac_hemi": 0,
+                  "ac_hom": 58,
+                  "af": 0.009899377768820784,
+                  "an": 1111484,
+                  "id": "nfe"
+                },
+                {
+                  "ac": 253,
+                  "ac_hemi": 0,
+                  "ac_hom": 1,
+                  "af": 0.0029333333333333334,
+                  "an": 86250,
+                  "id": "sas"
+                },
+                {
+                  "ac": 905,
+                  "ac_hemi": 0,
+                  "ac_hom": 20,
+                  "af": 0.034639822399142615,
+                  "an": 26126,
+                  "id": "asj"
+                },
+                {
+                  "ac": 0,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.0,
+                  "an": 39682,
+                  "id": "eas"
+                },
+                {
+                  "ac": 41,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.0012252704560396868,
+                  "an": 33462,
+                  "id": "afr"
+                }
+              ]
+            },
+            "genomes": {
+              "ac": 1414,
+              "ac_hemi": 0,
+              "ac_hom": 15,
+              "af": 0.00928760033104318,
+              "an": 152246,
+              "coverage": {
+                "adequate": true,
+                "available": true,
+                "mean": 31.98179967085995,
+                "median": null,
+                "minimum_mean": 20.0,
+                "minimum_over_20": 0.8,
+                "over_20": 0.97846645,
+                "scope": "site",
+                "dataset": "genomes",
+                "coverage_index": "gnomad_v3_genome_coverage",
+                "coverage_release": "3.0.1",
+                "frequency_release": "4.1.1",
+                "source": "https://github.com/broadinstitute/gnomad-browser/blob/main/graphql-api/src/queries/coverage-queries.ts",
+                "reference_build": "GRCh38",
+                "chromosome": "14",
+                "position": 95113197
+              },
+              "filters": [],
+              "flags": [],
+              "grpmax_faf95": 0.010001759999999998,
+              "grpmax_faf95_population": "nfe",
+              "presence": "PRESENT",
+              "populations": [
+                {
+                  "ac": 18,
+                  "ac_hemi": 0,
+                  "ac_hom": 1,
+                  "af": 0.008522727272727272,
+                  "an": 2112,
+                  "id": "remaining"
+                },
+                {
+                  "ac": 87,
+                  "ac_hemi": 0,
+                  "ac_hom": 1,
+                  "af": 0.005685531303097634,
+                  "an": 15302,
+                  "id": "amr"
+                },
+                {
+                  "ac": 329,
+                  "ac_hemi": 0,
+                  "ac_hom": 5,
+                  "af": 0.031078783298696393,
+                  "an": 10586,
+                  "id": "fin"
+                },
+                {
+                  "ac": 23,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.025219298245614034,
+                  "an": 912,
+                  "id": "ami"
+                },
+                {
+                  "ac": 0,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.0,
+                  "an": 5186,
+                  "id": "eas"
+                },
+                {
+                  "ac": 8,
+                  "ac_hemi": 0,
+                  "ac_hom": 1,
+                  "af": 0.027210884353741496,
+                  "an": 294,
+                  "id": "mid"
+                },
+                {
+                  "ac": 11,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.0022812111157196184,
+                  "an": 4822,
+                  "id": "sas"
+                },
+                {
+                  "ac": 129,
+                  "ac_hemi": 0,
+                  "ac_hom": 4,
+                  "af": 0.03715437788018433,
+                  "an": 3472,
+                  "id": "asj"
+                },
+                {
+                  "ac": 85,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.002045924998796515,
+                  "an": 41546,
+                  "id": "afr"
+                },
+                {
+                  "ac": 724,
+                  "ac_hemi": 0,
+                  "ac_hom": 3,
+                  "af": 0.010644867233216691,
+                  "an": 68014,
+                  "id": "nfe"
+                }
+              ]
+            },
+            "joint": {
+              "ac": 16033,
+              "ac_hemi": 0,
+              "ac_hom": 119,
+              "af": 0.009936672537895456,
+              "an": 1613518,
+              "coverage": {
+                "available": true,
+                "adequate": true,
+                "scope": "site",
+                "method": "ALL_COMPONENTS",
+                "mean": null,
+                "components": {
+                  "exomes": {
+                    "adequate": true,
+                    "available": true,
+                    "mean": 33.298152944057506,
+                    "median": null,
+                    "minimum_mean": 20.0,
+                    "minimum_over_20": 0.8,
+                    "over_20": 0.9813255954262073,
+                    "scope": "site",
+                    "dataset": "exomes",
+                    "coverage_index": "gnomad_v4_exome_coverage",
+                    "coverage_release": "4.0",
+                    "frequency_release": "4.1.1",
+                    "source": "https://github.com/broadinstitute/gnomad-browser/blob/main/graphql-api/src/queries/coverage-queries.ts",
+                    "reference_build": "GRCh38",
+                    "chromosome": "14",
+                    "position": 95113197
+                  },
+                  "genomes": {
+                    "adequate": true,
+                    "available": true,
+                    "mean": 31.98179967085995,
+                    "median": null,
+                    "minimum_mean": 20.0,
+                    "minimum_over_20": 0.8,
+                    "over_20": 0.97846645,
+                    "scope": "site",
+                    "dataset": "genomes",
+                    "coverage_index": "gnomad_v3_genome_coverage",
+                    "coverage_release": "3.0.1",
+                    "frequency_release": "4.1.1",
+                    "source": "https://github.com/broadinstitute/gnomad-browser/blob/main/graphql-api/src/queries/coverage-queries.ts",
+                    "reference_build": "GRCh38",
+                    "chromosome": "14",
+                    "position": 95113197
+                  }
+                },
+                "source": "https://github.com/broadinstitute/gnomad-browser/blob/main/graphql-api/src/queries/coverage-queries.ts",
+                "reference_build": "GRCh38",
+                "chromosome": "14",
+                "position": 95113197,
+                "frequency_release": "4.1.1"
+              },
+              "filters": [
+                "discrepant_frequencies"
+              ],
+              "flags": [],
+              "grpmax_faf95": 0.014490199999999983,
+              "grpmax_faf95_population": "mid",
+              "presence": "PRESENT",
+              "populations": [
+                {
+                  "ac": 656,
+                  "ac_hemi": 0,
+                  "ac_hom": 7,
+                  "af": 0.01049969589295432,
+                  "an": 62478,
+                  "id": "remaining"
+                },
+                {
+                  "ac": 391,
+                  "ac_hemi": 0,
+                  "ac_hom": 2,
+                  "af": 0.0065138440009329295,
+                  "an": 60026,
+                  "id": "amr"
+                },
+                {
+                  "ac": 1708,
+                  "ac_hemi": 0,
+                  "ac_hom": 23,
+                  "af": 0.026688334010437825,
+                  "an": 63998,
+                  "id": "fin"
+                },
+                {
+                  "ac": 23,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.025219298245614034,
+                  "an": 912,
+                  "id": "ami"
+                },
+                {
+                  "ac": 0,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.0,
+                  "an": 44868,
+                  "id": "eas"
+                },
+                {
+                  "ac": 104,
+                  "ac_hemi": 0,
+                  "ac_hom": 1,
+                  "af": 0.017161716171617162,
+                  "an": 6060,
+                  "id": "mid"
+                },
+                {
+                  "ac": 264,
+                  "ac_hemi": 0,
+                  "ac_hom": 1,
+                  "af": 0.002898805340829234,
+                  "an": 91072,
+                  "id": "sas"
+                },
+                {
+                  "ac": 1034,
+                  "ac_hemi": 0,
+                  "ac_hom": 24,
+                  "af": 0.03493479289141158,
+                  "an": 29598,
+                  "id": "asj"
+                },
+                {
+                  "ac": 126,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.001679820819112628,
+                  "an": 75008,
+                  "id": "afr"
+                },
+                {
+                  "ac": 11727,
+                  "ac_hemi": 0,
+                  "ac_hom": 61,
+                  "af": 0.009942365311344318,
+                  "an": 1179498,
+                  "id": "nfe"
+                },
+                {
+                  "ac": 16033,
+                  "ac_hemi": 0,
+                  "ac_hom": 119,
+                  "af": 0.009936672537895456,
+                  "an": 1613518,
+                  "id": ""
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "identity": {
+        "assembly": "GRCh37",
+        "chromosome": "14",
+        "position": 95571310,
+        "reference": "T",
+        "alternate": "G",
+        "gene": "HGNC:17098",
+        "disease": "MONDO:0100216",
+        "inheritance": [
+          "AUTOSOMAL_DOMINANT"
+        ]
+      },
+      "packet": {
+        "status": "AVAILABLE",
+        "source_id": "gnomad_frequency",
+        "data": {
+          "alternate": "G",
+          "availability": "AVAILABLE",
+          "chromosome": "14",
+          "error": "",
+          "filters": [],
+          "flags": [],
+          "position": 95104973,
+          "reference": "T",
+          "reference_build": "GRCh38",
+          "release": "4.1.1",
+          "retrieval_status": "FOUND",
+          "source_url": "https://gnomad.broadinstitute.org/variant/14-95104973-T-G?dataset=gnomad_r4",
+          "status": "observed",
+          "variant_flags": [],
+          "datasets": {
+            "exomes": {
+              "ac": 6049,
+              "ac_hemi": 0,
+              "ac_hom": 24,
+              "af": 0.0055757627153015,
+              "an": 1084874,
+              "coverage": {
+                "adequate": false,
+                "available": false,
+                "mean": null,
+                "median": null,
+                "minimum_mean": 20.0,
+                "minimum_over_20": 0.8,
+                "over_20": null,
+                "scope": "site",
+                "dataset": "exomes",
+                "coverage_index": "gnomad_v4_exome_coverage",
+                "coverage_release": "4.0",
+                "frequency_release": "4.1.1",
+                "source": "https://github.com/broadinstitute/gnomad-browser/blob/main/graphql-api/src/queries/coverage-queries.ts",
+                "reference_build": "GRCh38",
+                "chromosome": "14",
+                "position": 95104973
+              },
+              "filters": [],
+              "flags": [],
+              "grpmax_faf95": 0.00688533,
+              "grpmax_faf95_population": "nfe",
+              "presence": "PRESENT",
+              "populations": [
+                {
+                  "ac": 233,
+                  "ac_hemi": 0,
+                  "ac_hom": 1,
+                  "af": 0.004934140866545254,
+                  "an": 47222,
+                  "id": "remaining"
+                },
+                {
+                  "ac": 79,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.0018998605165696696,
+                  "an": 41582,
+                  "id": "amr"
+                },
+                {
+                  "ac": 63,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.001291248206599713,
+                  "an": 48790,
+                  "id": "fin"
+                },
+                {
+                  "ac": 1,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.0002925687536571094,
+                  "an": 3418,
+                  "id": "mid"
+                },
+                {
+                  "ac": 5545,
+                  "ac_hemi": 0,
+                  "ac_hom": 23,
+                  "af": 0.007040197049338513,
+                  "an": 787620,
+                  "id": "nfe"
+                },
+                {
+                  "ac": 1,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 1.3487268018990073e-05,
+                  "an": 74144,
+                  "id": "sas"
+                },
+                {
+                  "ac": 104,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.004458161865569273,
+                  "an": 23328,
+                  "id": "asj"
+                },
+                {
+                  "ac": 0,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.0,
+                  "an": 34348,
+                  "id": "eas"
+                },
+                {
+                  "ac": 23,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.0009417738104987307,
+                  "an": 24422,
+                  "id": "afr"
+                }
+              ]
+            },
+            "genomes": {
+              "ac": 550,
+              "ac_hemi": 0,
+              "ac_hom": 0,
+              "af": 0.0036098239718564996,
+              "an": 152362,
+              "coverage": {
+                "adequate": true,
+                "available": true,
+                "mean": 31.749616468159886,
+                "median": null,
+                "minimum_mean": 20.0,
+                "minimum_over_20": 0.8,
+                "over_20": 0.9833617,
+                "scope": "site",
+                "dataset": "genomes",
+                "coverage_index": "gnomad_v3_genome_coverage",
+                "coverage_release": "3.0.1",
+                "frequency_release": "4.1.1",
+                "source": "https://github.com/broadinstitute/gnomad-browser/blob/main/graphql-api/src/queries/coverage-queries.ts",
+                "reference_build": "GRCh38",
+                "chromosome": "14",
+                "position": 95104973
+              },
+              "filters": [],
+              "flags": [],
+              "grpmax_faf95": 0.0061247,
+              "grpmax_faf95_population": "nfe",
+              "presence": "PRESENT",
+              "populations": [
+                {
+                  "ac": 7,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.0033081285444234404,
+                  "an": 2116,
+                  "id": "remaining"
+                },
+                {
+                  "ac": 27,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.0017644752319958175,
+                  "an": 15302,
+                  "id": "amr"
+                },
+                {
+                  "ac": 10,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.0009407337723424271,
+                  "an": 10630,
+                  "id": "fin"
+                },
+                {
+                  "ac": 0,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.0,
+                  "an": 912,
+                  "id": "ami"
+                },
+                {
+                  "ac": 0,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.0,
+                  "an": 5190,
+                  "id": "eas"
+                },
+                {
+                  "ac": 1,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.003401360544217687,
+                  "an": 294,
+                  "id": "mid"
+                },
+                {
+                  "ac": 0,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.0,
+                  "an": 4830,
+                  "id": "sas"
+                },
+                {
+                  "ac": 18,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.005187319884726225,
+                  "an": 3470,
+                  "id": "asj"
+                },
+                {
+                  "ac": 36,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.0008655510675129833,
+                  "an": 41592,
+                  "id": "afr"
+                },
+                {
+                  "ac": 451,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.006629818010760591,
+                  "an": 68026,
+                  "id": "nfe"
+                }
+              ]
+            },
+            "joint": {
+              "ac": 6599,
+              "ac_hemi": 0,
+              "ac_hom": 24,
+              "af": 0.005333663100653392,
+              "an": 1237236,
+              "coverage": {
+                "adequate": false,
+                "available": false,
+                "minimum_mean": 20.0,
+                "minimum_over_20": 0.8
+              },
+              "filters": [
+                "discrepant_frequencies"
+              ],
+              "flags": [],
+              "grpmax_faf95": 0.00685913,
+              "grpmax_faf95_population": "nfe",
+              "presence": "PRESENT",
+              "populations": [
+                {
+                  "ac": 240,
+                  "ac_hemi": 0,
+                  "ac_hom": 1,
+                  "af": 0.004864404718472577,
+                  "an": 49338,
+                  "id": "remaining"
+                },
+                {
+                  "ac": 106,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.0018634413894944098,
+                  "an": 56884,
+                  "id": "amr"
+                },
+                {
+                  "ac": 73,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.0012285425782564794,
+                  "an": 59420,
+                  "id": "fin"
+                },
+                {
+                  "ac": 0,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.0,
+                  "an": 912,
+                  "id": "ami"
+                },
+                {
+                  "ac": 0,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.0,
+                  "an": 39538,
+                  "id": "eas"
+                },
+                {
+                  "ac": 2,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.0005387931034482759,
+                  "an": 3712,
+                  "id": "mid"
+                },
+                {
+                  "ac": 1,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 1.2662395218679566e-05,
+                  "an": 78974,
+                  "id": "sas"
+                },
+                {
+                  "ac": 122,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.004552578550638107,
+                  "an": 26798,
+                  "id": "asj"
+                },
+                {
+                  "ac": 59,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.0008937498106462266,
+                  "an": 66014,
+                  "id": "afr"
+                },
+                {
+                  "ac": 5996,
+                  "ac_hemi": 0,
+                  "ac_hom": 23,
+                  "af": 0.007007570887960675,
+                  "an": 855646,
+                  "id": "nfe"
+                },
+                {
+                  "ac": 6599,
+                  "ac_hemi": 0,
+                  "ac_hom": 24,
+                  "af": 0.005333663100653392,
+                  "an": 1237236,
+                  "id": ""
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "identity": {
+        "assembly": "GRCh37",
+        "chromosome": "14",
+        "position": 95562015,
+        "reference": "T",
+        "alternate": "C",
+        "gene": "HGNC:17098",
+        "disease": "MONDO:0100216",
+        "inheritance": [
+          "AUTOSOMAL_DOMINANT"
+        ]
+      },
+      "packet": {
+        "status": "AVAILABLE",
+        "source_id": "gnomad_frequency",
+        "data": {
+          "alternate": "C",
+          "availability": "AVAILABLE",
+          "chromosome": "14",
+          "error": "",
+          "filters": [],
+          "flags": [],
+          "position": 95095678,
+          "reference": "T",
+          "reference_build": "GRCh38",
+          "release": "4.1.1",
+          "retrieval_status": "FOUND",
+          "source_url": "https://gnomad.broadinstitute.org/variant/14-95095678-T-C?dataset=gnomad_r4",
+          "status": "observed",
+          "variant_flags": [],
+          "datasets": {
+            "exomes": {
+              "ac": 966,
+              "ac_hemi": 0,
+              "ac_hom": 8,
+              "af": 0.001273774486534384,
+              "an": 758376,
+              "coverage": {
+                "adequate": false,
+                "available": true,
+                "mean": 14.164489354221304,
+                "median": null,
+                "minimum_mean": 20.0,
+                "minimum_over_20": 0.8,
+                "over_20": 0.31949238453677214,
+                "scope": "site",
+                "dataset": "exomes",
+                "coverage_index": "gnomad_v4_exome_coverage",
+                "coverage_release": "4.0",
+                "frequency_release": "4.1.1",
+                "source": "https://github.com/broadinstitute/gnomad-browser/blob/main/graphql-api/src/queries/coverage-queries.ts",
+                "reference_build": "GRCh38",
+                "chromosome": "14",
+                "position": 95095678
+              },
+              "filters": [],
+              "flags": [],
+              "grpmax_faf95": 0.0014713199999999928,
+              "grpmax_faf95_population": "mid",
+              "presence": "PRESENT",
+              "populations": [
+                {
+                  "ac": 77,
+                  "ac_hemi": 0,
+                  "ac_hom": 1,
+                  "af": 0.002081756245268736,
+                  "an": 36988,
+                  "id": "remaining"
+                },
+                {
+                  "ac": 9,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.0002643327067669173,
+                  "an": 34048,
+                  "id": "amr"
+                },
+                {
+                  "ac": 0,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.0,
+                  "an": 34416,
+                  "id": "fin"
+                },
+                {
+                  "ac": 11,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.0026252983293556086,
+                  "an": 4190,
+                  "id": "mid"
+                },
+                {
+                  "ac": 450,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.0008818549524974132,
+                  "an": 510288,
+                  "id": "nfe"
+                },
+                {
+                  "ac": 60,
+                  "ac_hemi": 0,
+                  "ac_hom": 2,
+                  "af": 0.0009159745969711773,
+                  "an": 65504,
+                  "id": "sas"
+                },
+                {
+                  "ac": 355,
+                  "ac_hemi": 0,
+                  "ac_hom": 5,
+                  "af": 0.016906372035431945,
+                  "an": 20998,
+                  "id": "asj"
+                },
+                {
+                  "ac": 0,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.0,
+                  "an": 32644,
+                  "id": "eas"
+                },
+                {
+                  "ac": 4,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.0002072538860103627,
+                  "an": 19300,
+                  "id": "afr"
+                }
+              ]
+            },
+            "genomes": {
+              "ac": 146,
+              "ac_hemi": 0,
+              "ac_hom": 1,
+              "af": 0.0009586846321540199,
+              "an": 152292,
+              "coverage": {
+                "adequate": true,
+                "available": true,
+                "mean": 31.319475049510473,
+                "median": null,
+                "minimum_mean": 20.0,
+                "minimum_over_20": 0.8,
+                "over_20": 0.9720091,
+                "scope": "site",
+                "dataset": "genomes",
+                "coverage_index": "gnomad_v3_genome_coverage",
+                "coverage_release": "3.0.1",
+                "frequency_release": "4.1.1",
+                "source": "https://github.com/broadinstitute/gnomad-browser/blob/main/graphql-api/src/queries/coverage-queries.ts",
+                "reference_build": "GRCh38",
+                "chromosome": "14",
+                "position": 95095678
+              },
+              "filters": [],
+              "flags": [],
+              "grpmax_faf95": 0.00092831,
+              "grpmax_faf95_population": "nfe",
+              "presence": "PRESENT",
+              "populations": [
+                {
+                  "ac": 3,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.0014177693761814746,
+                  "an": 2116,
+                  "id": "remaining"
+                },
+                {
+                  "ac": 8,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.0005228074761469089,
+                  "an": 15302,
+                  "id": "amr"
+                },
+                {
+                  "ac": 0,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.0,
+                  "an": 10616,
+                  "id": "fin"
+                },
+                {
+                  "ac": 0,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.0,
+                  "an": 912,
+                  "id": "ami"
+                },
+                {
+                  "ac": 0,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.0,
+                  "an": 5180,
+                  "id": "eas"
+                },
+                {
+                  "ac": 1,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.003401360544217687,
+                  "an": 294,
+                  "id": "mid"
+                },
+                {
+                  "ac": 6,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.0012437810945273632,
+                  "an": 4824,
+                  "id": "sas"
+                },
+                {
+                  "ac": 42,
+                  "ac_hemi": 0,
+                  "ac_hom": 1,
+                  "af": 0.012096774193548387,
+                  "an": 3472,
+                  "id": "asj"
+                },
+                {
+                  "ac": 9,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.0002165231198575759,
+                  "an": 41566,
+                  "id": "afr"
+                },
+                {
+                  "ac": 77,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.001132186443170122,
+                  "an": 68010,
+                  "id": "nfe"
+                }
+              ]
+            },
+            "joint": {
+              "ac": 1112,
+              "ac_hemi": 0,
+              "ac_hom": 9,
+              "af": 0.0012210816675231808,
+              "an": 910668,
+              "coverage": {
+                "available": true,
+                "adequate": false,
+                "scope": "site",
+                "method": "ALL_COMPONENTS",
+                "mean": null,
+                "components": {
+                  "exomes": {
+                    "adequate": false,
+                    "available": true,
+                    "mean": 14.164489354221304,
+                    "median": null,
+                    "minimum_mean": 20.0,
+                    "minimum_over_20": 0.8,
+                    "over_20": 0.31949238453677214,
+                    "scope": "site",
+                    "dataset": "exomes",
+                    "coverage_index": "gnomad_v4_exome_coverage",
+                    "coverage_release": "4.0",
+                    "frequency_release": "4.1.1",
+                    "source": "https://github.com/broadinstitute/gnomad-browser/blob/main/graphql-api/src/queries/coverage-queries.ts",
+                    "reference_build": "GRCh38",
+                    "chromosome": "14",
+                    "position": 95095678
+                  },
+                  "genomes": {
+                    "adequate": true,
+                    "available": true,
+                    "mean": 31.319475049510473,
+                    "median": null,
+                    "minimum_mean": 20.0,
+                    "minimum_over_20": 0.8,
+                    "over_20": 0.9720091,
+                    "scope": "site",
+                    "dataset": "genomes",
+                    "coverage_index": "gnomad_v3_genome_coverage",
+                    "coverage_release": "3.0.1",
+                    "frequency_release": "4.1.1",
+                    "source": "https://github.com/broadinstitute/gnomad-browser/blob/main/graphql-api/src/queries/coverage-queries.ts",
+                    "reference_build": "GRCh38",
+                    "chromosome": "14",
+                    "position": 95095678
+                  }
+                },
+                "source": "https://github.com/broadinstitute/gnomad-browser/blob/main/graphql-api/src/queries/coverage-queries.ts",
+                "reference_build": "GRCh38",
+                "chromosome": "14",
+                "position": 95095678,
+                "frequency_release": "4.1.1"
+              },
+              "filters": [],
+              "flags": [],
+              "grpmax_faf95": 0.001544039999999995,
+              "grpmax_faf95_population": "mid",
+              "presence": "PRESENT",
+              "populations": [
+                {
+                  "ac": 80,
+                  "ac_hemi": 0,
+                  "ac_hom": 1,
+                  "af": 0.0020458265139116204,
+                  "an": 39104,
+                  "id": "remaining"
+                },
+                {
+                  "ac": 17,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.00034447821681864236,
+                  "an": 49350,
+                  "id": "amr"
+                },
+                {
+                  "ac": 0,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.0,
+                  "an": 45032,
+                  "id": "fin"
+                },
+                {
+                  "ac": 0,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.0,
+                  "an": 912,
+                  "id": "ami"
+                },
+                {
+                  "ac": 0,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.0,
+                  "an": 37824,
+                  "id": "eas"
+                },
+                {
+                  "ac": 12,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.0026761819803746653,
+                  "an": 4484,
+                  "id": "mid"
+                },
+                {
+                  "ac": 66,
+                  "ac_hemi": 0,
+                  "ac_hom": 2,
+                  "af": 0.000938459788419975,
+                  "an": 70328,
+                  "id": "sas"
+                },
+                {
+                  "ac": 397,
+                  "ac_hemi": 0,
+                  "ac_hom": 6,
+                  "af": 0.016223947691050265,
+                  "an": 24470,
+                  "id": "asj"
+                },
+                {
+                  "ac": 13,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.00021358393848782572,
+                  "an": 60866,
+                  "id": "afr"
+                },
+                {
+                  "ac": 527,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.0009112948687354962,
+                  "an": 578298,
+                  "id": "nfe"
+                },
+                {
+                  "ac": 1112,
+                  "ac_hemi": 0,
+                  "ac_hom": 9,
+                  "af": 0.0012210816675231808,
+                  "an": 910668,
+                  "id": ""
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "identity": {
+        "assembly": "GRCh37",
+        "chromosome": "14",
+        "position": 95557284,
+        "reference": "A",
+        "alternate": "G",
+        "gene": "HGNC:17098",
+        "disease": "MONDO:0100216",
+        "inheritance": [
+          "AUTOSOMAL_DOMINANT"
+        ]
+      },
+      "packet": {
+        "status": "AVAILABLE",
+        "source_id": "gnomad_frequency",
+        "data": {
+          "alternate": "G",
+          "availability": "AVAILABLE",
+          "chromosome": "14",
+          "error": "",
+          "filters": [],
+          "flags": [],
+          "position": 95090947,
+          "reference": "A",
+          "reference_build": "GRCh38",
+          "release": "4.1.1",
+          "retrieval_status": "FOUND",
+          "source_url": "https://gnomad.broadinstitute.org/variant/14-95090947-A-G?dataset=gnomad_r4",
+          "status": "observed",
+          "variant_flags": [],
+          "datasets": {
+            "exomes": {
+              "ac": 26707,
+              "ac_hemi": 0,
+              "ac_hom": 367,
+              "af": 0.02372171682450353,
+              "an": 1125846,
+              "coverage": {
+                "adequate": false,
+                "available": true,
+                "mean": 19.62838345324627,
+                "median": null,
+                "minimum_mean": 20.0,
+                "minimum_over_20": 0.8,
+                "over_20": 0.4073318585342029,
+                "scope": "site",
+                "dataset": "exomes",
+                "coverage_index": "gnomad_v4_exome_coverage",
+                "coverage_release": "4.0",
+                "frequency_release": "4.1.1",
+                "source": "https://github.com/broadinstitute/gnomad-browser/blob/main/graphql-api/src/queries/coverage-queries.ts",
+                "reference_build": "GRCh38",
+                "chromosome": "14",
+                "position": 95090947
+              },
+              "filters": [],
+              "flags": [],
+              "grpmax_faf95": 0.03614145000000001,
+              "grpmax_faf95_population": "sas",
+              "presence": "PRESENT",
+              "populations": [
+                {
+                  "ac": 1130,
+                  "ac_hemi": 0,
+                  "ac_hom": 11,
+                  "af": 0.02307346755421244,
+                  "an": 48974,
+                  "id": "remaining"
+                },
+                {
+                  "ac": 458,
+                  "ac_hemi": 0,
+                  "ac_hom": 3,
+                  "af": 0.011927083333333333,
+                  "an": 38400,
+                  "id": "amr"
+                },
+                {
+                  "ac": 763,
+                  "ac_hemi": 0,
+                  "ac_hom": 7,
+                  "af": 0.014838007078682276,
+                  "an": 51422,
+                  "id": "fin"
+                },
+                {
+                  "ac": 109,
+                  "ac_hemi": 0,
+                  "ac_hom": 2,
+                  "af": 0.03073886068809927,
+                  "an": 3546,
+                  "id": "mid"
+                },
+                {
+                  "ac": 20704,
+                  "ac_hemi": 0,
+                  "ac_hom": 265,
+                  "af": 0.02518661255632439,
+                  "an": 822024,
+                  "id": "nfe"
+                },
+                {
+                  "ac": 2826,
+                  "ac_hemi": 0,
+                  "ac_hom": 75,
+                  "af": 0.03728822504882039,
+                  "an": 75788,
+                  "id": "sas"
+                },
+                {
+                  "ac": 615,
+                  "ac_hemi": 0,
+                  "ac_hom": 4,
+                  "af": 0.02587948156875947,
+                  "an": 23764,
+                  "id": "asj"
+                },
+                {
+                  "ac": 8,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.00022207417277370642,
+                  "an": 36024,
+                  "id": "eas"
+                },
+                {
+                  "ac": 94,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.003628783199505868,
+                  "an": 25904,
+                  "id": "afr"
+                }
+              ]
+            },
+            "genomes": {
+              "ac": 2544,
+              "ac_hemi": 0,
+              "ac_hom": 31,
+              "af": 0.016699049519508482,
+              "an": 152344,
+              "coverage": {
+                "adequate": true,
+                "available": true,
+                "mean": 31.493459038799475,
+                "median": null,
+                "minimum_mean": 20.0,
+                "minimum_over_20": 0.8,
+                "over_20": 0.9704471,
+                "scope": "site",
+                "dataset": "genomes",
+                "coverage_index": "gnomad_v3_genome_coverage",
+                "coverage_release": "3.0.1",
+                "frequency_release": "4.1.1",
+                "source": "https://github.com/broadinstitute/gnomad-browser/blob/main/graphql-api/src/queries/coverage-queries.ts",
+                "reference_build": "GRCh38",
+                "chromosome": "14",
+                "position": 95090947
+              },
+              "filters": [],
+              "flags": [],
+              "grpmax_faf95": 0.026641210000000144,
+              "grpmax_faf95_population": "sas",
+              "presence": "PRESENT",
+              "populations": [
+                {
+                  "ac": 28,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.013232514177693762,
+                  "an": 2116,
+                  "id": "remaining"
+                },
+                {
+                  "ac": 257,
+                  "ac_hemi": 0,
+                  "ac_hom": 4,
+                  "af": 0.016792995295347623,
+                  "an": 15304,
+                  "id": "amr"
+                },
+                {
+                  "ac": 140,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.013182674199623353,
+                  "an": 10620,
+                  "id": "fin"
+                },
+                {
+                  "ac": 1,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.0010964912280701754,
+                  "an": 912,
+                  "id": "ami"
+                },
+                {
+                  "ac": 3,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.0005775895263765884,
+                  "an": 5194,
+                  "id": "eas"
+                },
+                {
+                  "ac": 6,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.02040816326530612,
+                  "an": 294,
+                  "id": "mid"
+                },
+                {
+                  "ac": 148,
+                  "ac_hemi": 0,
+                  "ac_hom": 8,
+                  "af": 0.0306672192291753,
+                  "an": 4826,
+                  "id": "sas"
+                },
+                {
+                  "ac": 96,
+                  "ac_hemi": 0,
+                  "ac_hom": 1,
+                  "af": 0.0276657060518732,
+                  "an": 3470,
+                  "id": "asj"
+                },
+                {
+                  "ac": 171,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.004111960756023662,
+                  "an": 41586,
+                  "id": "afr"
+                },
+                {
+                  "ac": 1694,
+                  "ac_hemi": 0,
+                  "ac_hom": 18,
+                  "af": 0.024903707624004,
+                  "an": 68022,
+                  "id": "nfe"
+                }
+              ]
+            },
+            "joint": {
+              "ac": 29251,
+              "ac_hemi": 0,
+              "ac_hom": 398,
+              "af": 0.022884704151964887,
+              "an": 1278190,
+              "coverage": {
+                "available": true,
+                "adequate": false,
+                "scope": "site",
+                "method": "ALL_COMPONENTS",
+                "mean": null,
+                "components": {
+                  "exomes": {
+                    "adequate": false,
+                    "available": true,
+                    "mean": 19.62838345324627,
+                    "median": null,
+                    "minimum_mean": 20.0,
+                    "minimum_over_20": 0.8,
+                    "over_20": 0.4073318585342029,
+                    "scope": "site",
+                    "dataset": "exomes",
+                    "coverage_index": "gnomad_v4_exome_coverage",
+                    "coverage_release": "4.0",
+                    "frequency_release": "4.1.1",
+                    "source": "https://github.com/broadinstitute/gnomad-browser/blob/main/graphql-api/src/queries/coverage-queries.ts",
+                    "reference_build": "GRCh38",
+                    "chromosome": "14",
+                    "position": 95090947
+                  },
+                  "genomes": {
+                    "adequate": true,
+                    "available": true,
+                    "mean": 31.493459038799475,
+                    "median": null,
+                    "minimum_mean": 20.0,
+                    "minimum_over_20": 0.8,
+                    "over_20": 0.9704471,
+                    "scope": "site",
+                    "dataset": "genomes",
+                    "coverage_index": "gnomad_v3_genome_coverage",
+                    "coverage_release": "3.0.1",
+                    "frequency_release": "4.1.1",
+                    "source": "https://github.com/broadinstitute/gnomad-browser/blob/main/graphql-api/src/queries/coverage-queries.ts",
+                    "reference_build": "GRCh38",
+                    "chromosome": "14",
+                    "position": 95090947
+                  }
+                },
+                "source": "https://github.com/broadinstitute/gnomad-browser/blob/main/graphql-api/src/queries/coverage-queries.ts",
+                "reference_build": "GRCh38",
+                "chromosome": "14",
+                "position": 95090947,
+                "frequency_release": "4.1.1"
+              },
+              "filters": [],
+              "flags": [],
+              "grpmax_faf95": 0.03578547000000001,
+              "grpmax_faf95_population": "sas",
+              "presence": "PRESENT",
+              "populations": [
+                {
+                  "ac": 1158,
+                  "ac_hemi": 0,
+                  "ac_hom": 11,
+                  "af": 0.022665883734586025,
+                  "an": 51090,
+                  "id": "remaining"
+                },
+                {
+                  "ac": 715,
+                  "ac_hemi": 0,
+                  "ac_hom": 7,
+                  "af": 0.01331371964844332,
+                  "an": 53704,
+                  "id": "amr"
+                },
+                {
+                  "ac": 903,
+                  "ac_hemi": 0,
+                  "ac_hom": 7,
+                  "af": 0.014554656523000548,
+                  "an": 62042,
+                  "id": "fin"
+                },
+                {
+                  "ac": 1,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.0010964912280701754,
+                  "an": 912,
+                  "id": "ami"
+                },
+                {
+                  "ac": 11,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.0002668736959580766,
+                  "an": 41218,
+                  "id": "eas"
+                },
+                {
+                  "ac": 115,
+                  "ac_hemi": 0,
+                  "ac_hom": 2,
+                  "af": 0.029947916666666668,
+                  "an": 3840,
+                  "id": "mid"
+                },
+                {
+                  "ac": 2974,
+                  "ac_hemi": 0,
+                  "ac_hom": 83,
+                  "af": 0.03689185501277694,
+                  "an": 80614,
+                  "id": "sas"
+                },
+                {
+                  "ac": 711,
+                  "ac_hemi": 0,
+                  "ac_hom": 5,
+                  "af": 0.026107072042300065,
+                  "an": 27234,
+                  "id": "asj"
+                },
+                {
+                  "ac": 265,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.003926507630760113,
+                  "an": 67490,
+                  "id": "afr"
+                },
+                {
+                  "ac": 22398,
+                  "ac_hemi": 0,
+                  "ac_hom": 283,
+                  "af": 0.025164991472350868,
+                  "an": 890046,
+                  "id": "nfe"
+                },
+                {
+                  "ac": 29251,
+                  "ac_hemi": 0,
+                  "ac_hom": 398,
+                  "af": 0.022884704151964887,
+                  "an": 1278190,
+                  "id": ""
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "identity": {
+        "assembly": "GRCh37",
+        "chromosome": "14",
+        "position": 95566095,
+        "reference": "AC",
+        "alternate": "A",
+        "gene": "HGNC:17098",
+        "disease": "MONDO:0100216",
+        "inheritance": [
+          "AUTOSOMAL_DOMINANT"
+        ]
+      },
+      "packet": {
+        "status": "AVAILABLE",
+        "source_id": "gnomad_frequency",
+        "data": {
+          "alternate": "A",
+          "availability": "AVAILABLE",
+          "chromosome": "14",
+          "error": "",
+          "filters": [],
+          "flags": [],
+          "position": 95099758,
+          "reference": "AC",
+          "reference_build": "GRCh38",
+          "release": "4.1.1",
+          "retrieval_status": "FOUND",
+          "source_url": "https://gnomad.broadinstitute.org/variant/14-95099758-AC-A?dataset=gnomad_r4",
+          "status": "observed",
+          "variant_flags": [
+            "lcr"
+          ],
+          "datasets": {
+            "exomes": {
+              "ac": 129756,
+              "ac_hemi": 0,
+              "ac_hom": 2071,
+              "af": 0.09012047456393431,
+              "an": 1439806,
+              "coverage": {
+                "adequate": true,
+                "available": true,
+                "mean": 39.44707208593783,
+                "median": null,
+                "minimum_mean": 20.0,
+                "minimum_over_20": 0.8,
+                "over_20": 0.958955984496824
+              },
+              "filters": [],
+              "flags": [],
+              "grpmax_faf95": 0.32268006999999976,
+              "grpmax_faf95_population": "eas",
+              "presence": "PRESENT",
+              "populations": [
+                {
+                  "ac": 5571,
+                  "ac_hemi": 0,
+                  "ac_hom": 76,
+                  "af": 0.09368693663392977,
+                  "an": 59464,
+                  "id": "remaining"
+                },
+                {
+                  "ac": 5592,
+                  "ac_hemi": 0,
+                  "ac_hom": 210,
+                  "af": 0.12731080958018395,
+                  "an": 43924,
+                  "id": "amr"
+                },
+                {
+                  "ac": 4375,
+                  "ac_hemi": 0,
+                  "ac_hom": 106,
+                  "af": 0.08831960594315245,
+                  "an": 49536,
+                  "id": "fin"
+                },
+                {
+                  "ac": 520,
+                  "ac_hemi": 0,
+                  "ac_hom": 15,
+                  "af": 0.09213323883770376,
+                  "an": 5644,
+                  "id": "mid"
+                },
+                {
+                  "ac": 87280,
+                  "ac_hemi": 0,
+                  "ac_hom": 1014,
+                  "af": 0.07928318121039475,
+                  "an": 1100864,
+                  "id": "nfe"
+                },
+                {
+                  "ac": 10444,
+                  "ac_hemi": 0,
+                  "ac_hom": 263,
+                  "af": 0.12322140682885391,
+                  "an": 84758,
+                  "id": "sas"
+                },
+                {
+                  "ac": 2237,
+                  "ac_hemi": 0,
+                  "ac_hom": 19,
+                  "af": 0.08638399752857584,
+                  "an": 25896,
+                  "id": "asj"
+                },
+                {
+                  "ac": 12673,
+                  "ac_hemi": 0,
+                  "ac_hom": 363,
+                  "af": 0.32745077773758463,
+                  "an": 38702,
+                  "id": "eas"
+                },
+                {
+                  "ac": 1064,
+                  "ac_hemi": 0,
+                  "ac_hom": 5,
+                  "af": 0.03430266296988845,
+                  "an": 31018,
+                  "id": "afr"
+                }
+              ]
+            },
+            "genomes": {
+              "ac": 13810,
+              "ac_hemi": 0,
+              "ac_hom": 980,
+              "af": 0.0921084224848598,
+              "an": 149932,
+              "coverage": {
+                "adequate": true,
+                "available": true,
+                "mean": 30.257398677861147,
+                "median": null,
+                "minimum_mean": 20.0,
+                "minimum_over_20": 0.8,
+                "over_20": 0.888985
+              },
+              "filters": [],
+              "flags": [],
+              "grpmax_faf95": 0.35335358999999644,
+              "grpmax_faf95_population": "eas",
+              "presence": "PRESENT",
+              "populations": [
+                {
+                  "ac": 185,
+                  "ac_hemi": 0,
+                  "ac_hom": 6,
+                  "af": 0.0888568683957733,
+                  "an": 2082,
+                  "id": "remaining"
+                },
+                {
+                  "ac": 2183,
+                  "ac_hemi": 0,
+                  "ac_hom": 181,
+                  "af": 0.14397836697005673,
+                  "an": 15162,
+                  "id": "amr"
+                },
+                {
+                  "ac": 1079,
+                  "ac_hemi": 0,
+                  "ac_hom": 53,
+                  "af": 0.10274233479337269,
+                  "an": 10502,
+                  "id": "fin"
+                },
+                {
+                  "ac": 22,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.02412280701754386,
+                  "an": 912,
+                  "id": "ami"
+                },
+                {
+                  "ac": 1890,
+                  "ac_hemi": 0,
+                  "ac_hom": 358,
+                  "af": 0.36713286713286714,
+                  "an": 5148,
+                  "id": "eas"
+                },
+                {
+                  "ac": 23,
+                  "ac_hemi": 0,
+                  "ac_hom": 1,
+                  "af": 0.07876712328767123,
+                  "an": 292,
+                  "id": "mid"
+                },
+                {
+                  "ac": 664,
+                  "ac_hemi": 0,
+                  "ac_hom": 56,
+                  "af": 0.13879598662207357,
+                  "an": 4784,
+                  "id": "sas"
+                },
+                {
+                  "ac": 364,
+                  "ac_hemi": 0,
+                  "ac_hom": 17,
+                  "af": 0.10502019619157531,
+                  "an": 3466,
+                  "id": "asj"
+                },
+                {
+                  "ac": 1466,
+                  "ac_hemi": 0,
+                  "ac_hom": 37,
+                  "af": 0.036919512440817974,
+                  "an": 39708,
+                  "id": "afr"
+                },
+                {
+                  "ac": 5934,
+                  "ac_hemi": 0,
+                  "ac_hom": 271,
+                  "af": 0.08742412634804644,
+                  "an": 67876,
+                  "id": "nfe"
+                }
+              ]
+            },
+            "joint": {
+              "ac": 143566,
+              "ac_hemi": 0,
+              "ac_hom": 3051,
+              "af": 0.0903079626957398,
+              "an": 1589738,
+              "coverage": {
+                "adequate": false,
+                "available": false,
+                "minimum_mean": 20.0,
+                "minimum_over_20": 0.8
+              },
+              "filters": [
+                "discrepant_frequencies"
+              ],
+              "flags": [],
+              "grpmax_faf95": 0.32759544999999946,
+              "grpmax_faf95_population": "eas",
+              "presence": "PRESENT",
+              "populations": [
+                {
+                  "ac": 5756,
+                  "ac_hemi": 0,
+                  "ac_hom": 82,
+                  "af": 0.09352354336593767,
+                  "an": 61546,
+                  "id": "remaining"
+                },
+                {
+                  "ac": 7775,
+                  "ac_hemi": 0,
+                  "ac_hom": 391,
+                  "af": 0.13158785499103,
+                  "an": 59086,
+                  "id": "amr"
+                },
+                {
+                  "ac": 5454,
+                  "ac_hemi": 0,
+                  "ac_hom": 159,
+                  "af": 0.09084246643792265,
+                  "an": 60038,
+                  "id": "fin"
+                },
+                {
+                  "ac": 22,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.02412280701754386,
+                  "an": 912,
+                  "id": "ami"
+                },
+                {
+                  "ac": 14563,
+                  "ac_hemi": 0,
+                  "ac_hom": 721,
+                  "af": 0.33210946408209807,
+                  "an": 43850,
+                  "id": "eas"
+                },
+                {
+                  "ac": 543,
+                  "ac_hemi": 0,
+                  "ac_hom": 16,
+                  "af": 0.09147574123989219,
+                  "an": 5936,
+                  "id": "mid"
+                },
+                {
+                  "ac": 11108,
+                  "ac_hemi": 0,
+                  "ac_hom": 319,
+                  "af": 0.12405351678541914,
+                  "an": 89542,
+                  "id": "sas"
+                },
+                {
+                  "ac": 2601,
+                  "ac_hemi": 0,
+                  "ac_hom": 36,
+                  "af": 0.08858388393161229,
+                  "an": 29362,
+                  "id": "asj"
+                },
+                {
+                  "ac": 2530,
+                  "ac_hemi": 0,
+                  "ac_hom": 42,
+                  "af": 0.03577185193563894,
+                  "an": 70726,
+                  "id": "afr"
+                },
+                {
+                  "ac": 93214,
+                  "ac_hemi": 0,
+                  "ac_hom": 1285,
+                  "af": 0.07975597652172425,
+                  "an": 1168740,
+                  "id": "nfe"
+                },
+                {
+                  "ac": 143566,
+                  "ac_hemi": 0,
+                  "ac_hom": 3051,
+                  "af": 0.0903079626957398,
+                  "an": 1589738,
+                  "id": ""
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "identity": {
+        "assembly": "GRCh37",
+        "chromosome": "14",
+        "position": 95566097,
+        "reference": "ACACACACACAC",
+        "alternate": "A",
+        "gene": "HGNC:17098",
+        "disease": "MONDO:0100216",
+        "inheritance": [
+          "AUTOSOMAL_DOMINANT"
+        ]
+      },
+      "packet": {
+        "status": "AVAILABLE",
+        "source_id": "gnomad_frequency",
+        "data": {
+          "alternate": "A",
+          "availability": "AVAILABLE",
+          "chromosome": "14",
+          "error": "",
+          "filters": [],
+          "flags": [],
+          "position": 95099760,
+          "reference": "ACACACACACAC",
+          "reference_build": "GRCh38",
+          "release": "4.1.1",
+          "retrieval_status": "FOUND",
+          "source_url": "https://gnomad.broadinstitute.org/variant/14-95099760-ACACACACACAC-A?dataset=gnomad_r4",
+          "status": "observed",
+          "variant_flags": [
+            "lcr"
+          ],
+          "datasets": {
+            "exomes": {
+              "ac": 129542,
+              "ac_hemi": 0,
+              "ac_hom": 2124,
+              "af": 0.09049312894338295,
+              "an": 1431512,
+              "coverage": {
+                "adequate": true,
+                "available": true,
+                "mean": 39.31269298594837,
+                "median": null,
+                "minimum_mean": 20.0,
+                "minimum_over_20": 0.8,
+                "over_20": 0.9552484653470087
+              },
+              "filters": [],
+              "flags": [],
+              "grpmax_faf95": 0.32543156999999956,
+              "grpmax_faf95_population": "eas",
+              "presence": "PRESENT",
+              "populations": [
+                {
+                  "ac": 5550,
+                  "ac_hemi": 0,
+                  "ac_hom": 78,
+                  "af": 0.09376900723119551,
+                  "an": 59188,
+                  "id": "remaining"
+                },
+                {
+                  "ac": 5587,
+                  "ac_hemi": 0,
+                  "ac_hom": 211,
+                  "af": 0.12885741962267633,
+                  "an": 43358,
+                  "id": "amr"
+                },
+                {
+                  "ac": 4376,
+                  "ac_hemi": 0,
+                  "ac_hom": 111,
+                  "af": 0.08899735611145007,
+                  "an": 49170,
+                  "id": "fin"
+                },
+                {
+                  "ac": 519,
+                  "ac_hemi": 0,
+                  "ac_hom": 14,
+                  "af": 0.09195605953224663,
+                  "an": 5644,
+                  "id": "mid"
+                },
+                {
+                  "ac": 87192,
+                  "ac_hemi": 0,
+                  "ac_hom": 1047,
+                  "af": 0.07965096521710534,
+                  "an": 1094676,
+                  "id": "nfe"
+                },
+                {
+                  "ac": 10445,
+                  "ac_hemi": 0,
+                  "ac_hom": 268,
+                  "af": 0.1246122643760439,
+                  "an": 83820,
+                  "id": "sas"
+                },
+                {
+                  "ac": 2234,
+                  "ac_hemi": 0,
+                  "ac_hom": 19,
+                  "af": 0.08709551656920078,
+                  "an": 25650,
+                  "id": "asj"
+                },
+                {
+                  "ac": 12676,
+                  "ac_hemi": 0,
+                  "ac_hom": 371,
+                  "af": 0.33024176740308464,
+                  "an": 38384,
+                  "id": "eas"
+                },
+                {
+                  "ac": 963,
+                  "ac_hemi": 0,
+                  "ac_hom": 5,
+                  "af": 0.03045348175320979,
+                  "an": 31622,
+                  "id": "afr"
+                }
+              ]
+            },
+            "genomes": {
+              "ac": 13770,
+              "ac_hemi": 0,
+              "ac_hom": 976,
+              "af": 0.09216867469879518,
+              "an": 149400,
+              "coverage": {
+                "adequate": true,
+                "available": true,
+                "mean": 30.018548994449247,
+                "median": null,
+                "minimum_mean": 20.0,
+                "minimum_over_20": 0.8,
+                "over_20": 0.8816351
+              },
+              "filters": [],
+              "flags": [],
+              "grpmax_faf95": 0.35514681999999564,
+              "grpmax_faf95_population": "eas",
+              "presence": "PRESENT",
+              "populations": [
+                {
+                  "ac": 186,
+                  "ac_hemi": 0,
+                  "ac_hom": 7,
+                  "af": 0.0892514395393474,
+                  "an": 2084,
+                  "id": "remaining"
+                },
+                {
+                  "ac": 2178,
+                  "ac_hemi": 0,
+                  "ac_hom": 180,
+                  "af": 0.1441429516876241,
+                  "an": 15110,
+                  "id": "amr"
+                },
+                {
+                  "ac": 1082,
+                  "ac_hemi": 0,
+                  "ac_hom": 53,
+                  "af": 0.1037392138063279,
+                  "an": 10430,
+                  "id": "fin"
+                },
+                {
+                  "ac": 22,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.02412280701754386,
+                  "an": 912,
+                  "id": "ami"
+                },
+                {
+                  "ac": 1890,
+                  "ac_hemi": 0,
+                  "ac_hom": 358,
+                  "af": 0.3689964857477548,
+                  "an": 5122,
+                  "id": "eas"
+                },
+                {
+                  "ac": 23,
+                  "ac_hemi": 0,
+                  "ac_hom": 1,
+                  "af": 0.07931034482758621,
+                  "an": 290,
+                  "id": "mid"
+                },
+                {
+                  "ac": 664,
+                  "ac_hemi": 0,
+                  "ac_hom": 56,
+                  "af": 0.138970280452072,
+                  "an": 4778,
+                  "id": "sas"
+                },
+                {
+                  "ac": 364,
+                  "ac_hemi": 0,
+                  "ac_hom": 17,
+                  "af": 0.10538506079907353,
+                  "an": 3454,
+                  "id": "asj"
+                },
+                {
+                  "ac": 1430,
+                  "ac_hemi": 0,
+                  "ac_hom": 33,
+                  "af": 0.036276002029426685,
+                  "an": 39420,
+                  "id": "afr"
+                },
+                {
+                  "ac": 5931,
+                  "ac_hemi": 0,
+                  "ac_hom": 271,
+                  "af": 0.08747787610619469,
+                  "an": 67800,
+                  "id": "nfe"
+                }
+              ]
+            },
+            "joint": {
+              "ac": 143312,
+              "ac_hemi": 0,
+              "ac_hom": 3100,
+              "af": 0.09065147206169603,
+              "an": 1580912,
+              "coverage": {
+                "adequate": false,
+                "available": false,
+                "minimum_mean": 20.0,
+                "minimum_over_20": 0.8
+              },
+              "filters": [
+                "discrepant_frequencies"
+              ],
+              "flags": [],
+              "grpmax_faf95": 0.3302541399999999,
+              "grpmax_faf95_population": "eas",
+              "presence": "PRESENT",
+              "populations": [
+                {
+                  "ac": 5736,
+                  "ac_hemi": 0,
+                  "ac_hom": 85,
+                  "af": 0.0936153544849197,
+                  "an": 61272,
+                  "id": "remaining"
+                },
+                {
+                  "ac": 7765,
+                  "ac_hemi": 0,
+                  "ac_hom": 391,
+                  "af": 0.1328076896764042,
+                  "an": 58468,
+                  "id": "amr"
+                },
+                {
+                  "ac": 5458,
+                  "ac_hemi": 0,
+                  "ac_hom": 164,
+                  "af": 0.09157718120805369,
+                  "an": 59600,
+                  "id": "fin"
+                },
+                {
+                  "ac": 22,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.02412280701754386,
+                  "an": 912,
+                  "id": "ami"
+                },
+                {
+                  "ac": 14566,
+                  "ac_hemi": 0,
+                  "ac_hom": 729,
+                  "af": 0.33480439479612006,
+                  "an": 43506,
+                  "id": "eas"
+                },
+                {
+                  "ac": 542,
+                  "ac_hemi": 0,
+                  "ac_hom": 15,
+                  "af": 0.09133805190428042,
+                  "an": 5934,
+                  "id": "mid"
+                },
+                {
+                  "ac": 11109,
+                  "ac_hemi": 0,
+                  "ac_hom": 324,
+                  "af": 0.12538657757511457,
+                  "an": 88598,
+                  "id": "sas"
+                },
+                {
+                  "ac": 2598,
+                  "ac_hemi": 0,
+                  "ac_hom": 36,
+                  "af": 0.08926608026388125,
+                  "an": 29104,
+                  "id": "asj"
+                },
+                {
+                  "ac": 2393,
+                  "ac_hemi": 0,
+                  "ac_hom": 38,
+                  "af": 0.03368429942850708,
+                  "an": 71042,
+                  "id": "afr"
+                },
+                {
+                  "ac": 93123,
+                  "ac_hemi": 0,
+                  "ac_hom": 1318,
+                  "af": 0.080107460283051,
+                  "an": 1162476,
+                  "id": "nfe"
+                },
+                {
+                  "ac": 143312,
+                  "ac_hemi": 0,
+                  "ac_hom": 3100,
+                  "af": 0.09065147206169603,
+                  "an": 1580912,
+                  "id": ""
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "identity": {
+        "assembly": "GRCh37",
+        "chromosome": "14",
+        "position": 95569719,
+        "reference": "C",
+        "alternate": "T",
+        "gene": "HGNC:17098",
+        "disease": "MONDO:0100216",
+        "inheritance": [
+          "AUTOSOMAL_DOMINANT"
+        ]
+      },
+      "packet": {
+        "status": "AVAILABLE",
+        "source_id": "gnomad_frequency",
+        "data": {
+          "alternate": "T",
+          "availability": "AVAILABLE",
+          "chromosome": "14",
+          "error": "",
+          "filters": [],
+          "flags": [],
+          "position": 95103382,
+          "reference": "C",
+          "reference_build": "GRCh38",
+          "release": "4.1.1",
+          "retrieval_status": "FOUND",
+          "source_url": "https://gnomad.broadinstitute.org/variant/14-95103382-C-T?dataset=gnomad_r4",
+          "status": "observed",
+          "variant_flags": [],
+          "datasets": {
+            "exomes": {
+              "ac": 1829,
+              "ac_hemi": 0,
+              "ac_hom": 4,
+              "af": 0.0012511372420256246,
+              "an": 1461870,
+              "coverage": {
+                "adequate": true,
+                "available": true,
+                "mean": 42.71491640296766,
+                "median": null,
+                "minimum_mean": 20.0,
+                "minimum_over_20": 0.8,
+                "over_20": 0.9996661864676919,
+                "scope": "site",
+                "dataset": "exomes",
+                "coverage_index": "gnomad_v4_exome_coverage",
+                "coverage_release": "4.0",
+                "frequency_release": "4.1.1",
+                "source": "https://github.com/broadinstitute/gnomad-browser/blob/main/graphql-api/src/queries/coverage-queries.ts",
+                "reference_build": "GRCh38",
+                "chromosome": "14",
+                "position": 95103382
+              },
+              "filters": [],
+              "flags": [],
+              "grpmax_faf95": 0.00132364,
+              "grpmax_faf95_population": "nfe",
+              "presence": "PRESENT",
+              "populations": [
+                {
+                  "ac": 58,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.0009603603006921218,
+                  "an": 60394,
+                  "id": "remaining"
+                },
+                {
+                  "ac": 9,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.00020124323599123473,
+                  "an": 44722,
+                  "id": "amr"
+                },
+                {
+                  "ac": 210,
+                  "ac_hemi": 0,
+                  "ac_hom": 1,
+                  "af": 0.003931259126137257,
+                  "an": 53418,
+                  "id": "fin"
+                },
+                {
+                  "ac": 2,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.00034674063800277393,
+                  "an": 5768,
+                  "id": "mid"
+                },
+                {
+                  "ac": 1536,
+                  "ac_hemi": 0,
+                  "ac_hom": 3,
+                  "af": 0.0013813024170993729,
+                  "an": 1111994,
+                  "id": "nfe"
+                },
+                {
+                  "ac": 0,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.0,
+                  "an": 86258,
+                  "id": "sas"
+                },
+                {
+                  "ac": 0,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.0,
+                  "an": 26136,
+                  "id": "asj"
+                },
+                {
+                  "ac": 1,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 2.5188916876574308e-05,
+                  "an": 39700,
+                  "id": "eas"
+                },
+                {
+                  "ac": 13,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.00038829151732377537,
+                  "an": 33480,
+                  "id": "afr"
+                }
+              ]
+            },
+            "genomes": {
+              "ac": 210,
+              "ac_hemi": 0,
+              "ac_hom": 2,
+              "af": 0.001378766988378964,
+              "an": 152310,
+              "coverage": {
+                "adequate": true,
+                "available": true,
+                "mean": 31.298025159688713,
+                "median": null,
+                "minimum_mean": 20.0,
+                "minimum_over_20": 0.8,
+                "over_20": 0.9736688,
+                "scope": "site",
+                "dataset": "genomes",
+                "coverage_index": "gnomad_v3_genome_coverage",
+                "coverage_release": "3.0.1",
+                "frequency_release": "4.1.1",
+                "source": "https://github.com/broadinstitute/gnomad-browser/blob/main/graphql-api/src/queries/coverage-queries.ts",
+                "reference_build": "GRCh38",
+                "chromosome": "14",
+                "position": 95103382
+              },
+              "filters": [],
+              "flags": [],
+              "grpmax_faf95": 0.00164304,
+              "grpmax_faf95_population": "nfe",
+              "presence": "PRESENT",
+              "populations": [
+                {
+                  "ac": 1,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.0004734848484848485,
+                  "an": 2112,
+                  "id": "remaining"
+                },
+                {
+                  "ac": 5,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.0003266692800209068,
+                  "an": 15306,
+                  "id": "amr"
+                },
+                {
+                  "ac": 61,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.005750377073906486,
+                  "an": 10608,
+                  "id": "fin"
+                },
+                {
+                  "ac": 0,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.0,
+                  "an": 912,
+                  "id": "ami"
+                },
+                {
+                  "ac": 0,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.0,
+                  "an": 5186,
+                  "id": "eas"
+                },
+                {
+                  "ac": 0,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.0,
+                  "an": 294,
+                  "id": "mid"
+                },
+                {
+                  "ac": 0,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.0,
+                  "an": 4822,
+                  "id": "sas"
+                },
+                {
+                  "ac": 0,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.0,
+                  "an": 3472,
+                  "id": "asj"
+                },
+                {
+                  "ac": 13,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.000312770666923299,
+                  "an": 41564,
+                  "id": "afr"
+                },
+                {
+                  "ac": 130,
+                  "ac_hemi": 0,
+                  "ac_hom": 2,
+                  "af": 0.0019108093012317371,
+                  "an": 68034,
+                  "id": "nfe"
+                }
+              ]
+            },
+            "joint": {
+              "ac": 2039,
+              "ac_hemi": 0,
+              "ac_hom": 6,
+              "af": 0.0012631800666592326,
+              "an": 1614180,
+              "coverage": {
+                "available": true,
+                "adequate": true,
+                "scope": "site",
+                "method": "ALL_COMPONENTS",
+                "mean": null,
+                "components": {
+                  "exomes": {
+                    "adequate": true,
+                    "available": true,
+                    "mean": 42.71491640296766,
+                    "median": null,
+                    "minimum_mean": 20.0,
+                    "minimum_over_20": 0.8,
+                    "over_20": 0.9996661864676919,
+                    "scope": "site",
+                    "dataset": "exomes",
+                    "coverage_index": "gnomad_v4_exome_coverage",
+                    "coverage_release": "4.0",
+                    "frequency_release": "4.1.1",
+                    "source": "https://github.com/broadinstitute/gnomad-browser/blob/main/graphql-api/src/queries/coverage-queries.ts",
+                    "reference_build": "GRCh38",
+                    "chromosome": "14",
+                    "position": 95103382
+                  },
+                  "genomes": {
+                    "adequate": true,
+                    "available": true,
+                    "mean": 31.298025159688713,
+                    "median": null,
+                    "minimum_mean": 20.0,
+                    "minimum_over_20": 0.8,
+                    "over_20": 0.9736688,
+                    "scope": "site",
+                    "dataset": "genomes",
+                    "coverage_index": "gnomad_v3_genome_coverage",
+                    "coverage_release": "3.0.1",
+                    "frequency_release": "4.1.1",
+                    "source": "https://github.com/broadinstitute/gnomad-browser/blob/main/graphql-api/src/queries/coverage-queries.ts",
+                    "reference_build": "GRCh38",
+                    "chromosome": "14",
+                    "position": 95103382
+                  }
+                },
+                "source": "https://github.com/broadinstitute/gnomad-browser/blob/main/graphql-api/src/queries/coverage-queries.ts",
+                "reference_build": "GRCh38",
+                "chromosome": "14",
+                "position": 95103382,
+                "frequency_release": "4.1.1"
+              },
+              "filters": [
+                "discrepant_frequencies"
+              ],
+              "flags": [],
+              "grpmax_faf95": 0.00135491,
+              "grpmax_faf95_population": "nfe",
+              "presence": "PRESENT",
+              "populations": [
+                {
+                  "ac": 59,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.0009439093846990689,
+                  "an": 62506,
+                  "id": "remaining"
+                },
+                {
+                  "ac": 14,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.00023322449523555675,
+                  "an": 60028,
+                  "id": "amr"
+                },
+                {
+                  "ac": 271,
+                  "ac_hemi": 0,
+                  "ac_hom": 1,
+                  "af": 0.0042326554837097425,
+                  "an": 64026,
+                  "id": "fin"
+                },
+                {
+                  "ac": 0,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.0,
+                  "an": 912,
+                  "id": "ami"
+                },
+                {
+                  "ac": 1,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 2.22786614980172e-05,
+                  "an": 44886,
+                  "id": "eas"
+                },
+                {
+                  "ac": 2,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.0003299241174529858,
+                  "an": 6062,
+                  "id": "mid"
+                },
+                {
+                  "ac": 0,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.0,
+                  "an": 91080,
+                  "id": "sas"
+                },
+                {
+                  "ac": 0,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.0,
+                  "an": 29608,
+                  "id": "asj"
+                },
+                {
+                  "ac": 26,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.00034646340813389477,
+                  "an": 75044,
+                  "id": "afr"
+                },
+                {
+                  "ac": 1666,
+                  "ac_hemi": 0,
+                  "ac_hom": 5,
+                  "af": 0.0014118309057073223,
+                  "an": 1180028,
+                  "id": "nfe"
+                },
+                {
+                  "ac": 2039,
+                  "ac_hemi": 0,
+                  "ac_hom": 6,
+                  "af": 0.0012631800666592326,
+                  "an": 1614180,
+                  "id": ""
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "identity": {
+        "assembly": "GRCh37",
+        "chromosome": "14",
+        "position": 95591070,
+        "reference": "G",
+        "alternate": "A",
+        "gene": "HGNC:17098",
+        "disease": "MONDO:0100216",
+        "inheritance": [
+          "AUTOSOMAL_DOMINANT"
+        ]
+      },
+      "packet": {
+        "status": "AVAILABLE",
+        "source_id": "gnomad_frequency",
+        "data": {
+          "alternate": "A",
+          "availability": "AVAILABLE",
+          "chromosome": "14",
+          "error": "",
+          "filters": [],
+          "flags": [],
+          "position": 95124733,
+          "reference": "G",
+          "reference_build": "GRCh38",
+          "release": "4.1.1",
+          "retrieval_status": "FOUND",
+          "source_url": "https://gnomad.broadinstitute.org/variant/14-95124733-G-A?dataset=gnomad_r4",
+          "status": "observed",
+          "variant_flags": [],
+          "datasets": {
+            "exomes": {
+              "ac": 125188,
+              "ac_hemi": 0,
+              "ac_hom": 9310,
+              "af": 0.10599810336652442,
+              "an": 1181040,
+              "coverage": {
+                "adequate": false,
+                "available": false,
+                "mean": null,
+                "median": null,
+                "minimum_mean": 20.0,
+                "minimum_over_20": 0.8,
+                "over_20": null,
+                "scope": "site",
+                "dataset": "exomes",
+                "coverage_index": "gnomad_v4_exome_coverage",
+                "coverage_release": "4.0",
+                "frequency_release": "4.1.1",
+                "source": "https://github.com/broadinstitute/gnomad-browser/blob/main/graphql-api/src/queries/coverage-queries.ts",
+                "reference_build": "GRCh38",
+                "chromosome": "14",
+                "position": 95124733
+              },
+              "filters": [],
+              "flags": [],
+              "grpmax_faf95": 0.4197071699999995,
+              "grpmax_faf95_population": "eas",
+              "presence": "PRESENT",
+              "populations": [
+                {
+                  "ac": 5422,
+                  "ac_hemi": 0,
+                  "ac_hom": 350,
+                  "af": 0.10659379546258797,
+                  "an": 50866,
+                  "id": "remaining"
+                },
+                {
+                  "ac": 6574,
+                  "ac_hemi": 0,
+                  "ac_hom": 578,
+                  "af": 0.15950890474110738,
+                  "an": 41214,
+                  "id": "amr"
+                },
+                {
+                  "ac": 5469,
+                  "ac_hemi": 0,
+                  "ac_hom": 319,
+                  "af": 0.10839576644071827,
+                  "an": 50454,
+                  "id": "fin"
+                },
+                {
+                  "ac": 480,
+                  "ac_hemi": 0,
+                  "ac_hom": 35,
+                  "af": 0.10845006778129236,
+                  "an": 4426,
+                  "id": "mid"
+                },
+                {
+                  "ac": 75825,
+                  "ac_hemi": 0,
+                  "ac_hom": 3326,
+                  "af": 0.08758281817425775,
+                  "an": 865752,
+                  "id": "nfe"
+                },
+                {
+                  "ac": 11933,
+                  "ac_hemi": 0,
+                  "ac_hom": 1050,
+                  "af": 0.15124591244391491,
+                  "an": 78898,
+                  "id": "sas"
+                },
+                {
+                  "ac": 2381,
+                  "ac_hemi": 0,
+                  "ac_hom": 109,
+                  "af": 0.09930764097430764,
+                  "an": 23976,
+                  "id": "asj"
+                },
+                {
+                  "ac": 16225,
+                  "ac_hemi": 0,
+                  "ac_hom": 3527,
+                  "af": 0.42518343815513626,
+                  "an": 38160,
+                  "id": "eas"
+                },
+                {
+                  "ac": 879,
+                  "ac_hemi": 0,
+                  "ac_hom": 16,
+                  "af": 0.03220488019344911,
+                  "an": 27294,
+                  "id": "afr"
+                }
+              ]
+            },
+            "genomes": {
+              "ac": 14200,
+              "ac_hemi": 0,
+              "ac_hom": 1026,
+              "af": 0.09328603337274997,
+              "an": 152220,
+              "coverage": {
+                "adequate": true,
+                "available": true,
+                "mean": 30.805556330367352,
+                "median": null,
+                "minimum_mean": 20.0,
+                "minimum_over_20": 0.8,
+                "over_20": 0.96224654,
+                "scope": "site",
+                "dataset": "genomes",
+                "coverage_index": "gnomad_v3_genome_coverage",
+                "coverage_release": "3.0.1",
+                "frequency_release": "4.1.1",
+                "source": "https://github.com/broadinstitute/gnomad-browser/blob/main/graphql-api/src/queries/coverage-queries.ts",
+                "reference_build": "GRCh38",
+                "chromosome": "14",
+                "position": 95124733
+              },
+              "filters": [],
+              "flags": [],
+              "grpmax_faf95": 0.36400233999999726,
+              "grpmax_faf95_population": "eas",
+              "presence": "PRESENT",
+              "populations": [
+                {
+                  "ac": 195,
+                  "ac_hemi": 0,
+                  "ac_hom": 9,
+                  "af": 0.09232954545454546,
+                  "an": 2112,
+                  "id": "remaining"
+                },
+                {
+                  "ac": 2232,
+                  "ac_hemi": 0,
+                  "ac_hom": 183,
+                  "af": 0.14595867120062778,
+                  "an": 15292,
+                  "id": "amr"
+                },
+                {
+                  "ac": 1197,
+                  "ac_hemi": 0,
+                  "ac_hom": 65,
+                  "af": 0.11300981873111783,
+                  "an": 10592,
+                  "id": "fin"
+                },
+                {
+                  "ac": 22,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.02412280701754386,
+                  "an": 912,
+                  "id": "ami"
+                },
+                {
+                  "ac": 1957,
+                  "ac_hemi": 0,
+                  "ac_hom": 381,
+                  "af": 0.37794515256855926,
+                  "an": 5178,
+                  "id": "eas"
+                },
+                {
+                  "ac": 23,
+                  "ac_hemi": 0,
+                  "ac_hom": 1,
+                  "af": 0.0782312925170068,
+                  "an": 294,
+                  "id": "mid"
+                },
+                {
+                  "ac": 694,
+                  "ac_hemi": 0,
+                  "ac_hom": 55,
+                  "af": 0.14392368311903775,
+                  "an": 4822,
+                  "id": "sas"
+                },
+                {
+                  "ac": 366,
+                  "ac_hemi": 0,
+                  "ac_hom": 17,
+                  "af": 0.10553633217993079,
+                  "an": 3468,
+                  "id": "asj"
+                },
+                {
+                  "ac": 1508,
+                  "ac_hemi": 0,
+                  "ac_hom": 31,
+                  "af": 0.03629711644923699,
+                  "an": 41546,
+                  "id": "afr"
+                },
+                {
+                  "ac": 6006,
+                  "ac_hemi": 0,
+                  "ac_hom": 284,
+                  "af": 0.08831833421563437,
+                  "an": 68004,
+                  "id": "nfe"
+                }
+              ]
+            },
+            "joint": {
+              "ac": 139388,
+              "ac_hemi": 0,
+              "ac_hom": 10336,
+              "af": 0.10454675007125391,
+              "an": 1333260,
+              "coverage": {
+                "adequate": false,
+                "available": false,
+                "minimum_mean": 20.0,
+                "minimum_over_20": 0.8
+              },
+              "filters": [
+                "discrepant_frequencies"
+              ],
+              "flags": [],
+              "grpmax_faf95": 0.4144345399999997,
+              "grpmax_faf95_population": "eas",
+              "presence": "PRESENT",
+              "populations": [
+                {
+                  "ac": 5617,
+                  "ac_hemi": 0,
+                  "ac_hom": 359,
+                  "af": 0.10602514251198611,
+                  "an": 52978,
+                  "id": "remaining"
+                },
+                {
+                  "ac": 8806,
+                  "ac_hemi": 0,
+                  "ac_hom": 761,
+                  "af": 0.15584185750185822,
+                  "an": 56506,
+                  "id": "amr"
+                },
+                {
+                  "ac": 6666,
+                  "ac_hemi": 0,
+                  "ac_hom": 384,
+                  "af": 0.10919634374078564,
+                  "an": 61046,
+                  "id": "fin"
+                },
+                {
+                  "ac": 22,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.02412280701754386,
+                  "an": 912,
+                  "id": "ami"
+                },
+                {
+                  "ac": 18182,
+                  "ac_hemi": 0,
+                  "ac_hom": 3908,
+                  "af": 0.41953943421477685,
+                  "an": 43338,
+                  "id": "eas"
+                },
+                {
+                  "ac": 503,
+                  "ac_hemi": 0,
+                  "ac_hom": 36,
+                  "af": 0.10656779661016949,
+                  "an": 4720,
+                  "id": "mid"
+                },
+                {
+                  "ac": 12627,
+                  "ac_hemi": 0,
+                  "ac_hom": 1105,
+                  "af": 0.15082417582417582,
+                  "an": 83720,
+                  "id": "sas"
+                },
+                {
+                  "ac": 2747,
+                  "ac_hemi": 0,
+                  "ac_hom": 126,
+                  "af": 0.10009473837632998,
+                  "an": 27444,
+                  "id": "asj"
+                },
+                {
+                  "ac": 2387,
+                  "ac_hemi": 0,
+                  "ac_hom": 47,
+                  "af": 0.03467460778617083,
+                  "an": 68840,
+                  "id": "afr"
+                },
+                {
+                  "ac": 81831,
+                  "ac_hemi": 0,
+                  "ac_hom": 3610,
+                  "af": 0.08763638466580134,
+                  "an": 933756,
+                  "id": "nfe"
+                },
+                {
+                  "ac": 139388,
+                  "ac_hemi": 0,
+                  "ac_hom": 10336,
+                  "af": 0.10454675007125391,
+                  "an": 1333260,
+                  "id": ""
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "identity": {
+        "assembly": "GRCh37",
+        "chromosome": "14",
+        "position": 95566103,
+        "reference": "AC",
+        "alternate": "A",
+        "gene": "HGNC:17098",
+        "disease": "MONDO:0100216",
+        "inheritance": [
+          "AUTOSOMAL_DOMINANT"
+        ]
+      },
+      "packet": {
+        "status": "AVAILABLE",
+        "source_id": "gnomad_frequency",
+        "data": {
+          "alternate": "A",
+          "availability": "AVAILABLE",
+          "chromosome": "14",
+          "error": "",
+          "filters": [],
+          "flags": [],
+          "position": 95099766,
+          "reference": "AC",
+          "reference_build": "GRCh38",
+          "release": "4.1.1",
+          "retrieval_status": "FOUND",
+          "source_url": "https://gnomad.broadinstitute.org/variant/14-95099766-AC-A?dataset=gnomad_r4",
+          "status": "observed",
+          "variant_flags": [
+            "lcr"
+          ],
+          "datasets": {
+            "exomes": {
+              "ac": 505812,
+              "ac_hemi": 0,
+              "ac_hom": 19853,
+              "af": 0.42663315311363964,
+              "an": 1185590,
+              "coverage": {
+                "adequate": false,
+                "available": true,
+                "mean": 28.661736076623885,
+                "median": null,
+                "minimum_mean": 20.0,
+                "minimum_over_20": 0.8,
+                "over_20": 0.7371013219836733
+              },
+              "filters": [
+                "InbreedingCoeff"
+              ],
+              "flags": [],
+              "grpmax_faf95": 0.4531960899999994,
+              "grpmax_faf95_population": "eas",
+              "presence": "PRESENT",
+              "populations": [
+                {
+                  "ac": 20659,
+                  "ac_hemi": 0,
+                  "ac_hom": 760,
+                  "af": 0.42188776343734685,
+                  "an": 48968,
+                  "id": "remaining"
+                },
+                {
+                  "ac": 14532,
+                  "ac_hemi": 0,
+                  "ac_hom": 1002,
+                  "af": 0.42618335386239664,
+                  "an": 34098,
+                  "id": "amr"
+                },
+                {
+                  "ac": 16812,
+                  "ac_hemi": 0,
+                  "ac_hom": 1230,
+                  "af": 0.41831301318736,
+                  "an": 40190,
+                  "id": "fin"
+                },
+                {
+                  "ac": 1897,
+                  "ac_hemi": 0,
+                  "ac_hom": 153,
+                  "af": 0.4104283859800952,
+                  "an": 4622,
+                  "id": "mid"
+                },
+                {
+                  "ac": 395295,
+                  "ac_hemi": 0,
+                  "ac_hom": 14240,
+                  "af": 0.43012104039902854,
+                  "an": 919032,
+                  "id": "nfe"
+                },
+                {
+                  "ac": 28515,
+                  "ac_hemi": 0,
+                  "ac_hom": 1586,
+                  "af": 0.42183200686410843,
+                  "an": 67598,
+                  "id": "sas"
+                },
+                {
+                  "ac": 8776,
+                  "ac_hemi": 0,
+                  "ac_hom": 372,
+                  "af": 0.4122897679225782,
+                  "an": 21286,
+                  "id": "asj"
+                },
+                {
+                  "ac": 11282,
+                  "ac_hemi": 0,
+                  "ac_hom": 287,
+                  "af": 0.4603019175846593,
+                  "an": 24510,
+                  "id": "eas"
+                },
+                {
+                  "ac": 8044,
+                  "ac_hemi": 0,
+                  "ac_hom": 223,
+                  "af": 0.31812069920113895,
+                  "an": 25286,
+                  "id": "afr"
+                }
+              ]
+            },
+            "genomes": {
+              "ac": 65080,
+              "ac_hemi": 0,
+              "ac_hom": 15290,
+              "af": 0.49688492548253116,
+              "an": 130976,
+              "coverage": {
+                "adequate": false,
+                "available": true,
+                "mean": 23.665113943823044,
+                "median": null,
+                "minimum_mean": 20.0,
+                "minimum_over_20": 0.8,
+                "over_20": 0.69383
+              },
+              "filters": [],
+              "flags": [],
+              "grpmax_faf95": 0.5835375400000001,
+              "grpmax_faf95_population": "nfe",
+              "presence": "PRESENT",
+              "populations": [
+                {
+                  "ac": 890,
+                  "ac_hemi": 0,
+                  "ac_hom": 181,
+                  "af": 0.48580786026200873,
+                  "an": 1832,
+                  "id": "remaining"
+                },
+                {
+                  "ac": 6786,
+                  "ac_hemi": 0,
+                  "ac_hom": 1513,
+                  "af": 0.5287517531556802,
+                  "an": 12834,
+                  "id": "amr"
+                },
+                {
+                  "ac": 4591,
+                  "ac_hemi": 0,
+                  "ac_hom": 985,
+                  "af": 0.519343891402715,
+                  "an": 8840,
+                  "id": "fin"
+                },
+                {
+                  "ac": 593,
+                  "ac_hemi": 0,
+                  "ac_hom": 194,
+                  "af": 0.670814479638009,
+                  "an": 884,
+                  "id": "ami"
+                },
+                {
+                  "ac": 2086,
+                  "ac_hemi": 0,
+                  "ac_hom": 440,
+                  "af": 0.5906002265005662,
+                  "an": 3532,
+                  "id": "eas"
+                },
+                {
+                  "ac": 136,
+                  "ac_hemi": 0,
+                  "ac_hom": 34,
+                  "af": 0.5112781954887218,
+                  "an": 266,
+                  "id": "mid"
+                },
+                {
+                  "ac": 2059,
+                  "ac_hemi": 0,
+                  "ac_hom": 483,
+                  "af": 0.5183786505538771,
+                  "an": 3972,
+                  "id": "sas"
+                },
+                {
+                  "ac": 1723,
+                  "ac_hemi": 0,
+                  "ac_hom": 423,
+                  "af": 0.5561652679147837,
+                  "an": 3098,
+                  "id": "asj"
+                },
+                {
+                  "ac": 9866,
+                  "ac_hemi": 0,
+                  "ac_hom": 1289,
+                  "af": 0.29050114834226487,
+                  "an": 33962,
+                  "id": "afr"
+                },
+                {
+                  "ac": 36350,
+                  "ac_hemi": 0,
+                  "ac_hom": 9748,
+                  "af": 0.5886067750501975,
+                  "an": 61756,
+                  "id": "nfe"
+                }
+              ]
+            },
+            "joint": {
+              "ac": 570892,
+              "ac_hemi": 0,
+              "ac_hom": 35143,
+              "af": 0.4336220136324347,
+              "an": 1316566,
+              "coverage": {
+                "adequate": false,
+                "available": false,
+                "minimum_mean": 20.0,
+                "minimum_over_20": 0.8
+              },
+              "filters": [
+                "discrepant_frequencies"
+              ],
+              "flags": [],
+              "grpmax_faf95": 0.46995099999999973,
+              "grpmax_faf95_population": "eas",
+              "presence": "PRESENT",
+              "populations": [
+                {
+                  "ac": 21549,
+                  "ac_hemi": 0,
+                  "ac_hom": 941,
+                  "af": 0.42419291338582676,
+                  "an": 50800,
+                  "id": "remaining"
+                },
+                {
+                  "ac": 21318,
+                  "ac_hemi": 0,
+                  "ac_hom": 2515,
+                  "af": 0.45423165430836104,
+                  "an": 46932,
+                  "id": "amr"
+                },
+                {
+                  "ac": 21403,
+                  "ac_hemi": 0,
+                  "ac_hom": 2215,
+                  "af": 0.4365286559249439,
+                  "an": 49030,
+                  "id": "fin"
+                },
+                {
+                  "ac": 593,
+                  "ac_hemi": 0,
+                  "ac_hom": 194,
+                  "af": 0.670814479638009,
+                  "an": 884,
+                  "id": "ami"
+                },
+                {
+                  "ac": 13368,
+                  "ac_hemi": 0,
+                  "ac_hom": 727,
+                  "af": 0.4767135011768062,
+                  "an": 28042,
+                  "id": "eas"
+                },
+                {
+                  "ac": 2033,
+                  "ac_hemi": 0,
+                  "ac_hom": 187,
+                  "af": 0.4159165302782324,
+                  "an": 4888,
+                  "id": "mid"
+                },
+                {
+                  "ac": 30574,
+                  "ac_hemi": 0,
+                  "ac_hom": 2069,
+                  "af": 0.4271901634763169,
+                  "an": 71570,
+                  "id": "sas"
+                },
+                {
+                  "ac": 10499,
+                  "ac_hemi": 0,
+                  "ac_hom": 795,
+                  "af": 0.4305692257217848,
+                  "an": 24384,
+                  "id": "asj"
+                },
+                {
+                  "ac": 17910,
+                  "ac_hemi": 0,
+                  "ac_hom": 1512,
+                  "af": 0.3022886848501215,
+                  "an": 59248,
+                  "id": "afr"
+                },
+                {
+                  "ac": 431645,
+                  "ac_hemi": 0,
+                  "ac_hom": 23988,
+                  "af": 0.4401002051411722,
+                  "an": 980788,
+                  "id": "nfe"
+                },
+                {
+                  "ac": 570892,
+                  "ac_hemi": 0,
+                  "ac_hom": 35143,
+                  "af": 0.4336220136324347,
+                  "an": 1316566,
+                  "id": ""
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "identity": {
+        "assembly": "GRCh37",
+        "chromosome": "14",
+        "position": 95566105,
+        "reference": "ACAC",
+        "alternate": "A",
+        "gene": "HGNC:17098",
+        "disease": "MONDO:0100216",
+        "inheritance": [
+          "AUTOSOMAL_DOMINANT"
+        ]
+      },
+      "packet": {
+        "status": "AVAILABLE",
+        "source_id": "gnomad_frequency",
+        "data": {
+          "alternate": "A",
+          "availability": "AVAILABLE",
+          "chromosome": "14",
+          "error": "",
+          "filters": [],
+          "flags": [],
+          "position": 95099768,
+          "reference": "ACAC",
+          "reference_build": "GRCh38",
+          "release": "4.1.1",
+          "retrieval_status": "FOUND",
+          "source_url": "https://gnomad.broadinstitute.org/variant/14-95099768-ACAC-A?dataset=gnomad_r4",
+          "status": "observed",
+          "variant_flags": [
+            "lcr"
+          ],
+          "datasets": {
+            "exomes": {
+              "ac": 509306,
+              "ac_hemi": 0,
+              "ac_hom": 21516,
+              "af": 0.4173223184919216,
+              "an": 1220414,
+              "coverage": {
+                "adequate": false,
+                "available": true,
+                "mean": 28.916283943979522,
+                "median": null,
+                "minimum_mean": 20.0,
+                "minimum_over_20": 0.8,
+                "over_20": 0.7308135883997061
+              },
+              "filters": [
+                "AS_VQSR",
+                "InbreedingCoeff"
+              ],
+              "flags": [],
+              "grpmax_faf95": 0.42221649,
+              "grpmax_faf95_population": "nfe",
+              "presence": "PRESENT",
+              "populations": [
+                {
+                  "ac": 20811,
+                  "ac_hemi": 0,
+                  "ac_hom": 834,
+                  "af": 0.4117891487593494,
+                  "an": 50538,
+                  "id": "remaining"
+                },
+                {
+                  "ac": 14727,
+                  "ac_hemi": 0,
+                  "ac_hom": 1103,
+                  "af": 0.40469909315746083,
+                  "an": 36390,
+                  "id": "amr"
+                },
+                {
+                  "ac": 16842,
+                  "ac_hemi": 0,
+                  "ac_hom": 1313,
+                  "af": 0.4129965669445807,
+                  "an": 40780,
+                  "id": "fin"
+                },
+                {
+                  "ac": 1885,
+                  "ac_hemi": 0,
+                  "ac_hom": 157,
+                  "af": 0.39987271955876114,
+                  "an": 4714,
+                  "id": "mid"
+                },
+                {
+                  "ac": 398351,
+                  "ac_hemi": 0,
+                  "ac_hom": 15380,
+                  "af": 0.4233192138726358,
+                  "an": 941018,
+                  "id": "nfe"
+                },
+                {
+                  "ac": 28795,
+                  "ac_hemi": 0,
+                  "ac_hom": 1742,
+                  "af": 0.40983489894676917,
+                  "an": 70260,
+                  "id": "sas"
+                },
+                {
+                  "ac": 8819,
+                  "ac_hemi": 0,
+                  "ac_hom": 415,
+                  "af": 0.41279722898333643,
+                  "an": 21364,
+                  "id": "asj"
+                },
+                {
+                  "ac": 11290,
+                  "ac_hemi": 0,
+                  "ac_hom": 311,
+                  "af": 0.4028689694547531,
+                  "an": 28024,
+                  "id": "eas"
+                },
+                {
+                  "ac": 7786,
+                  "ac_hemi": 0,
+                  "ac_hom": 261,
+                  "af": 0.2849301031984191,
+                  "an": 27326,
+                  "id": "afr"
+                }
+              ]
+            },
+            "genomes": {
+              "ac": 64839,
+              "ac_hemi": 0,
+              "ac_hom": 15172,
+              "af": 0.47442707876020723,
+              "an": 136668,
+              "coverage": {
+                "adequate": false,
+                "available": true,
+                "mean": 23.752461577082926,
+                "median": null,
+                "minimum_mean": 20.0,
+                "minimum_over_20": 0.8,
+                "over_20": 0.690176
+              },
+              "filters": [],
+              "flags": [],
+              "grpmax_faf95": 0.56628272,
+              "grpmax_faf95_population": "nfe",
+              "presence": "PRESENT",
+              "populations": [
+                {
+                  "ac": 879,
+                  "ac_hemi": 0,
+                  "ac_hom": 177,
+                  "af": 0.4626315789473684,
+                  "an": 1900,
+                  "id": "remaining"
+                },
+                {
+                  "ac": 6771,
+                  "ac_hemi": 0,
+                  "ac_hom": 1504,
+                  "af": 0.49735566328779196,
+                  "an": 13614,
+                  "id": "amr"
+                },
+                {
+                  "ac": 4560,
+                  "ac_hemi": 0,
+                  "ac_hom": 973,
+                  "af": 0.4966238292311043,
+                  "an": 9182,
+                  "id": "fin"
+                },
+                {
+                  "ac": 592,
+                  "ac_hemi": 0,
+                  "ac_hom": 193,
+                  "af": 0.6757990867579908,
+                  "an": 876,
+                  "id": "ami"
+                },
+                {
+                  "ac": 2065,
+                  "ac_hemi": 0,
+                  "ac_hom": 430,
+                  "af": 0.5039043435822352,
+                  "an": 4098,
+                  "id": "eas"
+                },
+                {
+                  "ac": 134,
+                  "ac_hemi": 0,
+                  "ac_hom": 33,
+                  "af": 0.5037593984962406,
+                  "an": 266,
+                  "id": "mid"
+                },
+                {
+                  "ac": 2052,
+                  "ac_hemi": 0,
+                  "ac_hom": 480,
+                  "af": 0.4853358561967833,
+                  "an": 4228,
+                  "id": "sas"
+                },
+                {
+                  "ac": 1715,
+                  "ac_hemi": 0,
+                  "ac_hom": 418,
+                  "af": 0.5416929879974731,
+                  "an": 3166,
+                  "id": "asj"
+                },
+                {
+                  "ac": 9838,
+                  "ac_hemi": 0,
+                  "ac_hom": 1278,
+                  "af": 0.2739932044783602,
+                  "an": 35906,
+                  "id": "afr"
+                },
+                {
+                  "ac": 36233,
+                  "ac_hemi": 0,
+                  "ac_hom": 9686,
+                  "af": 0.5712101147685711,
+                  "an": 63432,
+                  "id": "nfe"
+                }
+              ]
+            },
+            "joint": {
+              "ac": 574145,
+              "ac_hemi": 0,
+              "ac_hom": 36688,
+              "af": 0.4230731820184779,
+              "an": 1357082,
+              "coverage": {
+                "adequate": false,
+                "available": false,
+                "minimum_mean": 20.0,
+                "minimum_over_20": 0.8
+              },
+              "filters": [
+                "discrepant_frequencies"
+              ],
+              "flags": [],
+              "grpmax_faf95": 0.43157902,
+              "grpmax_faf95_population": "nfe",
+              "presence": "PRESENT",
+              "populations": [
+                {
+                  "ac": 21690,
+                  "ac_hemi": 0,
+                  "ac_hom": 1011,
+                  "af": 0.41363133605400665,
+                  "an": 52438,
+                  "id": "remaining"
+                },
+                {
+                  "ac": 21498,
+                  "ac_hemi": 0,
+                  "ac_hom": 2607,
+                  "af": 0.4299256059515239,
+                  "an": 50004,
+                  "id": "amr"
+                },
+                {
+                  "ac": 21402,
+                  "ac_hemi": 0,
+                  "ac_hom": 2286,
+                  "af": 0.4283655578239462,
+                  "an": 49962,
+                  "id": "fin"
+                },
+                {
+                  "ac": 592,
+                  "ac_hemi": 0,
+                  "ac_hom": 193,
+                  "af": 0.6757990867579908,
+                  "an": 876,
+                  "id": "ami"
+                },
+                {
+                  "ac": 13355,
+                  "ac_hemi": 0,
+                  "ac_hom": 741,
+                  "af": 0.4157586700703568,
+                  "an": 32122,
+                  "id": "eas"
+                },
+                {
+                  "ac": 2019,
+                  "ac_hemi": 0,
+                  "ac_hom": 190,
+                  "af": 0.405421686746988,
+                  "an": 4980,
+                  "id": "mid"
+                },
+                {
+                  "ac": 30847,
+                  "ac_hemi": 0,
+                  "ac_hom": 2222,
+                  "af": 0.41412039523144667,
+                  "an": 74488,
+                  "id": "sas"
+                },
+                {
+                  "ac": 10534,
+                  "ac_hemi": 0,
+                  "ac_hom": 833,
+                  "af": 0.42943334692213614,
+                  "an": 24530,
+                  "id": "asj"
+                },
+                {
+                  "ac": 17624,
+                  "ac_hemi": 0,
+                  "ac_hom": 1539,
+                  "af": 0.2787196356275304,
+                  "an": 63232,
+                  "id": "afr"
+                },
+                {
+                  "ac": 434584,
+                  "ac_hemi": 0,
+                  "ac_hom": 25066,
+                  "af": 0.43265866892329136,
+                  "an": 1004450,
+                  "id": "nfe"
+                },
+                {
+                  "ac": 574145,
+                  "ac_hemi": 0,
+                  "ac_hom": 36688,
+                  "af": 0.4230731820184779,
+                  "an": 1357082,
+                  "id": ""
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "identity": {
+        "assembly": "GRCh37",
+        "chromosome": "14",
+        "position": 95593159,
+        "reference": "CA",
+        "alternate": "C",
+        "gene": "HGNC:17098",
+        "disease": "MONDO:0100216",
+        "inheritance": [
+          "AUTOSOMAL_DOMINANT"
+        ]
+      },
+      "packet": {
+        "status": "AVAILABLE",
+        "source_id": "gnomad_frequency",
+        "data": {
+          "alternate": "C",
+          "availability": "AVAILABLE",
+          "chromosome": "14",
+          "error": "",
+          "filters": [
+            "AS_VQSR"
+          ],
+          "flags": [],
+          "position": 95126822,
+          "reference": "CA",
+          "reference_build": "GRCh38",
+          "release": "4.1.1",
+          "retrieval_status": "FOUND",
+          "source_url": "https://gnomad.broadinstitute.org/variant/14-95126822-CA-C?dataset=gnomad_r4",
+          "status": "observed",
+          "variant_flags": [
+            "lcr"
+          ],
+          "datasets": {
+            "exomes": {
+              "ac": 68537,
+              "ac_hemi": 0,
+              "ac_hom": 0,
+              "af": 0.23741677578478443,
+              "an": 288678,
+              "coverage": {
+                "adequate": false,
+                "available": false,
+                "mean": null,
+                "median": null,
+                "minimum_mean": 20.0,
+                "minimum_over_20": 0.8,
+                "over_20": null
+              },
+              "filters": [],
+              "flags": [],
+              "grpmax_faf95": 0.25096228999999953,
+              "grpmax_faf95_population": "eas",
+              "presence": "PRESENT",
+              "populations": [
+                {
+                  "ac": 3583,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.24764998617638928,
+                  "an": 14468,
+                  "id": "remaining"
+                },
+                {
+                  "ac": 2389,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.23153711959682108,
+                  "an": 10318,
+                  "id": "amr"
+                },
+                {
+                  "ac": 3997,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.25657979201437925,
+                  "an": 15578,
+                  "id": "fin"
+                },
+                {
+                  "ac": 239,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.2315891472868217,
+                  "an": 1032,
+                  "id": "mid"
+                },
+                {
+                  "ac": 44961,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.23566688681322137,
+                  "an": 190782,
+                  "id": "nfe"
+                },
+                {
+                  "ac": 5535,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.22009702560839828,
+                  "an": 25148,
+                  "id": "sas"
+                },
+                {
+                  "ac": 2029,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.2517369727047146,
+                  "an": 8060,
+                  "id": "asj"
+                },
+                {
+                  "ac": 4308,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.25737842036085556,
+                  "an": 16738,
+                  "id": "eas"
+                },
+                {
+                  "ac": 1496,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.2282575526396094,
+                  "an": 6554,
+                  "id": "afr"
+                }
+              ]
+            },
+            "genomes": {
+              "ac": 459,
+              "ac_hemi": 0,
+              "ac_hom": 0,
+              "af": 0.008758873368445157,
+              "an": 52404,
+              "coverage": {
+                "adequate": false,
+                "available": true,
+                "mean": 9.650260801651278,
+                "median": null,
+                "minimum_mean": 20.0,
+                "minimum_over_20": 0.8,
+                "over_20": 0.26101086
+              },
+              "filters": [
+                "AS_VQSR"
+              ],
+              "flags": [],
+              "grpmax_faf95": 0.009876569999999977,
+              "grpmax_faf95_population": "nfe",
+              "presence": "PRESENT",
+              "populations": [
+                {
+                  "ac": 9,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.013235294117647059,
+                  "an": 680,
+                  "id": "remaining"
+                },
+                {
+                  "ac": 41,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.007982866043613706,
+                  "an": 5136,
+                  "id": "amr"
+                },
+                {
+                  "ac": 59,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.019044544867656554,
+                  "an": 3098,
+                  "id": "fin"
+                },
+                {
+                  "ac": 37,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.09946236559139784,
+                  "an": 372,
+                  "id": "ami"
+                },
+                {
+                  "ac": 11,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.006090808416389812,
+                  "an": 1806,
+                  "id": "eas"
+                },
+                {
+                  "ac": 0,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.0,
+                  "an": 78,
+                  "id": "mid"
+                },
+                {
+                  "ac": 2,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.0013089005235602095,
+                  "an": 1528,
+                  "id": "sas"
+                },
+                {
+                  "ac": 11,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.009228187919463088,
+                  "an": 1192,
+                  "id": "asj"
+                },
+                {
+                  "ac": 33,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.0021710526315789473,
+                  "an": 15200,
+                  "id": "afr"
+                },
+                {
+                  "ac": 256,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.010980526722141202,
+                  "an": 23314,
+                  "id": "nfe"
+                }
+              ]
+            },
+            "joint": {
+              "ac": 68996,
+              "ac_hemi": 0,
+              "ac_hom": 0,
+              "af": 0.20228566737617348,
+              "an": 341082,
+              "coverage": {
+                "adequate": false,
+                "available": false,
+                "minimum_mean": 20.0,
+                "minimum_over_20": 0.8
+              },
+              "filters": [
+                "discrepant_frequencies"
+              ],
+              "flags": [],
+              "grpmax_faf95": 0.22710701000000003,
+              "grpmax_faf95_population": "eas",
+              "presence": "PRESENT",
+              "populations": [
+                {
+                  "ac": 3592,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.23712701346712436,
+                  "an": 15148,
+                  "id": "remaining"
+                },
+                {
+                  "ac": 2430,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.15724084379448686,
+                  "an": 15454,
+                  "id": "amr"
+                },
+                {
+                  "ac": 4056,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.21717712572285286,
+                  "an": 18676,
+                  "id": "fin"
+                },
+                {
+                  "ac": 37,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.09946236559139784,
+                  "an": 372,
+                  "id": "ami"
+                },
+                {
+                  "ac": 4319,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.23290552200172562,
+                  "an": 18544,
+                  "id": "eas"
+                },
+                {
+                  "ac": 239,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.2153153153153153,
+                  "an": 1110,
+                  "id": "mid"
+                },
+                {
+                  "ac": 5537,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.2075648523016944,
+                  "an": 26676,
+                  "id": "sas"
+                },
+                {
+                  "ac": 2040,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.2204928664072633,
+                  "an": 9252,
+                  "id": "asj"
+                },
+                {
+                  "ac": 1529,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.07028592442769147,
+                  "an": 21754,
+                  "id": "afr"
+                },
+                {
+                  "ac": 45217,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.21119964875569838,
+                  "an": 214096,
+                  "id": "nfe"
+                },
+                {
+                  "ac": 68996,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.20228566737617348,
+                  "an": 341082,
+                  "id": ""
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "identity": {
+        "assembly": "GRCh37",
+        "chromosome": "14",
+        "position": 95566101,
+        "reference": "AC",
+        "alternate": "A",
+        "gene": "HGNC:17098",
+        "disease": "MONDO:0100216",
+        "inheritance": [
+          "AUTOSOMAL_DOMINANT"
+        ]
+      },
+      "packet": {
+        "status": "AVAILABLE",
+        "source_id": "gnomad_frequency",
+        "data": {
+          "alternate": "A",
+          "availability": "AVAILABLE",
+          "chromosome": "14",
+          "error": "",
+          "filters": [],
+          "flags": [],
+          "position": 95099764,
+          "reference": "AC",
+          "reference_build": "GRCh38",
+          "release": "4.1.1",
+          "retrieval_status": "FOUND",
+          "source_url": "https://gnomad.broadinstitute.org/variant/14-95099764-AC-A?dataset=gnomad_r4",
+          "status": "observed",
+          "variant_flags": [
+            "lcr"
+          ],
+          "datasets": {
+            "exomes": {
+              "ac": 165260,
+              "ac_hemi": 0,
+              "ac_hom": 749,
+              "af": 0.17998688707418387,
+              "an": 918178,
+              "coverage": {
+                "adequate": false,
+                "available": true,
+                "mean": 27.843798524380016,
+                "median": null,
+                "minimum_mean": 20.0,
+                "minimum_over_20": 0.8,
+                "over_20": 0.7405571128960102
+              },
+              "filters": [
+                "InbreedingCoeff"
+              ],
+              "flags": [],
+              "grpmax_faf95": 0.2696451499999982,
+              "grpmax_faf95_population": "eas",
+              "presence": "PRESENT",
+              "populations": [
+                {
+                  "ac": 6871,
+                  "ac_hemi": 0,
+                  "ac_hom": 34,
+                  "af": 0.18366746859128574,
+                  "an": 37410,
+                  "id": "remaining"
+                },
+                {
+                  "ac": 5181,
+                  "ac_hemi": 0,
+                  "ac_hom": 84,
+                  "af": 0.195967924956502,
+                  "an": 26438,
+                  "id": "amr"
+                },
+                {
+                  "ac": 5163,
+                  "ac_hemi": 0,
+                  "ac_hom": 40,
+                  "af": 0.16465748182166093,
+                  "an": 31356,
+                  "id": "fin"
+                },
+                {
+                  "ac": 493,
+                  "ac_hemi": 0,
+                  "ac_hom": 6,
+                  "af": 0.13252688172043012,
+                  "an": 3720,
+                  "id": "mid"
+                },
+                {
+                  "ac": 127653,
+                  "ac_hemi": 0,
+                  "ac_hom": 427,
+                  "af": 0.17820816010855575,
+                  "an": 716314,
+                  "id": "nfe"
+                },
+                {
+                  "ac": 10833,
+                  "ac_hemi": 0,
+                  "ac_hom": 105,
+                  "af": 0.20803087913354074,
+                  "an": 52074,
+                  "id": "sas"
+                },
+                {
+                  "ac": 3321,
+                  "ac_hemi": 0,
+                  "ac_hom": 16,
+                  "af": 0.20025325615050651,
+                  "an": 16584,
+                  "id": "asj"
+                },
+                {
+                  "ac": 3132,
+                  "ac_hemi": 0,
+                  "ac_hom": 14,
+                  "af": 0.27775807023767296,
+                  "an": 11276,
+                  "id": "eas"
+                },
+                {
+                  "ac": 2613,
+                  "ac_hemi": 0,
+                  "ac_hom": 23,
+                  "af": 0.11357906633052248,
+                  "an": 23006,
+                  "id": "afr"
+                }
+              ]
+            },
+            "genomes": {
+              "ac": 1983,
+              "ac_hemi": 0,
+              "ac_hom": 27,
+              "af": 0.016632278194353582,
+              "an": 119226,
+              "coverage": {
+                "adequate": false,
+                "available": true,
+                "mean": 24.857298262252097,
+                "median": null,
+                "minimum_mean": 20.0,
+                "minimum_over_20": 0.8,
+                "over_20": 0.7245126
+              },
+              "filters": [],
+              "flags": [],
+              "grpmax_faf95": 0.0323632,
+              "grpmax_faf95_population": "afr",
+              "presence": "PRESENT",
+              "populations": [
+                {
+                  "ac": 28,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.01674641148325359,
+                  "an": 1672,
+                  "id": "remaining"
+                },
+                {
+                  "ac": 149,
+                  "ac_hemi": 0,
+                  "ac_hom": 2,
+                  "af": 0.013637195680029288,
+                  "an": 10926,
+                  "id": "amr"
+                },
+                {
+                  "ac": 110,
+                  "ac_hemi": 0,
+                  "ac_hom": 1,
+                  "af": 0.013819095477386936,
+                  "an": 7960,
+                  "id": "fin"
+                },
+                {
+                  "ac": 16,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.018475750577367205,
+                  "an": 866,
+                  "id": "ami"
+                },
+                {
+                  "ac": 40,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.01937984496124031,
+                  "an": 2064,
+                  "id": "eas"
+                },
+                {
+                  "ac": 3,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.012396694214876033,
+                  "an": 242,
+                  "id": "mid"
+                },
+                {
+                  "ac": 121,
+                  "ac_hemi": 0,
+                  "ac_hom": 4,
+                  "af": 0.03410372040586246,
+                  "an": 3548,
+                  "id": "sas"
+                },
+                {
+                  "ac": 33,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.011956521739130435,
+                  "an": 2760,
+                  "id": "asj"
+                },
+                {
+                  "ac": 1136,
+                  "ac_hemi": 0,
+                  "ac_hom": 20,
+                  "af": 0.03400586720948333,
+                  "an": 33406,
+                  "id": "afr"
+                },
+                {
+                  "ac": 347,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.00622064465239683,
+                  "an": 55782,
+                  "id": "nfe"
+                }
+              ]
+            },
+            "joint": {
+              "ac": 167243,
+              "ac_hemi": 0,
+              "ac_hom": 776,
+              "af": 0.16121298934648412,
+              "an": 1037404,
+              "coverage": {
+                "adequate": false,
+                "available": false,
+                "minimum_mean": 20.0,
+                "minimum_over_20": 0.8
+              },
+              "filters": [
+                "discrepant_frequencies"
+              ],
+              "flags": [],
+              "grpmax_faf95": 0.23087878000000006,
+              "grpmax_faf95_population": "eas",
+              "presence": "PRESENT",
+              "populations": [
+                {
+                  "ac": 6899,
+                  "ac_hemi": 0,
+                  "ac_hom": 34,
+                  "af": 0.17652627808198149,
+                  "an": 39082,
+                  "id": "remaining"
+                },
+                {
+                  "ac": 5330,
+                  "ac_hemi": 0,
+                  "ac_hom": 86,
+                  "af": 0.14265067979873675,
+                  "an": 37364,
+                  "id": "amr"
+                },
+                {
+                  "ac": 5273,
+                  "ac_hemi": 0,
+                  "ac_hom": 41,
+                  "af": 0.13411842506867433,
+                  "an": 39316,
+                  "id": "fin"
+                },
+                {
+                  "ac": 16,
+                  "ac_hemi": 0,
+                  "ac_hom": 0,
+                  "af": 0.018475750577367205,
+                  "an": 866,
+                  "id": "ami"
+                },
+                {
+                  "ac": 3172,
+                  "ac_hemi": 0,
+                  "ac_hom": 14,
+                  "af": 0.23778110944527736,
+                  "an": 13340,
+                  "id": "eas"
+                },
+                {
+                  "ac": 496,
+                  "ac_hemi": 0,
+                  "ac_hom": 6,
+                  "af": 0.12518929833417466,
+                  "an": 3962,
+                  "id": "mid"
+                },
+                {
+                  "ac": 10954,
+                  "ac_hemi": 0,
+                  "ac_hom": 109,
+                  "af": 0.19693646398906908,
+                  "an": 55622,
+                  "id": "sas"
+                },
+                {
+                  "ac": 3354,
+                  "ac_hemi": 0,
+                  "ac_hom": 16,
+                  "af": 0.17338709677419356,
+                  "an": 19344,
+                  "id": "asj"
+                },
+                {
+                  "ac": 3749,
+                  "ac_hemi": 0,
+                  "ac_hom": 43,
+                  "af": 0.06645749131390484,
+                  "an": 56412,
+                  "id": "afr"
+                },
+                {
+                  "ac": 128000,
+                  "ac_hemi": 0,
+                  "ac_hom": 427,
+                  "af": 0.16578249336870027,
+                  "an": 772096,
+                  "id": "nfe"
+                },
+                {
+                  "ac": 167243,
+                  "ac_hemi": 0,
+                  "ac_hom": 776,
+                  "af": 0.16121298934648412,
+                  "an": 1037404,
+                  "id": ""
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "identity": {
+        "assembly": "GRCh37",
+        "chromosome": "14",
+        "position": 95566105,
+        "reference": "AC",
+        "alternate": "A",
+        "gene": "HGNC:17098",
+        "disease": "MONDO:0100216",
+        "inheritance": [
+          "AUTOSOMAL_DOMINANT"
+        ]
+      },
+      "packet": {
+        "status": "AVAILABLE",
+        "source_id": "gnomad_frequency",
+        "data": {
+          "alternate": "A",
+          "availability": "AVAILABLE",
+          "chromosome": "14",
+          "error": "",
+          "filters": [],
+          "flags": [],
+          "position": 95099768,
+          "reference": "AC",
+          "reference_build": "GRCh38",
+          "release": "4.1.1",
+          "retrieval_status": "FOUND",
+          "source_url": "https://gnomad.broadinstitute.org/variant/14-95099768-AC-A?dataset=gnomad_r4",
+          "status": "observed",
+          "variant_flags": [
+            "lcr"
+          ],
+          "datasets": {
+            "exomes": {
+              "ac": 169683,
+              "ac_hemi": 0,
+              "ac_hom": 3819,
+              "af": 0.13326155180050703,
+              "an": 1273308,
+              "coverage": {
+                "adequate": false,
+                "available": true,
+                "mean": 28.916283943979522,
+                "median": null,
+                "minimum_mean": 20.0,
+                "minimum_over_20": 0.8,
+                "over_20": 0.7308135883997061
+              },
+              "filters": [
+                "AS_VQSR"
+              ],
+              "flags": [],
+              "grpmax_faf95": 0.28435746999999956,
+              "grpmax_faf95_population": "afr",
+              "presence": "PRESENT",
+              "populations": [
+                {
+                  "ac": 7492,
+                  "ac_hemi": 0,
+                  "ac_hom": 177,
+                  "af": 0.14339304853774307,
+                  "an": 52248,
+                  "id": "remaining"
+                },
+                {
+                  "ac": 7961,
+                  "ac_hemi": 0,
+                  "ac_hom": 573,
+                  "af": 0.2152319671244728,
+                  "an": 36988,
+                  "id": "amr"
+                },
+                {
+                  "ac": 5312,
+                  "ac_hemi": 0,
+                  "ac_hom": 224,
+                  "af": 0.12768003076627246,
+                  "an": 41604,
+                  "id": "fin"
+                },
+                {
+                  "ac": 684,
+                  "ac_hemi": 0,
+                  "ac_hom": 24,
+                  "af": 0.14161490683229813,
+                  "an": 4830,
+                  "id": "mid"
+                },
+                {
+                  "ac": 118929,
+                  "ac_hemi": 0,
+                  "ac_hom": 1787,
+                  "af": 0.12041418860221978,
+                  "an": 987666,
+                  "id": "nfe"
+                },
+                {
+                  "ac": 13998,
+                  "ac_hemi": 0,
+                  "ac_hom": 581,
+                  "af": 0.19591322603219033,
+                  "an": 71450,
+                  "id": "sas"
+                },
+                {
+                  "ac": 2610,
+                  "ac_hemi": 0,
+                  "ac_hom": 58,
+                  "af": 0.11708236138525031,
+                  "an": 22292,
+                  "id": "asj"
+                },
+                {
+                  "ac": 4716,
+                  "ac_hemi": 0,
+                  "ac_hom": 105,
+                  "af": 0.16444661412929773,
+                  "an": 28678,
+                  "id": "eas"
+                },
+                {
+                  "ac": 7981,
+                  "ac_hemi": 0,
+                  "ac_hom": 290,
+                  "af": 0.2896704413472706,
+                  "an": 27552,
+                  "id": "afr"
+                }
+              ]
+            },
+            "genomes": {
+              "ac": 29450,
+              "ac_hemi": 0,
+              "ac_hom": 3478,
+              "af": 0.21536278940517456,
+              "an": 136746,
+              "coverage": {
+                "adequate": false,
+                "available": true,
+                "mean": 23.752461577082926,
+                "median": null,
+                "minimum_mean": 20.0,
+                "minimum_over_20": 0.8,
+                "over_20": 0.690176
+              },
+              "filters": [],
+              "flags": [],
+              "grpmax_faf95": 0.35970167999999947,
+              "grpmax_faf95_population": "afr",
+              "presence": "PRESENT",
+              "populations": [
+                {
+                  "ac": 383,
+                  "ac_hemi": 0,
+                  "ac_hom": 36,
+                  "af": 0.20115546218487396,
+                  "an": 1904,
+                  "id": "remaining"
+                },
+                {
+                  "ac": 2828,
+                  "ac_hemi": 0,
+                  "ac_hom": 302,
+                  "af": 0.2075748678802114,
+                  "an": 13624,
+                  "id": "amr"
+                },
+                {
+                  "ac": 1398,
+                  "ac_hemi": 0,
+                  "ac_hom": 92,
+                  "af": 0.15165979605120417,
+                  "an": 9218,
+                  "id": "fin"
+                },
+                {
+                  "ac": 96,
+                  "ac_hemi": 0,
+                  "ac_hom": 2,
+                  "af": 0.1095890410958904,
+                  "an": 876,
+                  "id": "ami"
+                },
+                {
+                  "ac": 785,
+                  "ac_hemi": 0,
+                  "ac_hom": 59,
+                  "af": 0.19146341463414634,
+                  "an": 4100,
+                  "id": "eas"
+                },
+                {
+                  "ac": 46,
+                  "ac_hemi": 0,
+                  "ac_hom": 6,
+                  "af": 0.17293233082706766,
+                  "an": 266,
+                  "id": "mid"
+                },
+                {
+                  "ac": 1090,
+                  "ac_hemi": 0,
+                  "ac_hom": 149,
+                  "af": 0.25719679093912223,
+                  "an": 4238,
+                  "id": "sas"
+                },
+                {
+                  "ac": 442,
+                  "ac_hemi": 0,
+                  "ac_hom": 29,
+                  "af": 0.1396083385975995,
+                  "an": 3166,
+                  "id": "asj"
+                },
+                {
+                  "ac": 13101,
+                  "ac_hemi": 0,
+                  "ac_hom": 2197,
+                  "af": 0.36493036211699165,
+                  "an": 35900,
+                  "id": "afr"
+                },
+                {
+                  "ac": 9281,
+                  "ac_hemi": 0,
+                  "ac_hom": 606,
+                  "af": 0.14626343492924007,
+                  "an": 63454,
+                  "id": "nfe"
+                }
+              ]
+            },
+            "joint": {
+              "ac": 199133,
+              "ac_hemi": 0,
+              "ac_hom": 7297,
+              "af": 0.14122366944812043,
+              "an": 1410054,
+              "coverage": {
+                "adequate": false,
+                "available": false,
+                "minimum_mean": 20.0,
+                "minimum_over_20": 0.8
+              },
+              "filters": [
+                "discrepant_frequencies"
+              ],
+              "flags": [],
+              "grpmax_faf95": 0.3284957799999999,
+              "grpmax_faf95_population": "afr",
+              "presence": "PRESENT",
+              "populations": [
+                {
+                  "ac": 7875,
+                  "ac_hemi": 0,
+                  "ac_hom": 213,
+                  "af": 0.1454239917269907,
+                  "an": 54152,
+                  "id": "remaining"
+                },
+                {
+                  "ac": 10789,
+                  "ac_hemi": 0,
+                  "ac_hom": 875,
+                  "af": 0.2131707895360784,
+                  "an": 50612,
+                  "id": "amr"
+                },
+                {
+                  "ac": 6710,
+                  "ac_hemi": 0,
+                  "ac_hom": 316,
+                  "af": 0.13202943607099288,
+                  "an": 50822,
+                  "id": "fin"
+                },
+                {
+                  "ac": 96,
+                  "ac_hemi": 0,
+                  "ac_hom": 2,
+                  "af": 0.1095890410958904,
+                  "an": 876,
+                  "id": "ami"
+                },
+                {
+                  "ac": 5501,
+                  "ac_hemi": 0,
+                  "ac_hom": 164,
+                  "af": 0.16782598084080785,
+                  "an": 32778,
+                  "id": "eas"
+                },
+                {
+                  "ac": 730,
+                  "ac_hemi": 0,
+                  "ac_hom": 30,
+                  "af": 0.14324960753532182,
+                  "an": 5096,
+                  "id": "mid"
+                },
+                {
+                  "ac": 15088,
+                  "ac_hemi": 0,
+                  "ac_hom": 730,
+                  "af": 0.1993446781524152,
+                  "an": 75688,
+                  "id": "sas"
+                },
+                {
+                  "ac": 3052,
+                  "ac_hemi": 0,
+                  "ac_hom": 87,
+                  "af": 0.11988373006520543,
+                  "an": 25458,
+                  "id": "asj"
+                },
+                {
+                  "ac": 21082,
+                  "ac_hemi": 0,
+                  "ac_hom": 2487,
+                  "af": 0.33225115047595033,
+                  "an": 63452,
+                  "id": "afr"
+                },
+                {
+                  "ac": 128210,
+                  "ac_hemi": 0,
+                  "ac_hom": 2393,
+                  "af": 0.12197465560544943,
+                  "an": 1051120,
+                  "id": "nfe"
+                },
+                {
+                  "ac": 199133,
+                  "ac_hemi": 0,
+                  "ac_hom": 7297,
+                  "af": 0.14122366944812043,
+                  "an": 1410054,
+                  "id": ""
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
+}

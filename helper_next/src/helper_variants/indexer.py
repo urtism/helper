@@ -229,6 +229,11 @@ def index_vcf(db, run_id, run_key, run_dir, path, stage, build, sample_metadata,
             "indexed source changed; rebuild is required: {}".format(relative_path)
         )
     if source and source["status"] == "complete":
+        from helper_variants.annotation_headers import recover_in_connection, apply_plans
+        plans, _ = recover_in_connection(db, run_dir=run_dir)
+        apply_plans(db, plans)
+        if plans:
+            db.commit()
         return _source_summary(source, skipped=True)
     if source is None:
         db.execute(

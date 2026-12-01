@@ -69,12 +69,24 @@ def reconstruct(variant, ref, record, kind="DONOR"):
     return splice_impact(row, variant, GENE, ref, record=record)
 
 
-def decision(variant, row):
+def decision_input(variant, row):
     context = dict(gene=GENE, disease="SYNTHETIC", inheritance="AD", scope="DISEASE_SPECIFIC",
                    molecular_mechanism="LoF", confidence="DEFINITIVE")
     context["source_refs"] = {key: ["synthetic:curation"] for key in context}
-    return calculate_pvs1(PVS1Input(variant=dict(variant, consequence=row["consequence"]),
-                                   disease_context=context, **row["pvs1_input"]))
+    return PVS1Input(variant=dict(variant, consequence=row["consequence"]),
+                     disease_context=context, transcript=dict(accession=TX, source_refs={"accession": ["synthetic:annotation"]}))
+
+
+def decision(variant, row):
+    sample = decision_input(variant, row)
+    sample.transcript = row["pvs1_input"]["transcript"]
+    sample.molecular_effect = row["pvs1_input"]["molecular_effect"]
+    return calculate_pvs1(sample)
+
+
+def boundary_deletion(variant, genome, anchor, side):
+    left, right = sorted((anchor, anchor + 7 * side))
+    return dict(variant, position=left - 1, reference_allele=genome[left - 2:right], alternate_allele=genome[left - 2])
 
 
 @pytest.mark.parametrize("kind", ["DONOR", "ACCEPTOR"])
@@ -122,6 +134,79 @@ def test_in_frame_skip_preserves_the_natural_stop_and_applies_protein_loss_branc
 
 @pytest.mark.parametrize("kind", ["DONOR", "ACCEPTOR"])
 @pytest.mark.parametrize("strand", ["+", "-"])
+def test_deletion_across_a_canonical_boundary_applies_provisional_pvs1(tmp_path, kind, strand):
+    from helper_next.api.acmg_calculator import _pvs1_response
+    from helper_next.core.acmg_classification import combine
+
+    variant, ref, record, genome, _, anchor = splice_case(tmp_path, kind, strand, in_frame=True)
+    side = 1 if (kind == "DONOR") == (strand == "+") else -1
+    variant = boundary_deletion(variant, genome, anchor, side)
+    row = reconstruct(variant, ref, record, kind)
+    assert row["status"] == "SPLICE_SCENARIO", row["missing_data"]
+    assert row["product_resolution"]["reason_codes"] == ["ALTERNATIVE_SPLICE_PRODUCTS_UNASSESSED", "CANONICAL_BOUNDARY_DELETION"]
+    site = row["splice_analysis"]["site"]
+    assert site["native_motif"] == ("GT" if kind == "DONOR" else "AG")
+    assert site["altered_motif"] == ("AA" if strand == "+" else "TT")
+    assert site["exonic_deleted_nt"] == site["coding_deleted_nt"] == 1
+    scenario = row["splice_analysis"]["scenarios"][0]
+    assert scenario["coding_deleted_nt"] == 3 and scenario["frame_effect"] == "IN_FRAME"
+    assert row["physical_deleted_nt"] == 8
+    assert row["physical_cds_deleted_percent"] == pytest.approx(100 / (3 * ref["protein_length"]))
+
+    row["selected"] = True
+    impact = dict(transcripts=[row], release_verified=True, warnings=[])
+    result = _pvs1_response(decision_input(variant, row), "test", [], {}, impact)["result"]
+    assert result["calculated_strength"] == "MODERATE"
+    assert result["status"] == "REQUIRES_REVIEW" and result["requires_review"] is True
+    assert result["applied_strength"] == "SUPPORTING"
+    assert "canonico dell’esone 2. Il salto completo" in result["reason"]
+    assert "conserva il frame" in result["reason"]
+    assert any("+1 punto" in warning for warning in result["warnings"])
+    assert combine([dict(code="PVS1", strength=result["applied_strength"])], splice=True)["total_points"] == 1
+
+    impact["release_verified"] = False
+    unverified = _pvs1_response(decision_input(variant, row), "test", [], {}, impact)["result"]
+    assert unverified["applied_strength"] is None
+
+
+@pytest.mark.parametrize("problem", ["missing_fasta", "wrong_ref", "retained_motif"])
+def test_boundary_deletion_requires_verified_disruption(tmp_path, problem):
+    from helper_next.api.acmg_calculator import _pvs1_response
+
+    variant, ref, record, genome, fasta, anchor = splice_case(tmp_path, in_frame=True)
+    variant = boundary_deletion(variant, genome, anchor, 1)
+    if problem == "missing_fasta":
+        record = {}
+    elif problem == "wrong_ref":
+        variant["reference_allele"] = variant["reference_allele"][:-1] + "C"
+    else:
+        write_fasta(fasta, genome[:anchor + 7] + "GC" + genome[anchor + 9:])
+    row = reconstruct(variant, ref, record)
+    assert row["pvs1_input"] is None and not row["splice_analysis"]["scenarios"]
+    assert "CANONICAL_BOUNDARY_DELETION" not in row["product_resolution"]["reason_codes"]
+    if problem == "retained_motif":
+        assert row["splice_analysis"]["site"]["altered_motif"] == "GC"
+    impact = dict(transcripts=[dict(row, selected=True)], release_verified=True, warnings=[])
+    assert _pvs1_response(decision_input(variant, row), "test", [], {}, impact)["result"]["applied_strength"] is None
+
+
+def test_verified_boundary_deletion_applies_provisional_pvs1_with_unresolved_rna(tmp_path):
+    from helper_next.api.acmg_calculator import _pvs1_response
+
+    variant, ref, record, genome, _, anchor = splice_case(tmp_path, exon_number=1)
+    variant = boundary_deletion(variant, genome, anchor, 1)
+    row = reconstruct(variant, ref, record)
+    assert row["pvs1_input"] is None
+    assert "CANONICAL_BOUNDARY_DELETION" in row["product_resolution"]["reason_codes"]
+    assert "INITIATION_UNRESOLVED" in row["product_resolution"]["reason_codes"]
+    impact = dict(transcripts=[dict(row, selected=True)], release_verified=True, warnings=[])
+    result = _pvs1_response(decision_input(variant, row), "test", [], {}, impact)["result"]
+    assert result["applied_strength"] == "SUPPORTING" and result["requires_review"] is True
+    assert "codone di inizio" in result["reason"]
+
+
+@pytest.mark.parametrize("kind", ["DONOR", "ACCEPTOR"])
+@pytest.mark.parametrize("strand", ["+", "-"])
 def test_retained_native_or_gc_donor_does_not_invent_exon_skipping(tmp_path, kind, strand):
     variant, ref, record, genome, _, anchor = splice_case(tmp_path, kind, strand)
     direction = 1 if strand == "+" else -1
@@ -135,7 +220,7 @@ def test_retained_native_or_gc_donor_does_not_invent_exon_skipping(tmp_path, kin
     assert row["product_resolution"]["status"] == "UNRESOLVED"
 
 
-@pytest.mark.parametrize("problem", ["missing_fasta", "wrong_ref", "wrong_exon", "wrong_consequence", "noncanonical_native", "exonic_edit"])
+@pytest.mark.parametrize("problem", ["missing_fasta", "wrong_ref", "wrong_exon", "wrong_consequence", "noncanonical_native", "boundary_delins"])
 def test_inconsistent_or_missing_data_cannot_produce_a_splice_product(tmp_path, problem):
     variant, ref, record, genome, fasta, anchor = splice_case(tmp_path)
     kind = "DONOR"
@@ -154,9 +239,10 @@ def test_inconsistent_or_missing_data_cannot_produce_a_splice_product(tmp_path, 
         genome = genome[:position - 1] + "C" + genome[position:]
         write_fasta(fasta, genome)
         variant["reference_allele"] = genome[variant["position"] - 1:variant["position"] + 10]
-    elif problem == "exonic_edit":
+    elif problem == "boundary_delins":
+        inserted = next(base for base in "ACGT" if base not in genome[anchor - 1:anchor + 1])
         variant.update(position=anchor - 1, reference_allele=genome[anchor - 2:anchor + 1],
-                       alternate_allele=genome[anchor - 2])
+                       alternate_allele=genome[anchor - 2] + inserted)
     row = reconstruct(variant, ref, record, kind)
     assert row["pvs1_input"] is None
     assert "SPLICE_SCENARIO_UNRESOLVED" in row["product_resolution"]["reason_codes"]

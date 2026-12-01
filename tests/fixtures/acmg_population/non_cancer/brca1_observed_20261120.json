@@ -1,0 +1,933 @@
+{
+  "source_id": "gnomad_non_cancer",
+  "status": "AVAILABLE",
+  "data": {
+    "release": "historical_non_cancer",
+    "adapter_version": "gnomad-non-cancer-1",
+    "query_identity": {
+      "assembly": "GRCh38",
+      "chromosome": "17",
+      "position": 43124028,
+      "reference": "C",
+      "alternate": "T"
+    },
+    "cohorts": {
+      "v2_1_1_exomes": {
+        "status": "AVAILABLE",
+        "release": "2.1.1",
+        "adapter_version": "gnomad-non-cancer-1",
+        "source_dataset": "gnomad_r2_1_non_cancer",
+        "query_identity": {
+          "assembly": "GRCh38",
+          "chromosome": "17",
+          "position": 43124028,
+          "reference": "C",
+          "alternate": "T"
+        },
+        "datasets": {
+          "exomes": {
+            "ac": 2,
+            "an": 236530,
+            "af": 8.455587029129497e-06,
+            "ac_hom": 0,
+            "ac_hemi": 0,
+            "presence": "PRESENT",
+            "filters": [],
+            "filter": "PASS",
+            "flags": [],
+            "populations": [
+              {
+                "ac": 0,
+                "an": 14898,
+                "af": 0.0,
+                "ac_hom": 0,
+                "ac_hemi": 0,
+                "id": "afr",
+                "faf95": null,
+                "faf99": null,
+                "status": "not_observed"
+              },
+              {
+                "ac": 0,
+                "an": 9226,
+                "af": 0.0,
+                "ac_hom": 0,
+                "ac_hemi": 0,
+                "id": "afr_XX",
+                "faf95": null,
+                "faf99": null,
+                "status": "not_observed"
+              },
+              {
+                "ac": 0,
+                "an": 5672,
+                "af": 0.0,
+                "ac_hom": 0,
+                "ac_hemi": 0,
+                "id": "afr_XY",
+                "faf95": null,
+                "faf99": null,
+                "status": "not_observed"
+              },
+              {
+                "ac": 0,
+                "an": 34260,
+                "af": 0.0,
+                "ac_hom": 0,
+                "ac_hemi": 0,
+                "id": "amr",
+                "faf95": null,
+                "faf99": null,
+                "status": "not_observed"
+              },
+              {
+                "ac": 0,
+                "an": 20086,
+                "af": 0.0,
+                "ac_hom": 0,
+                "ac_hemi": 0,
+                "id": "amr_XX",
+                "faf95": null,
+                "faf99": null,
+                "status": "not_observed"
+              },
+              {
+                "ac": 0,
+                "an": 14174,
+                "af": 0.0,
+                "ac_hom": 0,
+                "ac_hemi": 0,
+                "id": "amr_XY",
+                "faf95": null,
+                "faf99": null,
+                "status": "not_observed"
+              },
+              {
+                "ac": 0,
+                "an": 9570,
+                "af": 0.0,
+                "ac_hom": 0,
+                "ac_hemi": 0,
+                "id": "asj",
+                "faf95": null,
+                "faf99": null,
+                "status": "not_observed"
+              },
+              {
+                "ac": 0,
+                "an": 4596,
+                "af": 0.0,
+                "ac_hom": 0,
+                "ac_hemi": 0,
+                "id": "asj_XX",
+                "faf95": null,
+                "faf99": null,
+                "status": "not_observed"
+              },
+              {
+                "ac": 0,
+                "an": 4974,
+                "af": 0.0,
+                "ac_hom": 0,
+                "ac_hemi": 0,
+                "id": "asj_XY",
+                "faf95": null,
+                "faf99": null,
+                "status": "not_observed"
+              },
+              {
+                "ac": 0,
+                "an": 17692,
+                "af": 0.0,
+                "ac_hom": 0,
+                "ac_hemi": 0,
+                "id": "eas",
+                "faf95": null,
+                "faf99": null,
+                "status": "not_observed"
+              },
+              {
+                "ac": 0,
+                "an": 124,
+                "af": 0.0,
+                "ac_hom": 0,
+                "ac_hemi": null,
+                "id": "eas_jpn",
+                "faf95": null,
+                "faf99": null,
+                "status": "not_observed"
+              },
+              {
+                "ac": 0,
+                "an": 3774,
+                "af": 0.0,
+                "ac_hom": 0,
+                "ac_hemi": null,
+                "id": "eas_kor",
+                "faf95": null,
+                "faf99": null,
+                "status": "not_observed"
+              },
+              {
+                "ac": 0,
+                "an": 13794,
+                "af": 0.0,
+                "ac_hom": 0,
+                "ac_hemi": null,
+                "id": "eas_oea",
+                "faf95": null,
+                "faf99": null,
+                "status": "not_observed"
+              },
+              {
+                "ac": 0,
+                "an": 8948,
+                "af": 0.0,
+                "ac_hom": 0,
+                "ac_hemi": 0,
+                "id": "eas_XX",
+                "faf95": null,
+                "faf99": null,
+                "status": "not_observed"
+              },
+              {
+                "ac": 0,
+                "an": 8744,
+                "af": 0.0,
+                "ac_hom": 0,
+                "ac_hemi": 0,
+                "id": "eas_XY",
+                "faf95": null,
+                "faf99": null,
+                "status": "not_observed"
+              },
+              {
+                "ac": 0,
+                "an": 21628,
+                "af": 0.0,
+                "ac_hom": 0,
+                "ac_hemi": 0,
+                "id": "fin",
+                "faf95": null,
+                "faf99": null,
+                "status": "not_observed"
+              },
+              {
+                "ac": 0,
+                "an": 10360,
+                "af": 0.0,
+                "ac_hom": 0,
+                "ac_hemi": 0,
+                "id": "fin_XX",
+                "faf95": null,
+                "faf99": null,
+                "status": "not_observed"
+              },
+              {
+                "ac": 0,
+                "an": 11268,
+                "af": 0.0,
+                "ac_hom": 0,
+                "ac_hemi": 0,
+                "id": "fin_XY",
+                "faf95": null,
+                "faf99": null,
+                "status": "not_observed"
+              },
+              {
+                "ac": 1,
+                "an": 102352,
+                "af": 9.770204783492262e-06,
+                "ac_hom": 0,
+                "ac_hemi": 0,
+                "id": "nfe",
+                "faf95": null,
+                "faf99": null,
+                "status": "observed"
+              },
+              {
+                "ac": 0,
+                "an": 2526,
+                "af": 0.0,
+                "ac_hom": 0,
+                "ac_hemi": null,
+                "id": "nfe_bgr",
+                "faf95": null,
+                "faf99": null,
+                "status": "not_observed"
+              },
+              {
+                "ac": 0,
+                "an": 158,
+                "af": 0.0,
+                "ac_hom": 0,
+                "ac_hemi": null,
+                "id": "nfe_est",
+                "faf95": null,
+                "faf99": null,
+                "status": "not_observed"
+              },
+              {
+                "ac": 1,
+                "an": 39252,
+                "af": 2.5476408845409152e-05,
+                "ac_hom": 0,
+                "ac_hemi": null,
+                "id": "nfe_nwe",
+                "faf95": null,
+                "faf99": null,
+                "status": "observed"
+              },
+              {
+                "ac": 0,
+                "an": 24532,
+                "af": 0.0,
+                "ac_hom": 0,
+                "ac_hemi": null,
+                "id": "nfe_onf",
+                "faf95": null,
+                "faf99": null,
+                "status": "not_observed"
+              },
+              {
+                "ac": 0,
+                "an": 10602,
+                "af": 0.0,
+                "ac_hom": 0,
+                "ac_hemi": null,
+                "id": "nfe_seu",
+                "faf95": null,
+                "faf99": null,
+                "status": "not_observed"
+              },
+              {
+                "ac": 0,
+                "an": 25282,
+                "af": 0.0,
+                "ac_hom": 0,
+                "ac_hemi": null,
+                "id": "nfe_swe",
+                "faf95": null,
+                "faf99": null,
+                "status": "not_observed"
+              },
+              {
+                "ac": 0,
+                "an": 44136,
+                "af": 0.0,
+                "ac_hom": 0,
+                "ac_hemi": 0,
+                "id": "nfe_XX",
+                "faf95": null,
+                "faf99": null,
+                "status": "not_observed"
+              },
+              {
+                "ac": 1,
+                "an": 58216,
+                "af": 1.7177408272639825e-05,
+                "ac_hom": 0,
+                "ac_hemi": 0,
+                "id": "nfe_XY",
+                "faf95": null,
+                "faf99": null,
+                "status": "observed"
+              },
+              {
+                "ac": 0,
+                "an": 5610,
+                "af": 0.0,
+                "ac_hom": 0,
+                "ac_hemi": 0,
+                "id": "oth",
+                "faf95": null,
+                "faf99": null,
+                "status": "not_observed"
+              },
+              {
+                "ac": 0,
+                "an": 2674,
+                "af": 0.0,
+                "ac_hom": 0,
+                "ac_hemi": 0,
+                "id": "oth_XX",
+                "faf95": null,
+                "faf99": null,
+                "status": "not_observed"
+              },
+              {
+                "ac": 0,
+                "an": 2936,
+                "af": 0.0,
+                "ac_hom": 0,
+                "ac_hemi": 0,
+                "id": "oth_XY",
+                "faf95": null,
+                "faf99": null,
+                "status": "not_observed"
+              },
+              {
+                "ac": 1,
+                "an": 30520,
+                "af": 3.27653997378768e-05,
+                "ac_hom": 0,
+                "ac_hemi": 0,
+                "id": "sas",
+                "faf95": null,
+                "faf99": null,
+                "status": "observed"
+              },
+              {
+                "ac": 1,
+                "an": 7490,
+                "af": 0.0001335113484646195,
+                "ac_hom": 0,
+                "ac_hemi": 0,
+                "id": "sas_XX",
+                "faf95": null,
+                "faf99": null,
+                "status": "observed"
+              },
+              {
+                "ac": 0,
+                "an": 23030,
+                "af": 0.0,
+                "ac_hom": 0,
+                "ac_hemi": 0,
+                "id": "sas_XY",
+                "faf95": null,
+                "faf99": null,
+                "status": "not_observed"
+              },
+              {
+                "ac": 1,
+                "an": 107516,
+                "af": 9.300941255255032e-06,
+                "ac_hom": 0,
+                "ac_hemi": 0,
+                "id": "XX",
+                "faf95": null,
+                "faf99": null,
+                "status": "observed"
+              },
+              {
+                "ac": 1,
+                "an": 129014,
+                "af": 7.751096780194397e-06,
+                "ac_hom": 0,
+                "ac_hemi": 0,
+                "id": "XY",
+                "faf95": null,
+                "faf99": null,
+                "status": "observed"
+              }
+            ],
+            "grpmax_faf95": null,
+            "grpmax_faf95_population": null,
+            "grpmax_faf99": null,
+            "grpmax_faf99_population": null,
+            "coverage": {
+              "available": true,
+              "mean": 61.51334247442253,
+              "median": 57.0,
+              "over_20": 0.9938825018457969,
+              "adequate": true,
+              "minimum_mean": 20.0,
+              "minimum_over_20": 0.8,
+              "scope": "site",
+              "coverage_release": "2.1",
+              "subset": "all",
+              "source": "gnomAD browser coverage (parent cohort)"
+            },
+            "quality_metrics": null,
+            "freq_comparison_stats": null,
+            "subset": "non_cancer",
+            "release": "2.1.1",
+            "source_dataset": "gnomad_r2_1_non_cancer",
+            "source_allele": {
+              "reference_build": "GRCh37",
+              "chromosome": "17",
+              "position": 41276045,
+              "reference": "C",
+              "alternate": "T"
+            }
+          }
+        },
+        "retrieved_at": "2026-11-20T14:25:41.661915+00:00",
+        "projection": {
+          "status": "mapped",
+          "source": {
+            "reference_build": "GRCh38",
+            "browser_name": "hg38",
+            "chromosome": "17",
+            "position": 43124028,
+            "reference": "C",
+            "alternate": "T",
+            "accession": "NC_000017.11"
+          },
+          "target": {
+            "reference_build": "GRCh37",
+            "browser_name": "hg19",
+            "chromosome": "17",
+            "position": 41276045,
+            "reference": "C",
+            "alternate": "T",
+            "accession": "NC_000017.10"
+          },
+          "target_build": "GRCh37",
+          "method": "NCBI Variation Services SPDI",
+          "api_version": "v0",
+          "source_url": "https://www.ncbi.nlm.nih.gov/variation/services/",
+          "retrieved_at": "2026-11-20T14:25:45.465666+00:00",
+          "validation": {
+            "status": "contextual_allele",
+            "reference_match": null,
+            "label": "Allele projected and normalized by NCBI Variation Services",
+            "vcf_conversion": "SPDI_SNV"
+          },
+          "message": "",
+          "error": "",
+          "cache": "miss"
+        },
+        "source_allele": {
+          "reference_build": "GRCh37",
+          "chromosome": "17",
+          "position": 41276045,
+          "reference": "C",
+          "alternate": "T"
+        },
+        "source_url": "https://gnomad.broadinstitute.org/variant/17-41276045-C-T?dataset=gnomad_r2_1_non_cancer",
+        "variant_flags": [],
+        "retrieval_status": "FOUND",
+        "exact_lookup_complete": true,
+        "lookup_digest": "37ead1c14e9f03379a0b3788777706b9244fdbbec73d691d4ac118dfbfdb314a"
+      },
+      "v3_1_2_genomes": {
+        "status": "AVAILABLE",
+        "release": "3.1.2",
+        "adapter_version": "gnomad-non-cancer-1",
+        "source_dataset": "gnomad_r3_non_cancer",
+        "query_identity": {
+          "assembly": "GRCh38",
+          "chromosome": "17",
+          "position": 43124028,
+          "reference": "C",
+          "alternate": "T"
+        },
+        "datasets": {
+          "genomes": {
+            "ac": 1,
+            "an": 147914,
+            "af": 6.760685263058264e-06,
+            "ac_hom": 0,
+            "ac_hemi": 0,
+            "presence": "PRESENT",
+            "filters": [],
+            "filter": "PASS",
+            "flags": [],
+            "populations": [
+              {
+                "ac": 0,
+                "an": 2022,
+                "af": 0.0,
+                "ac_hom": 0,
+                "ac_hemi": 0,
+                "id": "oth",
+                "faf95": null,
+                "faf99": null,
+                "status": "not_observed"
+              },
+              {
+                "ac": 0,
+                "an": 1008,
+                "af": 0.0,
+                "ac_hom": 0,
+                "ac_hemi": 0,
+                "id": "oth_XX",
+                "faf95": null,
+                "faf99": null,
+                "status": "not_observed"
+              },
+              {
+                "ac": 0,
+                "an": 1014,
+                "af": 0.0,
+                "ac_hom": 0,
+                "ac_hemi": 0,
+                "id": "oth_XY",
+                "faf95": null,
+                "faf99": null,
+                "status": "not_observed"
+              },
+              {
+                "ac": 0,
+                "an": 15096,
+                "af": 0.0,
+                "ac_hom": 0,
+                "ac_hemi": 0,
+                "id": "amr",
+                "faf95": null,
+                "faf99": null,
+                "status": "not_observed"
+              },
+              {
+                "ac": 0,
+                "an": 6736,
+                "af": 0.0,
+                "ac_hom": 0,
+                "ac_hemi": 0,
+                "id": "amr_XX",
+                "faf95": null,
+                "faf99": null,
+                "status": "not_observed"
+              },
+              {
+                "ac": 0,
+                "an": 8360,
+                "af": 0.0,
+                "ac_hom": 0,
+                "ac_hemi": 0,
+                "id": "amr_XY",
+                "faf95": null,
+                "faf99": null,
+                "status": "not_observed"
+              },
+              {
+                "ac": 0,
+                "an": 10618,
+                "af": 0.0,
+                "ac_hom": 0,
+                "ac_hemi": 0,
+                "id": "fin",
+                "faf95": null,
+                "faf99": null,
+                "status": "not_observed"
+              },
+              {
+                "ac": 0,
+                "an": 2572,
+                "af": 0.0,
+                "ac_hom": 0,
+                "ac_hemi": 0,
+                "id": "fin_XX",
+                "faf95": null,
+                "faf99": null,
+                "status": "not_observed"
+              },
+              {
+                "ac": 0,
+                "an": 8046,
+                "af": 0.0,
+                "ac_hom": 0,
+                "ac_hemi": 0,
+                "id": "fin_XY",
+                "faf95": null,
+                "faf99": null,
+                "status": "not_observed"
+              },
+              {
+                "ac": 0,
+                "an": 912,
+                "af": 0.0,
+                "ac_hom": 0,
+                "ac_hemi": 0,
+                "id": "ami",
+                "faf95": null,
+                "faf99": null,
+                "status": "not_observed"
+              },
+              {
+                "ac": 0,
+                "an": 470,
+                "af": 0.0,
+                "ac_hom": 0,
+                "ac_hemi": 0,
+                "id": "ami_XX",
+                "faf95": null,
+                "faf99": null,
+                "status": "not_observed"
+              },
+              {
+                "ac": 0,
+                "an": 442,
+                "af": 0.0,
+                "ac_hom": 0,
+                "ac_hemi": 0,
+                "id": "ami_XY",
+                "faf95": null,
+                "faf99": null,
+                "status": "not_observed"
+              },
+              {
+                "ac": 0,
+                "an": 4964,
+                "af": 0.0,
+                "ac_hom": 0,
+                "ac_hemi": 0,
+                "id": "eas",
+                "faf95": null,
+                "faf99": null,
+                "status": "not_observed"
+              },
+              {
+                "ac": 0,
+                "an": 2176,
+                "af": 0.0,
+                "ac_hom": 0,
+                "ac_hemi": 0,
+                "id": "eas_XX",
+                "faf95": null,
+                "faf99": null,
+                "status": "not_observed"
+              },
+              {
+                "ac": 0,
+                "an": 2788,
+                "af": 0.0,
+                "ac_hom": 0,
+                "ac_hemi": 0,
+                "id": "eas_XY",
+                "faf95": null,
+                "faf99": null,
+                "status": "not_observed"
+              },
+              {
+                "ac": 0,
+                "an": 304,
+                "af": 0.0,
+                "ac_hom": 0,
+                "ac_hemi": 0,
+                "id": "mid",
+                "faf95": null,
+                "faf99": null,
+                "status": "not_observed"
+              },
+              {
+                "ac": 0,
+                "an": 160,
+                "af": 0.0,
+                "ac_hom": 0,
+                "ac_hemi": 0,
+                "id": "mid_XX",
+                "faf95": null,
+                "faf99": null,
+                "status": "not_observed"
+              },
+              {
+                "ac": 0,
+                "an": 144,
+                "af": 0.0,
+                "ac_hom": 0,
+                "ac_hemi": 0,
+                "id": "mid_XY",
+                "faf95": null,
+                "faf99": null,
+                "status": "not_observed"
+              },
+              {
+                "ac": 0,
+                "an": 41120,
+                "af": 0.0,
+                "ac_hom": 0,
+                "ac_hemi": 0,
+                "id": "afr",
+                "faf95": null,
+                "faf99": null,
+                "status": "not_observed"
+              },
+              {
+                "ac": 0,
+                "an": 21994,
+                "af": 0.0,
+                "ac_hom": 0,
+                "ac_hemi": 0,
+                "id": "afr_XX",
+                "faf95": null,
+                "faf99": null,
+                "status": "not_observed"
+              },
+              {
+                "ac": 0,
+                "an": 19126,
+                "af": 0.0,
+                "ac_hom": 0,
+                "ac_hemi": 0,
+                "id": "afr_XY",
+                "faf95": null,
+                "faf99": null,
+                "status": "not_observed"
+              },
+              {
+                "ac": 1,
+                "an": 4796,
+                "af": 0.0002085070892410342,
+                "ac_hom": 0,
+                "ac_hemi": 0,
+                "id": "sas",
+                "faf95": null,
+                "faf99": null,
+                "status": "observed"
+              },
+              {
+                "ac": 1,
+                "an": 1146,
+                "af": 0.0008726003490401396,
+                "ac_hom": 0,
+                "ac_hemi": 0,
+                "id": "sas_XX",
+                "faf95": null,
+                "faf99": null,
+                "status": "observed"
+              },
+              {
+                "ac": 0,
+                "an": 3650,
+                "af": 0.0,
+                "ac_hom": 0,
+                "ac_hemi": 0,
+                "id": "sas_XY",
+                "faf95": null,
+                "faf99": null,
+                "status": "not_observed"
+              },
+              {
+                "ac": 0,
+                "an": 3276,
+                "af": 0.0,
+                "ac_hom": 0,
+                "ac_hemi": 0,
+                "id": "asj",
+                "faf95": null,
+                "faf99": null,
+                "status": "not_observed"
+              },
+              {
+                "ac": 0,
+                "an": 1740,
+                "af": 0.0,
+                "ac_hom": 0,
+                "ac_hemi": 0,
+                "id": "asj_XX",
+                "faf95": null,
+                "faf99": null,
+                "status": "not_observed"
+              },
+              {
+                "ac": 0,
+                "an": 1536,
+                "af": 0.0,
+                "ac_hom": 0,
+                "ac_hemi": 0,
+                "id": "asj_XY",
+                "faf95": null,
+                "faf99": null,
+                "status": "not_observed"
+              },
+              {
+                "ac": 0,
+                "an": 64806,
+                "af": 0.0,
+                "ac_hom": 0,
+                "ac_hemi": 0,
+                "id": "nfe",
+                "faf95": null,
+                "faf99": null,
+                "status": "not_observed"
+              },
+              {
+                "ac": 0,
+                "an": 38074,
+                "af": 0.0,
+                "ac_hom": 0,
+                "ac_hemi": 0,
+                "id": "nfe_XX",
+                "faf95": null,
+                "faf99": null,
+                "status": "not_observed"
+              },
+              {
+                "ac": 0,
+                "an": 26732,
+                "af": 0.0,
+                "ac_hom": 0,
+                "ac_hemi": 0,
+                "id": "nfe_XY",
+                "faf95": null,
+                "faf99": null,
+                "status": "not_observed"
+              },
+              {
+                "ac": 1,
+                "an": 76076,
+                "af": 1.314474998685525e-05,
+                "ac_hom": 0,
+                "ac_hemi": 0,
+                "id": "XX",
+                "faf95": null,
+                "faf99": null,
+                "status": "observed"
+              },
+              {
+                "ac": 0,
+                "an": 71838,
+                "af": 0.0,
+                "ac_hom": 0,
+                "ac_hemi": 0,
+                "id": "XY",
+                "faf95": null,
+                "faf99": null,
+                "status": "not_observed"
+              }
+            ],
+            "grpmax_faf95": 0.0,
+            "grpmax_faf95_population": "afr",
+            "grpmax_faf99": null,
+            "grpmax_faf99_population": null,
+            "coverage": {
+              "available": true,
+              "mean": 31.463236729798332,
+              "median": 32.0,
+              "over_20": 0.9745335,
+              "adequate": true,
+              "minimum_mean": 20.0,
+              "minimum_over_20": 0.8,
+              "scope": "site",
+              "coverage_release": "3.0.1",
+              "subset": "all",
+              "source": "gnomAD browser coverage (parent cohort)"
+            },
+            "quality_metrics": null,
+            "freq_comparison_stats": null,
+            "subset": "non_cancer",
+            "release": "3.1.2",
+            "source_dataset": "gnomad_r3_non_cancer",
+            "source_allele": {
+              "reference_build": "GRCh38",
+              "chromosome": "17",
+              "position": 43124028,
+              "reference": "C",
+              "alternate": "T"
+            }
+          }
+        },
+        "retrieved_at": "2026-11-20T14:25:41.663242+00:00",
+        "source_allele": {
+          "reference_build": "GRCh38",
+          "chromosome": "17",
+          "position": 43124028,
+          "reference": "C",
+          "alternate": "T"
+        },
+        "source_url": "https://gnomad.broadinstitute.org/variant/17-43124028-C-T?dataset=gnomad_r3_non_cancer",
+        "variant_flags": [
+          "segdup"
+        ],
+        "retrieval_status": "FOUND",
+        "exact_lookup_complete": true,
+        "lookup_digest": "2e3c354afe44e44334c6a8c80bfa7d0a900a09dbe7bff73f46ea9d43d491a090"
+      }
+    }
+  },
+  "cache_policy": "exact allele / immutable release / non-cancer cohort",
+  "freshness": "FRESH"
+}

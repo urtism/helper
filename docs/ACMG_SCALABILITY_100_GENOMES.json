@@ -1,0 +1,210 @@
+{
+  "measurement_date": "2026-11-13",
+  "scope": "Synthetic offline probes; no real genomes or production run mutations. Main pass before experimental worklist extension; follow-up reruns preparation only.",
+  "main_pass": {
+    "population": {
+      "samples": 100,
+      "contexts": 2000,
+      "unique_alleles": 2000,
+      "revisions_per_context": 1,
+      "elapsed_seconds": 111.709,
+      "contexts_per_second": 17.9,
+      "checkpoints": [
+        {
+          "contexts": 1000,
+          "elapsed_seconds": 46.879
+        },
+        {
+          "contexts": 2000,
+          "elapsed_seconds": 111.709
+        }
+      ],
+      "run_bytes": 9633792,
+      "shared_bytes": 10723328,
+      "objects": [
+        {
+          "kind": "population_profile",
+          "count": 1,
+          "raw_bytes": 315,
+          "compressed_payload_bytes": 241
+        },
+        {
+          "kind": "population_source",
+          "count": 2000,
+          "raw_bytes": 86278000,
+          "compressed_payload_bytes": 9808985
+        }
+      ],
+      "raw_gnomad_cache_payload_bytes": 81248,
+      "random_page_50": {
+        "p50_ms": 1.109,
+        "p95_ms": 1.226
+      },
+      "compact_detail_bytes": 2372,
+      "expanded_detail_bytes": 51586
+    },
+    "heads": {
+      "checkpoints": [
+        {
+          "heads": 10000,
+          "database_bytes": 6242304,
+          "random_page_50": {
+            "p50_ms": 1.264,
+            "p95_ms": 3.388
+          }
+        },
+        {
+          "heads": 100000,
+          "database_bytes": 62365696,
+          "random_page_50": {
+            "p50_ms": 1.484,
+            "p95_ms": 3.705
+          }
+        },
+        {
+          "heads": 1000000,
+          "database_bytes": 623448064,
+          "random_page_50": {
+            "p50_ms": 1.481,
+            "p95_ms": 2.784
+          }
+        }
+      ],
+      "query_plan": [
+        "SEARCH classification_heads USING INDEX classification_variant (variant_key=?)"
+      ]
+    },
+    "preparation": {
+      "samples": 100,
+      "calls": 1000000,
+      "unique_alleles": 10000,
+      "database_bytes": 58167296,
+      "batch_50": [
+        {
+          "after_sample": 0,
+          "after_variant": 0,
+          "returned": 50,
+          "timing": {
+            "p50_ms": 698.72,
+            "p95_ms": 699.375
+          }
+        },
+        {
+          "after_sample": 50,
+          "after_variant": 5000,
+          "returned": 50,
+          "timing": {
+            "p50_ms": 635.055,
+            "p95_ms": 637.867
+          }
+        },
+        {
+          "after_sample": 100,
+          "after_variant": 9950,
+          "returned": 50,
+          "timing": {
+            "p50_ms": 557.831,
+            "p95_ms": 561.19
+          }
+        }
+      ],
+      "query_plan": [
+        "SCAN c USING COVERING INDEX idx_calls_variant",
+        "SEARCH v USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH a USING INTEGER PRIMARY KEY (rowid=?)",
+        "USE TEMP B-TREE FOR DISTINCT"
+      ],
+      "initial_count": {
+        "p50_ms": 1059.146,
+        "p95_ms": 1064.742
+      }
+    },
+    "peak_process_rss_kib": 86424
+  },
+  "worklist_follow_up": {
+    "preparation": {
+      "samples": 100,
+      "calls": 1000000,
+      "unique_alleles": 10000,
+      "database_bytes_before_worklist": 58167296,
+      "batch_50": [
+        {
+          "after_sample": 0,
+          "after_variant": 0,
+          "returned": 50,
+          "timing": {
+            "p50_ms": 699.251,
+            "p95_ms": 707.325
+          }
+        },
+        {
+          "after_sample": 50,
+          "after_variant": 5000,
+          "returned": 50,
+          "timing": {
+            "p50_ms": 634.032,
+            "p95_ms": 634.587
+          }
+        },
+        {
+          "after_sample": 100,
+          "after_variant": 9950,
+          "returned": 50,
+          "timing": {
+            "p50_ms": 556.031,
+            "p95_ms": 556.652
+          }
+        }
+      ],
+      "query_plan": [
+        "SCAN c USING COVERING INDEX idx_calls_variant",
+        "SEARCH v USING INTEGER PRIMARY KEY (rowid=?)",
+        "SEARCH a USING INTEGER PRIMARY KEY (rowid=?)",
+        "USE TEMP B-TREE FOR DISTINCT"
+      ],
+      "initial_count": {
+        "p50_ms": 1050.141,
+        "p95_ms": 1051.009
+      },
+      "experimental_worklist": {
+        "build_seconds": 1.658,
+        "additional_database_bytes": 10149888,
+        "batch_50": [
+          {
+            "after_sample": 0,
+            "after_variant": 0,
+            "timing": {
+              "p50_ms": 0.023,
+              "p95_ms": 0.024
+            }
+          },
+          {
+            "after_sample": 50,
+            "after_variant": 5000,
+            "timing": {
+              "p50_ms": 0.025,
+              "p95_ms": 0.026
+            }
+          },
+          {
+            "after_sample": 100,
+            "after_variant": 9950,
+            "timing": {
+              "p50_ms": 0.024,
+              "p95_ms": 0.04
+            }
+          }
+        ],
+        "query_plan": [
+          "SEARCH synthetic_jobs USING PRIMARY KEY ((sample_id,variant_id)>(?,?))"
+        ]
+      }
+    },
+    "peak_process_rss_kib": 42452,
+    "environment": {
+      "python": "3.12.2",
+      "sqlite": "3.50.2",
+      "visible_cpus": 28
+    }
+  }
+}

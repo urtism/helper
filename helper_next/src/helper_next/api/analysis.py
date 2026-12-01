@@ -59,7 +59,7 @@ class StopRunRequest(BaseModel):
 
 SUPPORTED_ALIGNERS = ["BWA v.0.7.17", "BOWTIE2", "NOVOALIGN"]
 SUPPORTED_EXECUTION_PROFILES = ["local", "slurm"]
-WORKFLOW_STEP_ORDER = ["prealignment", "alignment", "preprocessing", "variantcalling", "postprocessing", "annotation"]
+WORKFLOW_STEP_ORDER = ["prealignment", "alignment", "preprocessing", "variantcalling", "postprocessing", "annotation", "postannotation"]
 TAIL_BYTES = 24000
 JAVA_CANDIDATES = [
     Path("/usr/lib/jvm/java-21-openjdk-amd64"),
@@ -116,7 +116,7 @@ def _launch_run(payload, snapshot=None, parent_id=None, restart_from_step="", re
     loaded = load_samplesheet_text(payload.samplesheet_content)
     samplesheet = loaded["samplesheet"]
     entry_step = loaded["step"]
-    if entry_step not in ("prealignment", "alignment", "preprocessing", "variantcalling", "postprocessing", "annotation"):
+    if entry_step not in WORKFLOW_STEP_ORDER:
         raise HTTPException(status_code=400, detail="Real Nextflow run requires a FASTQ, BAM, or VCF samplesheet")
 
     paths = get_project_paths()
@@ -363,6 +363,7 @@ def run_status(run_dir: str):
     variantcalling_step_log = run_path / "results" / "LOGS" / "VARIANTCALLING" / "variantcalling.step.log"
     postprocessing_step_log = run_path / "results" / "LOGS" / "POSTPROCESSING" / "postprocessing.step.log"
     annotation_step_log = run_path / "results" / "LOGS" / "ANNOTATION" / "annotation.step.log"
+    postannotation_step_log = run_path / "results" / "LOGS" / "POSTANNOTATION" / "postannotation.step.log"
     pid_path = run_path / "nextflow.pid"
 
     pid = read_pid(pid_path)
@@ -395,6 +396,7 @@ def run_status(run_dir: str):
             "variantcalling_step_log": str(variantcalling_step_log),
             "postprocessing_step_log": str(postprocessing_step_log),
             "annotation_step_log": str(annotation_step_log),
+            "postannotation_step_log": str(postannotation_step_log),
         },
         "content": {
             "workflow_matrix": workflow_matrix_text(workflow_matrix),
@@ -407,6 +409,7 @@ def run_status(run_dir: str):
             "variantcalling_step_log": variantcalling_summary,
             "postprocessing_step_log": postprocessing_summary,
             "annotation_step_log": annotation_summary,
+            "postannotation_step_log": tail_text(postannotation_step_log),
         },
         "workflow_matrix": workflow_matrix,
     }
@@ -566,7 +569,7 @@ def validate_analysis_payload(payload):
             checked_files = len(sample_file_paths(samplesheet, entry_step))
             if shutil.which("nextflow") is None:
                 errors.append("Nextflow is not installed or not available in PATH")
-            if entry_step not in ("prealignment", "alignment", "preprocessing", "variantcalling", "postprocessing", "annotation"):
+            if entry_step not in WORKFLOW_STEP_ORDER:
                 errors.append("Real Nextflow run requires a FASTQ, BAM, or VCF samplesheet")
             paths = get_project_paths()
             tools_path = resolve_tools_path(payload.tools_path, paths.configs)
@@ -647,6 +650,8 @@ def sample_file_paths(samplesheet, entry_step):
         "merged_vcf",
         "variants_tsv",
     ]
+    if entry_step == "postannotation":
+        file_columns.remove("variants_tsv")
     paths = []
     seen = set()
     for row in rows:
@@ -774,9 +779,9 @@ def clean_requested_workflow(requested_workflow, entry_step):
         "variantcalling": ["variantcalling"],
         "postprocessing": ["postprocessing"],
         "annotation": ["annotation"],
+        "postannotation": ["postannotation"],
     }
-    allowed = ["prealignment", "alignment", "preprocessing", "variantcalling", "postprocessing", "annotation"]
-    selected = [step for step in requested_workflow if step in allowed]
+    selected = [step for step in requested_workflow if step in WORKFLOW_STEP_ORDER]
     if not selected:
         selected = defaults.get(entry_step, ["alignment", "preprocessing"])
     return ",".join(selected)
@@ -888,6 +893,9 @@ def resolve_pipeline_config(
         pipeline["postprocessing"]["workflow"] = postprocessing_workflow
     if "annotation" in pipeline.get("workflow", []) and isinstance(pipeline.get("annotation"), dict):
         pipeline["annotation"]["workflow"] = annotation_workflow
+    if "postannotation" in pipeline["workflow"]:
+        pipeline.setdefault("postannotation", {})
+        normalize_step_defaults(pipeline)
     return pipeline
 
 
@@ -1028,6 +1036,7 @@ def normalize_supported_workflows(pipeline):
         "preprocessing": {"add_readgroups", "mark_pcr_dup", "indel_realignment", "BQ_recalibration", "bam_QC"},
         "postprocessing": {"vcf_norm", "vcf_filter", "multi_vcf_merge", "vcf_to_tsv"},
         "annotation": {"vep_annotation", "ann_vcf_to_tsv"},
+        "postannotation": {"ann_vcf_to_tsv", "filter_by_trs_list"},
     }
     for step, allowed in supported_operations.items():
         step_config = pipeline.get(step)
@@ -1048,6 +1057,7 @@ def normalize_step_defaults(pipeline):
         "variantcalling": {"threads": "2", "ram": "8g", "filters": {}},
         "postprocessing": {"workflow": ["vcf_to_tsv"], "threads": "2", "ram": "2g"},
         "annotation": {"workflow": ["vep_annotation", "ann_vcf_to_tsv"], "threads": "2", "ram": "8g"},
+        "postannotation": {"workflow": ["ann_vcf_to_tsv"]},
     }
     for step in pipeline.get("workflow", []):
         step_config = pipeline.get(step)
@@ -1059,7 +1069,7 @@ def normalize_step_defaults(pipeline):
 
 
 def supported_nextflow_steps():
-    return ["prealignment", "alignment", "preprocessing", "variantcalling", "postprocessing", "annotation"]
+    return WORKFLOW_STEP_ORDER
 
 
 def validate_workflow_availability(entry_step, requested_workflow):
@@ -1071,6 +1081,7 @@ def validate_workflow_availability(entry_step, requested_workflow):
         "variantcalling": {"bam"},
         "postprocessing": {"vcf"},
         "annotation": {"vcf"},
+        "postannotation": {"vcf"},
     }.get(entry_step, set())
     step_inputs = {
         "prealignment": {"fastq"},
@@ -1079,6 +1090,7 @@ def validate_workflow_availability(entry_step, requested_workflow):
         "variantcalling": {"bam"},
         "postprocessing": {"vcf"},
         "annotation": {"vcf"},
+        "postannotation": {"vcf"},
     }
     step_outputs = {
         "prealignment": {"fastq"},
@@ -1087,9 +1099,10 @@ def validate_workflow_availability(entry_step, requested_workflow):
         "variantcalling": {"vcf"},
         "postprocessing": {"vcf", "tsv"},
         "annotation": {"vcf", "tsv"},
+        "postannotation": {"tsv"},
     }
 
-    for step in ["prealignment", "alignment", "preprocessing", "variantcalling", "postprocessing", "annotation"]:
+    for step in WORKFLOW_STEP_ORDER:
         if step not in selected:
             continue
         required = step_inputs[step]
@@ -1221,7 +1234,7 @@ def build_workflow_matrix(run_path, is_running):
     previous_complete = True
 
     for step in workflow:
-        if step not in ("prealignment", "alignment", "preprocessing", "variantcalling", "postprocessing", "annotation"):
+        if step not in WORKFLOW_STEP_ORDER:
             continue
         statuses = read_step_statuses(run_path / "results" / "LOGS" / step.upper() / "samples", step)
         step_active = is_running and previous_complete

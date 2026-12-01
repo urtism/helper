@@ -384,10 +384,12 @@ def run_loading_js(script):
       const source = require('node:fs').readFileSync(process.argv[1], 'utf8');
       const sortDefinitions = source.slice(source.indexOf('const SORTABLE_VARIANT_COLUMNS = '),
         source.indexOf('const FORMAT_FIELD_LABELS = '));
+      const htmlHelpers = source.slice(source.indexOf('function node('), source.indexOf('class VariantBrowser'));
       const browserClass = source.slice(source.indexOf('class VariantBrowser extends HTMLElement'),
         source.indexOf('\nif (!customElements.get('));
-      const viewer = Function('HTMLElement', 'PAGE_SIZE',
-        `${sortDefinitions}\n${browserClass}\nreturn Object.create(VariantBrowser.prototype);`)(class {}, 200);
+      const document = {};
+      const viewer = Function('HTMLElement', 'PAGE_SIZE', 'document',
+        `${sortDefinitions}\n${htmlHelpers}\n${browserClass}\nreturn Object.create(VariantBrowser.prototype);`)(class {}, 200, document);
       const workspace = {key: 'sample', runId: 'RUN', sample: {sample_id: 1, variant_count: 252},
         items: [{variant_id: 'OLD'}], cursor: null, initialized: false};
       viewer.activeWorkspace = 'sample';
@@ -395,11 +397,143 @@ def run_loading_js(script):
       viewer.renderWorkspace = () => rendered.push(workspace.items.length);
       const tick = () => new Promise(resolve => setImmediate(resolve));
       viewer.waitForPriorityEvidence = async () => {};
+      viewer.pollIndex = () => {};
     '''
     result = subprocess.run([node, "-e", setup + '\n(async () => {\n' + script +
                              '\n})().catch(error => {console.error(error);process.exitCode=1;});', str(asset)],
                             capture_output=True, text=True, timeout=20)
     assert result.returncode == 0, result.stderr
+
+
+def test_run_row_progress_tracks_a_background_run_until_completion():
+    run_loading_js(r'''
+      document.createElement = tag => ({tag, children: [], attributes: {},
+        append(...children) {this.children.push(...children);},
+        setAttribute(name, value) {this.attributes[name] = value;}});
+      globalThis.CSS = {escape: id => id};
+      delete viewer.pollIndex;
+      viewer.runPolls = new Map();
+      viewer.selectedRun = 'OTHER';
+      const run = {history_id:'RUN', run_id:'Demo run', index_status:'indexing', summary:{sample_count:2},
+        priority_preparation:{status:'running', phase:'ACMG', acmg_preparation:{attempted:450, total:1863}}};
+      const cells = [];
+      let pendingStage;
+      viewer.renderRuns = () => cells.push(viewer.runPreparationCells(viewer.runs[0]));
+      viewer.setStatus = (message, error) => assert.ok(!error, message);
+      viewer.selectRun = () => assert.fail('Background progress must leave the selected run alone');
+      viewer.shadowRoot = {querySelector: selector => selector === '#run-search' ? {value:''} :
+        {querySelector: cellSelector => ({replaceWith: cell => {
+          if (cellSelector === '.run-stage') pendingStage = cell;
+          else cells.push([pendingStage, cell]);
+        }})}};
+      const assertStage = ([stage, progress], label, unit, tone, max, done) => {
+        assert.equal(stage.className, 'run-stage');
+        assert.equal(progress.className, 'run-progress');
+        assert.equal(stage.children.length, 1);
+        const [badge] = stage.children;
+        const [caption, bar] = progress.children;
+        assert.equal(badge.textContent, label);
+        assert.deepEqual(caption.children.map(item => item.textContent),
+          [unit, `${done.toLocaleString()} / ${max.toLocaleString()}`]);
+        assert.equal(bar.tag, 'progress');
+        assert.equal(bar.className, `run-progress-bar ${tone}`);
+        assert.equal(bar.max, max);
+        assert.equal(bar.value, done);
+      };
+      const calls = [];
+      let release;
+      const pause = new Promise(resolve => {release = resolve;});
+      viewer.waitForPriorityEvidence = () => pause;
+      viewer.request = async (url, options = {}) => {
+        calls.push(url);
+        if (url === '/runs') return {runs:[run]};
+        assert.equal(url, '/runs/RUN/index-status');
+        assert.equal(options.cache, 'no-store');
+        if (calls.length === 2) return {status:'indexing', priority_preparation:{status:'running',phase:'ACMG',
+          acmg_preparation:{attempted:750,total:1863}}};
+        return {status:'complete', priority_preparation:{status:'complete',phase:'TABLES',
+          acmg_preparation:{attempted:1863,total:1863}, table_preparation:{attempted:2,total:2}}};
+      };
+      await viewer.refreshRuns();
+      await tick();
+      await viewer.pollIndex('RUN', false);
+      assert.equal(calls.length, 2, 'Only one poll can monitor the same run');
+      assertStage(cells[0], 'Preparing ACMG', 'Sample–variant pairs', 'indexing', 1863, 450);
+      assertStage(cells[1], 'Preparing ACMG', 'Sample–variant pairs', 'indexing', 1863, 750);
+      release();
+      await tick();
+      assertStage(cells[2], 'Complete', 'Sample–variant pairs', 'complete', 1863, 1863);
+      assert.equal(viewer.runPolls.size, 0);
+      assert.equal(viewer.selectedRun, 'OTHER');
+
+      run.priority_preparation.status = 'running';
+      run.priority_preparation.table_preparation.attempted = 1;
+      assertStage(viewer.runPreparationCells(run), 'Preparing sample tables', 'Samples', 'indexing', 2, 1);
+      run.priority_preparation.status = 'partial';
+      assertStage(viewer.runPreparationCells(run), 'Ready · evidence incomplete', 'Sample–variant pairs', 'pending', 1863, 1863);
+    ''')
+
+
+@pytest.mark.parametrize("preparation_status", ["complete", "partial", "stale", "not_started"])
+def test_selecting_run_and_opening_sample_do_not_start_preparation(preparation_status):
+    run_loading_js("const preparationStatus = " + json.dumps(preparation_status) + r''';
+      const elements = new Map();
+      viewer.shadowRoot = {querySelector: selector => {
+        if (!elements.has(selector)) elements.set(selector, {});
+        return elements.get(selector);
+      }};
+      viewer.runs = [{history_id: 'RUN', run_id: 'Prepared run'}];
+      viewer.workspaces = new Map([['sample', workspace]]);
+      viewer.renderRuns = viewer.renderSamples = viewer.renderTabs = viewer.setStatus = viewer.setRoute = () => {};
+      viewer.openSample = sample => {
+        assert.equal(sample.sample_id, 1);
+        return viewer.loadPage(workspace);
+      };
+      const calls = [];
+      viewer.request = async (url, options = {}) => {
+        assert.equal(options.method, undefined, 'Run selection and sample opening must never enqueue preparation');
+        calls.push(url);
+        if (url.endsWith('/samples')) return {run_id: 'Prepared run', samples: [workspace.sample]};
+        if (url.endsWith('/priority-evidence')) return {status: preparationStatus, outcomes: {FOUND: 1}};
+        assert.ok(url.includes('/variants?'));
+        return {items: [{variant_id: 1}], next_cursor: null};
+      };
+      await viewer.selectRun('RUN', 1);
+      assert.equal(calls[0], '/runs/RUN/samples');
+      assert.equal(calls[1], '/runs/RUN/priority-evidence');
+      if (['complete', 'partial'].includes(preparationStatus)) {
+        assert.equal(calls.length, 3);
+        assert.equal(workspace.initialized, true);
+        assert.deepEqual(workspace.items.map(item => item.variant_id), [1]);
+        assert.ok(!workspace.loadingMessage.includes('Preparing run ACMG'));
+      } else {
+        assert.equal(calls.length, 2);
+        assert.equal(workspace.initialized, false);
+        assert.ok(workspace.error.includes('Priority · ACMG'));
+        if (preparationStatus === 'stale') assert.ok(workspace.error.includes('outdated'));
+      }
+    ''')
+
+
+def test_browser_opens_when_its_table_is_prepared_while_other_samples_are_pending():
+    run_loading_js(r'''
+      let polls=0;
+      workspace.sample.sample_id=2;
+      viewer.request=async url=>{
+        if(url.endsWith('/priority-evidence')){
+          polls++;
+          if(polls===1)return {status:'running',phase:'TABLES',table_preparation:{attempted:1,total:3,last_sample_id:1}};
+          assert.ok(workspace.loadingMessage.includes('Preparing sample tables'));
+          assert.ok(workspace.loadingMessage.includes('1 / 3 samples'));
+          return {status:'running',phase:'TABLES',table_preparation:{attempted:2,total:3,last_sample_id:2},outcomes:{FOUND:1}};
+        }
+        assert.equal(polls,2,'The prepared table must finish before sample loading');
+        return {items:[{variant_id:1}],next_cursor:null};
+      };
+      await viewer.loadPage(workspace);
+      assert.equal(workspace.initialized,true);
+      assert.deepEqual(workspace.items.map(item=>item.variant_id),[1]);
+    ''')
 
 
 def test_browser_polls_run_preparation_then_displays_all_rows_atomically():
@@ -779,7 +913,8 @@ def test_real_browser_shows_complete_sample_only_after_evidence_acquisition(tmp_
         viewer.renderRuns();
         const runRow = root.querySelector('.run-row:not(.run-table-header)');
         const actions = runRow.querySelector('.run-row-actions');
-        assert([...actions.querySelectorAll('button')].some(button => button.textContent.startsWith('Priority')), 'Run retry available');
+        const recalculate = actions.querySelector('[aria-label="Recalculate Priority and ACMG"]');
+        assert(recalculate?.textContent === '↻', 'Run retry uses a labelled recalculation icon');
         assert([...actions.querySelectorAll('button')].some(button => button.textContent === 'gnomAD'), 'Full enrichment retained');
         assert(runRow.querySelector('.badge').getBoundingClientRect().right <= actions.getBoundingClientRect().left,
           'Run actions do not overlap the evidence status');

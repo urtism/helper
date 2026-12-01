@@ -13,14 +13,17 @@ from functools import lru_cache
 
 from helper_next.core.acmg_digest import digest
 from helper_next.core import acmg_input_revision_cache
+from helper_next.core import acmg_work_queue
 from helper_next.core import acmg_classification_store as worksheets
 from helper_next.core import acmg_pvs1_store as pvs1
+from helper_next.core.acmg_population_automatic import PopulationReader
 from helper_next.core.acmg_cache_writer import CacheWriteError, CacheWriter, use_writer, write_batch, write_row
 from helper_variants import gene_phenotype, store
 
 
 _locks = [threading.RLock() for _ in range(64)]
 _knowledge_locks = [threading.Lock() for _ in range(32)]
+QUEUE_SOURCE_PREFIX = "catalog-v1:"
 
 
 @contextmanager
@@ -89,7 +92,7 @@ def _gene_revision(path, stamp, symbol, hgnc):
         "status", "schema_version", "source_url", "g2p_source_url", "clingen_dosage_source_url", "orphadata_source_url")}])["value"]
 
 
-def source_revision(assembly, record=None, gene_symbols=None):
+def source_revision(assembly, record=None, gene_symbols=None, *, legacy_catalog=False):
     """Biological inputs only: UI, ClinVar paging and population reads are irrelevant."""
     from helper_next.core.acmg_reference import reference_record
     from helper_next.core.acmg_sources import SourceManager
@@ -105,10 +108,14 @@ def source_revision(assembly, record=None, gene_symbols=None):
     candidates = [reference.get("run_config", {}).get("reference_fasta"),
                   tools.get("fasta") if isinstance(tools, dict) else None]
     files = pvs1.file_states([str(path) + suffix for path in candidates if path for suffix in ("", ".fai")])
+    if gene_symbols is not None:
+        knowledge = [gene_revision(symbol) for symbol in sorted(set(gene_symbols))]
+    else:
+        sources = SourceManager(mechanism_fetch=False)
+        knowledge = sources.mechanism_revision() if legacy_catalog else sources.mechanism_catalog_revision()
     return digest([VERSION, RULESET_VERSION, molecular_version, impact_version, splice_version, mechanism_version,
-                   config, reference.get("run_config", {}).get("reference_version"), files,
-                   [gene_revision(symbol) for symbol in sorted(set(gene_symbols))] if gene_symbols is not None
-                   else SourceManager(mechanism_fetch=False).mechanism_revision()])["value"]
+                   "pvs1-provisional-supporting:v1",
+                   config, reference.get("run_config", {}).get("reference_version"), files, knowledge])["value"]
 
 
 def input_revisions(database, variant_ids):
@@ -211,7 +218,11 @@ def batch_summaries(run_dir, identities, database, variant_ids, record=None):
     inputs = input_revisions(database, [variant_ids[row["variant_key"]] for row in rows if row["variant_key"] in variant_ids])
     genes = _input_genes(database, inputs)
     sources, result = {}, {}
-    for row in rows:
+    for index, row in enumerate(rows):
+        if index % 400 == 0:
+            # Keep frequency reads batched and memory bounded. Each reader also
+            # shares one allele packet across its disease/inheritance contexts.
+            population_reader = PopulationReader(json.loads(item["identity_json"]) for item in rows[index:index + 400])
         if row["variant_key"] not in variant_ids:
             continue
         identity = json.loads(row["identity_json"])
@@ -224,7 +235,7 @@ def batch_summaries(run_dir, identities, database, variant_ids, record=None):
         snapshot = json.loads(row["snapshot_json"])
         if snapshot and pvs1.needs_review(dict(signature=row["signature"], snapshot=snapshot), row["signature"]):
             continue
-        assessment = json.loads(row["result_json"])["assessment"]
+        assessment = population_reader.apply(json.loads(row["result_json"]))["assessment"]
         result.setdefault(row["variant_key"], []).append(dict(identity=identity, automatic=True,
             classification=assessment["classification"], points=assessment["total_points"], requires_review=assessment["requires_review"],
             applied_criteria=[{key: criterion[key] for key in ("code", "strength")} for criterion in assessment["criteria"]]))
@@ -244,17 +255,70 @@ def _worker_count(total, workers):
     return min(workers, max(1, total))
 
 
-def prepare_run(database, record, evaluate, state, checkpoint, stopping, *, workers=None):
-    """Bounded parallel evaluation, with durable checkpoints in allele order."""
+def queue_revision(database, record, *, legacy=False):
+    """Global biological dependencies; local edits have transactional receipts."""
     with store.connect(database) as db:
-        total = db.execute("SELECT COUNT(*) FROM (SELECT DISTINCT a.sample_id,c.variant_id FROM calls c "
-                           "JOIN analyses a ON a.id=c.analysis_id JOIN variants v ON v.id=c.variant_id WHERE "
-                           + store.SEQUENCE_VARIANT_FILTER + ")").fetchone()[0]
-    state.setdefault("attempted", 0)
-    state.setdefault("errors", 0)
-    workers = _worker_count(total, workers)
-    state.update(status="running", total=total, workers=workers)
+        assemblies = [row[0] for row in db.execute("SELECT DISTINCT reference_build FROM runs ORDER BY reference_build")]
+    revision = digest([acmg_work_queue.VERSION, [source_revision(assembly, record, legacy_catalog=legacy)
+                                                for assembly in assemblies]])["value"]
+    return revision if legacy else QUEUE_SOURCE_PREFIX + revision
+
+
+def queue_status(database, record):
+    """Identify completed legacy preparations that need a one-time refresh."""
+    with store.connect(database) as db:
+        queued = acmg_work_queue.metadata(db)
+        dirty = queued and db.execute("SELECT 1 FROM acmg_job_changes LIMIT 1").fetchone()
+    results_exist = not record.get("run_dir") or pvs1.path(record["run_dir"]).is_file()
+    if not queued:
+        return "current"
+    if (not results_exist or dirty or queued["building"] or queued["completed"] != queued["total"]
+            or queued["format"] != acmg_work_queue.VERSION):
+        return "stale"
+    source = queued["source_revision"]
+    if source == queue_revision(database, record):
+        return "current"
+    if source.startswith(QUEUE_SOURCE_PREFIX):
+        return "stale"
+    return "current" if source == queue_revision(database, record, legacy=True) else "upgrade"
+
+
+def queue_current(database, record):
+    return queue_status(database, record) == "current"
+
+
+def prepare_run(database, record, evaluate, state, checkpoint, stopping, *, workers=None):
+    """Bounded workers consume durable pending keys instead of rescanning calls."""
+    # Validate configuration before creating/mutating a queue.
+    configured_workers = _worker_count(16, workers)
+    source = queue_revision(database, record)
+    with acmg_work_queue.connect(database) as queue:
+        queue.initialize(source, reset=bool(state.get("reset_queue"))
+                         or not pvs1.path(record["run_dir"]).is_file(), retry_errors=bool(state.get("retry_errors")))
+        state.pop("reset_queue", None)
+        state.pop("retry_errors", None)
+        _prepare_queued(database, record, evaluate, state, checkpoint, stopping, queue, configured_workers, source)
+
+
+def _prepare_queued(database, record, evaluate, state, checkpoint, stopping, queue, workers, source):
+    def progress():
+        stats = queue.stats()
+        state.update(attempted=stats["completed"], total=stats["total"], errors=stats["errors"],
+                     queue_version=acmg_work_queue.VERSION, queue_building=bool(stats["building"]))
+    state.update(status="running", workers=workers)
+    progress()
     checkpoint()
+    def build_checkpoint():
+        progress()
+        checkpoint()
+    if not queue.build(stopping, build_checkpoint):
+        state["status"] = "interrupted"
+        checkpoint()
+        return
+    queue.synchronize(stopping)
+    progress()
+    workers = _worker_count(state["total"], workers)
+    state["workers"] = workers
     with CacheWriter(record["run_dir"], coalesce_seconds=.005 if workers > 1 else 0) as writer:
         def work(row):
             if writer.error:
@@ -264,17 +328,17 @@ def prepare_run(database, record, evaluate, state, checkpoint, stopping, *, work
         with ThreadPoolExecutor(max_workers=workers, thread_name_prefix="acmg-variant") as pool:
             last_checkpoint = time.monotonic()
             while not stopping():
-                sample, variant = state.get("after_sample", 0), state.get("after_variant", 0)
-                with store.connect(database) as db:
-                    rows = db.execute("SELECT DISTINCT a.sample_id,c.variant_id FROM calls c JOIN analyses a ON a.id=c.analysis_id "
-                                      "JOIN variants v ON v.id=c.variant_id WHERE (a.sample_id>? OR (a.sample_id=? AND c.variant_id>?)) AND "
-                                      + store.SEQUENCE_VARIANT_FILTER + " ORDER BY a.sample_id,c.variant_id LIMIT 50",
-                                      (sample, sample, variant)).fetchall()
+                queue.synchronize(stopping)
+                rows = queue.next_batch()
                 if not rows:
+                    if queue_revision(database, record) != source:
+                        raise ValueError("ACMG evidence sources changed during preparation; prepare the run again")
+                    progress()
                     state["status"] = "partial" if state["errors"] else "complete"
                     checkpoint()
                     return
                 pending, finished = {}, {}
+                receipts = []
                 submitted = committed = 0
                 try:
                     while committed < len(rows):
@@ -291,16 +355,21 @@ def prepare_run(database, record, evaluate, state, checkpoint, stopping, *, work
                             row = rows[committed]
                             try:
                                 result = finished.pop(committed).result()
-                                state["errors"] += sum(bool(item.get("error")) for item in result.get("automatic", []))
+                                errors = sum(bool(item.get("error")) for item in result.get("automatic", []))
                             except CacheWriteError:
                                 raise
                             except Exception as exc:
-                                state["errors"] += 1
+                                errors = 1
                                 state["last_error"] = str(exc)
-                            state.update(attempted=state["attempted"] + 1,
-                                         after_sample=row["sample_id"], after_variant=row["variant_id"])
+                            receipts.append((row, errors))
+                            state.update(after_sample=row["sample_id"], after_variant=row["variant_id"])
                             committed += 1
                         if time.monotonic() - last_checkpoint >= 1:
+                            queue.acknowledge(receipts)
+                            receipts.clear()
+                            progress()
+                            if queue_revision(database, record) != source:
+                                raise ValueError("ACMG evidence sources changed during preparation; prepare the run again")
                             checkpoint()
                             last_checkpoint = time.monotonic()
                         if stopping():
@@ -308,6 +377,9 @@ def prepare_run(database, record, evaluate, state, checkpoint, stopping, *, work
                 finally:
                     for future in pending:
                         future.cancel()
+                queue.acknowledge(receipts)
+                progress()
                 checkpoint()
     state["status"] = "interrupted"
+    progress()
     checkpoint()

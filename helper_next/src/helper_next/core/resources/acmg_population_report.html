@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Report criteri di popolazione ACMG</title>
+<style>
+body{font:14px system-ui,sans-serif;margin:24px;color:#17212e;background:#f4f6f8}main{max-width:1800px;margin:auto}h1{font-size:25px;margin-bottom:8px}h2{font-size:18px}p{line-height:1.55}.card{background:white;border:1px solid #d7dee7;border-radius:8px;padding:16px;margin:16px 0}.muted{color:#526070}.stats{display:flex;gap:20px;flex-wrap:wrap}.stats strong{font-size:25px;display:block}.controls{display:flex;flex-wrap:wrap;gap:12px;align-items:end}.controls label{display:grid;gap:4px}input,select,button{font:inherit;padding:7px;border:1px solid #b1becd;border-radius:4px;background:white}input{min-width:270px}button{cursor:pointer}a{color:#125b9b}table{border-collapse:collapse;width:100%;background:white}th,td{padding:9px;text-align:left;vertical-align:top;border-bottom:1px solid #dfe5ed}th{position:sticky;top:0;background:#eaf0f5}td{max-width:360px;overflow-wrap:anywhere}small{display:block;margin-top:4px}.table-wrap{overflow:auto;max-height:72vh}.badge{display:inline-block;padding:3px 6px;border-radius:4px;background:#edf1f5;white-space:nowrap}.MET{background:#dcf3e5;color:#145b32}.NOT_EVALUABLE{background:#fff0d8;color:#775000}.DISCORDANT{background:#fce2e3;color:#83232a}.CONCORDANT{background:#dcf3e5}.pager{display:flex;align-items:center;gap:12px;margin:14px 0}.detail{max-width:850px;white-space:pre-wrap;overflow-wrap:anywhere}summary{cursor:pointer}footer{margin:24px 0}.error{color:#8c2424}.compact td{max-width:700px}dialog{max-width:min(1000px,95vw);max-height:85vh;border:1px solid #b1becd;border-radius:8px}dialog::backdrop{background:#17212e66}.close{float:right}@media(max-width:700px){body{margin:10px}input{min-width:180px}.controls{align-items:stretch}th,td{padding:7px}}
+</style></head><body><main>
+<h1>Report PM2 · BS1 · BA1</h1><p id="intro" class="muted">Caricamento del report locale…</p>
+<section class="card stats" id="stats"></section>
+<section class="card"><strong>Come leggere il report</strong><p>Ogni riga riguarda un criterio per una variante e un possibile contesto gene–fenotipo–ereditarietà. I contesti sono alternative delle fonti locali: non sono fenotipi selezionati per i pazienti. “Soddisfatto” indica il criterio di popolazione nel contesto indicato; non è una classificazione ACMG completa.</p>
+<p>“Generale ACMG/ClinGen” identifica BA1 generale. “Standard locale” e “Personalizzata” indicano preset o soglie locali, distinti dalle specifiche VCEP. Il valore confrontato può essere FAF95 o un limite di confidenza: l’AF osservata e AC/AN sono riportati separatamente. Nel percorso di assenza verificata la frequenza e il denominatore restano non disponibili.</p>
+<p>“Copertura regionale sufficiente” si riferisce alla policy locale base per base. Non sostituisce normalizzazione, requisiti della specifica o valutazione dell’assenza; questi controlli e gli eventuali blocchi sono mostrati nel dettaglio.</p>
+<p><a href="criteri_completi.csv" download>CSV completo · separatore ;</a> · <a href="criteri_soddisfatti.csv" download>CSV criteri soddisfatti</a> · <a href="report_data.json.gz" download>Dati completi JSON compressi</a> · <a href="validazione_riferimenti.json" download>Validazione dei riferimenti</a></p></section>
+<section class="card"><div class="controls">
+<label>Cerca variante, gene, fenotipo o motivo<input id="search" type="search" placeholder="es. chr11:61205856 oppure SDHAF2"></label>
+<label>Campione<select id="sample"><option value="">Tutti i campioni</option></select></label>
+<label>Criterio<select id="criterion"><option value="">Tutti</option><option>PM2</option><option>BS1</option><option>BA1</option></select></label>
+<label>Esito<select id="status"><option value="MET">Soddisfatti</option><option value="">Tutti gli esiti</option><option value="NOT_MET">Non soddisfatti</option><option value="NOT_EVALUABLE">Non valutabili</option><option value="SUPERSEDED">Coperti da BA1</option><option value="EXCLUDED">Esclusi</option></select></label>
+<label>Regola<select id="policy"><option value="">Tutte</option></select></label>
+<button id="reset">Mostra tutte le righe</button></div>
+<div class="pager"><button id="prev">← Precedenti</button><span id="count" aria-live="polite"></span><button id="next">Successive →</button></div>
+<div class="table-wrap"><table><thead><tr><th>Variante / campioni</th><th>Gene / fenotipo</th><th>Criterio / esito</th><th>Regola</th><th>Dataset / popolazione</th><th>Frequenza e confronto</th><th>Assenza e copertura</th><th>Dati / motivo</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+<section class="card"><h2>Confronto con riferimenti pubblici</h2><p id="validation-note"></p><div class="table-wrap"><table class="compact"><thead><tr><th>Variante / fonte</th><th>Criteri attesi</th><th>Criteri ottenuti</th><th>Confronto</th><th>Dati e spiegazione</th></tr></thead><tbody id="references"></tbody></table></div><div id="local-checks"></div></section>
+<section class="card"><h2>Motivi di non valutabilità più frequenti</h2><table class="compact"><tbody id="blockers"></tbody></table></section>
+<footer id="footer" class="muted"></footer>
+<dialog id="detail"><button id="close" class="close">Chiudi</button><h2>Dettaglio della riga</h2><table><tbody id="detail-rows"></tbody></table></dialog>
+</main><script>
+const encoded="__REPORT_PAYLOAD__";
+const el=(tag,text,cls="")=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=String(text);n.className=cls;return n;};
+const label={MET:"Soddisfatto",NOT_MET:"Non soddisfatto",NOT_EVALUABLE:"Non valutabile",SUPERSEDED:"Coperto da BA1",EXCLUDED:"Escluso"};
+const fmt=x=>x===null||x===undefined||x===""?"—":typeof x==="number"?Number(x.toPrecision(8)).toString():String(x);
+const link=(title,url)=>{if(!/^https?:\/\//i.test(url||""))return el("span",title);const a=el("a",title);a.href=url;a.target="_blank";a.rel="noopener noreferrer";return a;};
+(async()=>{try{
+ const bytes=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));
+ const decoded=await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
+ const data=JSON.parse(decoded),summary=data.summary,keys=data.columns;
+ const pos=Object.fromEntries(keys.map((k,i)=>[k,i]));const get=(r,k)=>r[pos[k]];
+ const searchKeys=["variante","gene","gene_id","fenotipo","fenotipo_id","motivo","campioni","vcep"];
+ const searchText=data.rows.map(r=>searchKeys.map(k=>get(r,k)||"").join(" ").toLowerCase());
+ document.querySelector("#intro").textContent=`${summary.run} · snapshot ${summary.snapshot_at} · ${summary.evaluator_version}. Dati e soglie locali al momento della generazione.`;
+ for(const [n,t]of[[summary.variants,"varianti uniche"],[summary.samples.length,"campioni"],[summary.contexts,"contesti/scenari"],[summary.rows,"righe criterio"],[summary.variants_any_met,"varianti con almeno un criterio soddisfatto"]]){const d=el("div");d.append(el("strong",n.toLocaleString("it-IT")),el("span",t));document.querySelector("#stats").append(d);}
+ const controls=Object.fromEntries(["search","sample","criterion","status","policy"].map(k=>[k,document.querySelector("#"+k)]));
+ for(const s of summary.samples){const o=el("option",s.label||s.key);o.value=s.key;controls.sample.append(o);}
+ for(const p of [...new Set(data.rows.map(r=>get(r,"tipo_regola")))].sort()){const o=el("option",p);o.value=p;controls.policy.append(o);}
+ let filtered=[],page=0,timer;const pageSize=100;
+ const openDetail=r=>{const target=document.querySelector("#detail-rows");target.replaceChildren();for(const key of keys){const tr=el("tr");tr.append(el("th",key),el("td",fmt(get(r,key)),"detail"));target.append(tr);}document.querySelector("#detail").showModal();};
+ document.querySelector("#close").onclick=()=>document.querySelector("#detail").close();
+ function render(){const target=document.querySelector("#rows");target.replaceChildren();const start=page*pageSize;
+  for(const r of filtered.slice(start,start+pageSize)){const tr=el("tr"),cell=()=>{const td=el("td");tr.append(td);return td;};
+   let td=cell();td.append(el("strong",get(r,"variante")),el("small",get(r,"genoma")),el("small",get(r,"campioni")));
+   td=cell();td.append(el("strong",get(r,"gene")||"Gene non disponibile"),el("small",get(r,"gene_id")||""),el("small",`${get(r,"fenotipo")||"Fenotipo non disponibile"} · ${get(r,"fenotipo_id")||""}`),el("small",get(r,"ereditarieta")||""));
+   td=cell();td.append(el("strong",get(r,"criterio")),el("span",label[get(r,"esito")]||get(r,"esito"),"badge "+get(r,"esito")),el("small",get(r,"forza")||""),el("small",get(r,"percorso")||""));
+   td=cell();td.append(el("strong",get(r,"tipo_regola")),el("small",`${get(r,"vcep")||""} · v${get(r,"versione_regola")||"—"}`),link("Fonte della regola",get(r,"fonte_regola")));
+   td=cell();td.append(el("span",`${get(r,"dataset")||"—"} · ${get(r,"release_gnomad")||"—"}`),el("small",get(r,"popolazione")||"Popolazione non selezionata"),el("small",get(r,"allele_interrogato")||"Alleli delle fonti storiche nel dettaglio"));
+   td=cell();if(get(r,"percorso")==="COVERED_ABSENCE")td.append(el("span","Assenza verificata: AF/AN non disponibili"));else td.append(el("span",`${get(r,"metrica")||"—"}: ${fmt(get(r,"valore_confrontato"))} ${get(r,"operatore")||""} ${fmt(get(r,"soglia"))}`),el("small",`AF osservata: ${fmt(get(r,"af_popolazione"))}`),el("small",`AC/AN: ${fmt(get(r,"ac"))}/${fmt(get(r,"an"))}`));
+   td=cell();td.append(el("span",`Assente: ${get(r,"assente_gnomad")}`),el("small",`Copertura regionale sufficiente: ${get(r,"coverage_regionale_sufficiente")}`),el("small",`Assenza qualificata: ${get(r,"assenza_qualificata")}`));
+   for(const [name,title]of[["exome","Exome"],["genome","Genome"]])if(get(r,`coverage_${name}_media`)!==null)td.append(el("small",`${title}: media ${fmt(get(r,`coverage_${name}_media`))}× · minima ${fmt(get(r,`coverage_${name}_minima`))}× · ${get(r,`coverage_${name}_basi`)} basi · ${get(r,`coverage_${name}_esito`)}`));
+   td=cell();td.append(el("span",get(r,"dati_confronto")||"Confronto non completato"),el("small",get(r,"motivo")||""));const b=el("button","Tutti i dati");b.onclick=()=>openDetail(r);td.append(b);target.append(tr);
+  }
+  document.querySelector("#count").textContent=`${filtered.length.toLocaleString("it-IT")} righe · ${filtered.length?start+1:0}–${Math.min(start+pageSize,filtered.length)}`;
+  document.querySelector("#prev").disabled=page===0;document.querySelector("#next").disabled=(page+1)*pageSize>=filtered.length;
+ }
+ function filter(){page=0;const q=controls.search.value.trim().toLowerCase();filtered=data.rows.filter((r,i)=>(!controls.sample.value||(get(r,"campioni")||"").split(" | ").includes(controls.sample.value))&&(!controls.criterion.value||get(r,"criterio")===controls.criterion.value)&&(!controls.status.value||get(r,"esito")===controls.status.value)&&(!controls.policy.value||get(r,"tipo_regola")===controls.policy.value)&&(!q||searchText[i].includes(q)));render();}
+ for(const [k,c]of Object.entries(controls))c.addEventListener(k==="search"?"input":"change",()=>{clearTimeout(timer);timer=setTimeout(filter,k==="search"?180:0);});
+ document.querySelector("#prev").onclick=()=>{page--;render();};document.querySelector("#next").onclick=()=>{page++;render();};document.querySelector("#reset").onclick=()=>{for(const c of Object.values(controls))c.value="";filter();};
+ const validation=data.validation.public_references||{};
+ document.querySelector("#validation-note").textContent=`Confronto dei codici dei criteri di popolazione su dati pubblici acquisiti il ${validation.acquired_on||"—"}: ${JSON.stringify(validation.counts||{})}. La concordanza riguarda i codici, non la forza storica dell'evidenza. Sono conservate le differenze fra release, discordanza e non valutabilità. Non è una replica dell'intera classificazione clinica e non valida tutti i VCEP.`;
+ for(const r of validation.cases||[]){const tr=el("tr");let td=el("td");td.append(link(r.name,r.source_url));tr.append(td,el("td",r.expected_population_codes.join(", ")||"Nessuno"),el("td",r.actual_population_codes.join(", ")||"Nessuno"),el("td",r.comparison,"badge "+r.comparison));td=el("td");td.append(el("span",`Release riferimento: ${r.reference_release||"non indicata"}; dati correnti: ${r.current_release||"non disponibili"}`));for(const x of r.outcomes)td.append(el("small",`${x.code}: ${label[x.status]||x.status} · ${x.reason}`));tr.append(td);document.querySelector("#references").append(tr);}
+ for(const r of data.validation.local_policy_replays||[]){document.querySelector("#local-checks").append(el("p",`${r.name}: ${r.status}. ${r.reason} Verifica della policy locale su dati pubblici; nessuna classificazione indipendente di patogenicità è attribuita.`));}
+ for(const r of summary.blockers){const tr=el("tr");tr.append(el("td",r.count),el("td",r.reason));document.querySelector("#blockers").append(tr);}
+ document.querySelector("#footer").textContent=summary.limitations.join(" ")+` Generato: ${summary.created_at}. Le classificazioni salvate dei pazienti non sono state modificate.`;
+ filter();document.body.dataset.ready="true";
+}catch(error){document.querySelector("#intro").textContent="Errore di apertura: "+error.message+". I CSV e il JSON compresso restano disponibili nella stessa cartella.";document.querySelector("#intro").classList.add("error");}})();
+</script></body></html>

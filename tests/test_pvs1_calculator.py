@@ -365,6 +365,21 @@ def test_unknown_or_inconsistent_product_and_multiple_products_do_not_get_streng
     assert calculate_pvs1(sample).status == "NOT_EVALUABLE"
 
 
+@pytest.mark.parametrize("change, reason", [
+    ({"ptc_start": None, "ptc_junction_distances": None}, "Manca la posizione dello stop prematuro"),
+    ({"basis": "UNKNOWN"}, "Non è indicato se il trascritto"),
+    ({"source_refs": {}}, "Manca la fonte che documenta la posizione"),
+    ({"ptc_start": 101}, "La posizione indicata non è compatibile"),
+    ({"sequence": "C" * 300}, "la sequenza con la variante non contiene un codone di stop"),
+])
+def test_stop_check_explains_the_specific_problem(change, reason):
+    sample = sample_fixture()
+    sample.molecular_effect["products"][0].update(change)
+    result = calculate_pvs1(sample)
+    assert result.status == "NOT_EVALUABLE" and result.applied_strength is None
+    assert reason in trace(result)["product"]["reason"]
+
+
 def test_inframe_without_resolved_translation_and_mismatched_stop_locus_are_incomplete():
     sample = sample_fixture("splice_donor_variant")
     sample.molecular_effect["products"][0].update(frame_effect="IN_FRAME", ptc_start=None)
@@ -620,7 +635,8 @@ def test_sequence_and_annotation_release_gate_the_applied_strength(local_g2p, mo
     result = api.evaluate_pvs1(payload)
     assert not result["molecular_impact"]["release_verified"]
     assert result["input"]["molecular_effect"] is None
-    assert result["result"]["applied_strength"] is None
+    assert result["result"]["calculated_strength"] is None
+    assert result["result"]["applied_strength"] == "SUPPORTING" and result["result"]["requires_review"]
     detail["annotations"][0]["release_resources"] = {"ensembl_release": "116"}
     result = api.evaluate_pvs1(payload)
     assert result["result"]["applied_strength"] == "VERY_STRONG"

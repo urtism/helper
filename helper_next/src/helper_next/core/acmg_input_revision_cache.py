@@ -4,24 +4,53 @@ from functools import lru_cache
 import json
 import os
 from pathlib import Path
+import sqlite3
 import tempfile
 import threading
 
+from helper_next.core import acmg_work_queue
 from helper_next.core.acmg_digest import digest
+from helper_variants import store
 
 FORMAT = "helper-acmg-input-revisions-v1"
 _creation_lock = threading.Lock()
 
 
-def _stamp(filename):
+def _file_states(filename):
     states = []
     for name in (filename, filename + "-wal"):
         try:
             stat = os.stat(name)
-            states.append((stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns))
         except OSError:
             states.append(None)
+            continue
+        # SQLite readers can create an empty WAL. Only a WAL with frames can
+        # carry input changes beyond the main database.
+        if name != filename and stat.st_size <= 32:
+            states.append(None)
+        else:
+            states.append((stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns))
+    return tuple(states)
+
+
+@lru_cache(maxsize=16)
+def _input_stamp(filename, states):
+    try:
+        with store.connect(filename) as db:
+            db.execute("BEGIN")
+            schema = db.execute("PRAGMA schema_version").fetchone()[0]
+            queue = acmg_work_queue.metadata(db)
+        if queue and queue["format"] == acmg_work_queue.VERSION:
+            # Queue triggers advance this counter in the transaction that edits
+            # inputs. Progress, acknowledgement and cache writes leave it intact.
+            return digest([FORMAT, filename, states[0][:2], schema, queue["input_revision"]])["value"]
+    except (OSError, sqlite3.Error, TypeError, ValueError):
+        pass
     return digest([FORMAT, filename, states])["value"]
+
+
+def _stamp(filename):
+    return _input_stamp(filename, _file_states(filename))
 
 
 @lru_cache(maxsize=4)

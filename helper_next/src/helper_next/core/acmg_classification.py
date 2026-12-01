@@ -3,7 +3,7 @@
 Points: Tavtigian 2020, Tables 2–3 (doi:10.1002/humu.24088).
 This combines selected assertions; it does not discover or validate evidence.
 """
-VERSION = "helper-acmg-classification-1.0"
+VERSION = "helper-acmg-classification-1.1"
 MODEL = "POINTS_2020"
 POINTS = {"SUPPORTING": 1, "MODERATE": 2, "STRONG": 4, "VERY_STRONG": 8}
 CLASSES = {"NOT_EVALUATED": "Non valutata", "PATHOGENIC": "P", "LIKELY_PATHOGENIC": "LP",
@@ -54,7 +54,10 @@ def normalize(criteria):
                 raise ValueError("Nota o fonte del criterio troppo lunga")
             row[name] = text.strip()
         origin = item.get("origin", "MANUAL")
-        if not isinstance(origin, str) or origin not in {"MANUAL", "PVS1_SAVED", "PVS1_AUTO"} or (origin != "MANUAL" and code != "PVS1"):
+        allowed = {"MANUAL", "PVS1_SAVED", "PVS1_AUTO", "POPULATION_EVALUATED"}
+        if (not isinstance(origin, str) or origin not in allowed
+                or (origin.startswith("PVS1_") and code != "PVS1")
+                or (origin == "POPULATION_EVALUATED" and code not in {"BA1", "BS1", "PM2"})):
             raise ValueError("Origine del criterio non valida")
         row["origin"] = origin
         if origin == "PVS1_SAVED":
@@ -67,6 +70,11 @@ def normalize(criteria):
             if not isinstance(token, str) or len(token) != 32 or any(char not in "0123456789abcdef" for char in token):
                 raise ValueError("Valutazione PVS1 automatica non valida")
             row["pvs1_evaluation_id"] = token
+        if origin == "POPULATION_EVALUATED":
+            token = item.get("population_evidence_id")
+            if not isinstance(token, str) or len(token) != 64 or any(char not in "0123456789abcdef" for char in token):
+                raise ValueError("Valutazione delle frequenze non valida")
+            row["population_evidence_id"] = token
         result.append(row)
     return sorted(result, key=lambda row: list(_LABELS).index(row["code"]))
 
@@ -77,7 +85,7 @@ def combine(criteria, model="POINTS_2020", *, splice=False):
     rows = normalize(criteria)
     codes = {row["code"] for row in rows}
     warnings, conflicts = [], []
-    for left, right in (("PS2", "PM6"), ("PS1", "PM5"), ("PVS1", "PM4"), ("BA1", "BS1")):
+    for left, right in (("PS2", "PM6"), ("PS1", "PM5"), ("PVS1", "PM4"), ("BA1", "BS1"), ("BA1", "PM2"), ("BS1", "PM2")):
         if {left, right} <= codes:
             conflicts.append(left + " e " + right + ": verificare il doppio conteggio dell'evidenza")
     if splice and {"PVS1", "PP3"} <= codes:

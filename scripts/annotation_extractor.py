@@ -1,6 +1,5 @@
 import argparse
 import re
-import numpy
 
 def estrai_annotazione():
     vcf = open(opts.vcf,'r')
@@ -133,7 +132,7 @@ def tag_modifier(trs,tag,header):
             try:
                 SIFT4G_scores = trs[header.index('SIFT4G_score')].split('&')  
                 while '.' in SIFT4G_scores: SIFT4G_scores.remove('.')
-                argmax = numpy.argmin(SIFT4G_scores)
+                argmax = min(range(len(SIFT4G_scores)), key=SIFT4G_scores.__getitem__)
                 SIFT4G_preds = trs[header.index('SIFT4G_pred')].split('&')
                 while '.' in SIFT4G_preds: SIFT4G_preds.remove('.')   
                 if SIFT4G_preds[argmax] == 'T':
@@ -151,7 +150,7 @@ def tag_modifier(trs,tag,header):
             try:
                 Polyphen2_HDIV_scores = trs[header.index('Polyphen2_HDIV_score')].split('&')  
                 while '.' in Polyphen2_HDIV_scores: Polyphen2_HDIV_scores.remove('.')
-                argmax = numpy.argmax(Polyphen2_HDIV_scores)
+                argmax = max(range(len(Polyphen2_HDIV_scores)), key=Polyphen2_HDIV_scores.__getitem__)
                 Polyphen2_HDIV_preds = trs[header.index('Polyphen2_HDIV_pred')].split('&')
                 while '.' in Polyphen2_HDIV_preds: Polyphen2_HDIV_preds.remove('.')   
                 if Polyphen2_HDIV_preds[argmax] == 'P':
@@ -171,7 +170,7 @@ def tag_modifier(trs,tag,header):
             try:
                 Polyphen2_HVAR_scores = trs[header.index('Polyphen2_HVAR_score')].split('&')  
                 while '.' in Polyphen2_HVAR_scores: Polyphen2_HVAR_scores.remove('.')
-                argmax = numpy.argmax(Polyphen2_HVAR_scores)
+                argmax = max(range(len(Polyphen2_HVAR_scores)), key=Polyphen2_HVAR_scores.__getitem__)
                 Polyphen2_HVAR_preds = trs[header.index('Polyphen2_HVAR_pred')].split('&')
                 while '.' in Polyphen2_HVAR_preds: Polyphen2_HVAR_preds.remove('.')   
                 if Polyphen2_HVAR_preds[argmax] == 'P':
@@ -214,7 +213,7 @@ def tag_modifier(trs,tag,header):
             try:
                 MutationTaster_scores = trs[header.index('MutationTaster_score')].split('&')  
                 while '.' in MutationTaster_scores: MutationTaster_scores.remove('.')
-                argmax = numpy.argmax(MutationTaster_scores)
+                argmax = max(range(len(MutationTaster_scores)), key=MutationTaster_scores.__getitem__)
                 MutationTaster_preds = trs[header.index('MutationTaster_pred')].split('&')
                 while '.' in MutationTaster_preds: MutationTaster_preds.remove('.')   
                 if MutationTaster_preds[argmax] == 'A' or MutationTaster_preds[argmax] == 'D':
@@ -231,7 +230,7 @@ def tag_modifier(trs,tag,header):
             try:
                 MutationAssessor_scores = trs[header.index('MutationAssessor_score')].split('&')  
                 while '.' in MutationAssessor_scores: MutationAssessor_scores.remove('.')
-                argmax = numpy.argmax(MutationAssessor_scores)
+                argmax = max(range(len(MutationAssessor_scores)), key=MutationAssessor_scores.__getitem__)
                 MutationAssessor_preds = trs[header.index('MutationAssessor_pred')].split('&')
                 while '.' in MutationAssessor_preds: MutationAssessor_preds.remove('.')   
                 if MutationAssessor_preds[argmax] == 'H':
@@ -251,7 +250,7 @@ def tag_modifier(trs,tag,header):
             try:
                 FATHMM_scores = trs[header.index('FATHMM_score')].split('&')  
                 while '.' in FATHMM_scores: FATHMM_scores.remove('.')
-                argmax = numpy.argmax(FATHMM_scores)
+                argmax = max(range(len(FATHMM_scores)), key=FATHMM_scores.__getitem__)
                 FATHMM_preds = trs[header.index('FATHMM_pred')].split('&')
                 while '.' in FATHMM_preds: FATHMM_preds.remove('.')   
                 if FATHMM_preds[argmax] == 'D':
@@ -270,7 +269,7 @@ def tag_modifier(trs,tag,header):
             try:
                 fathmm_XF_coding_scores = trs[header.index('fathmm-XF_coding_score')].split('&')
                 while '.' in fathmm_XF_coding_scores: fathmm_XF_coding_scores.remove('.')
-                argmax = numpy.argmax(fathmm_XF_coding_scores)
+                argmax = max(range(len(fathmm_XF_coding_scores)), key=fathmm_XF_coding_scores.__getitem__)
                 fathmm_XF_coding_preds = trs[header.index('fathmm-XF_coding_pred')].split('&')
                 while '.' in fathmm_XF_coding_preds: fathmm_XF_coding_preds.remove('.')   
                 if fathmm_XF_coding_preds[argmax] == 'D':
@@ -289,7 +288,7 @@ def tag_modifier(trs,tag,header):
             try:
                 PROVEAN_scores = trs[header.index('PROVEAN_score')].split('&')
                 while '.' in PROVEAN_scores: PROVEAN_scores.remove('.')
-                argmax = numpy.argmin(PROVEAN_scores)
+                argmax = min(range(len(PROVEAN_scores)), key=PROVEAN_scores.__getitem__)
                 PROVEAN_preds = trs[header.index('PROVEAN_pred')].split('&')
                 while '.' in PROVEAN_preds: PROVEAN_preds.remove('.')   
                 if PROVEAN_preds[argmax] == 'D':
@@ -308,7 +307,7 @@ def tag_modifier(trs,tag,header):
             try:
                 MetaSVM_scores = trs[header.index('MetaSVM_score')].split('&')
                 while '.' in MetaSVM_scores: MetaSVM_scores.remove('.')
-                argmax = numpy.argmin(MetaSVM_scores)
+                argmax = min(range(len(MetaSVM_scores)), key=MetaSVM_scores.__getitem__)
                 MetaSVM_preds = trs[header.index('MetaSVM_pred')].split('&')
                 while '.' in MetaSVM_preds: MetaSVM_preds.remove('.')   
                 if MetaSVM_preds[argmax] == 'D':
@@ -327,7 +326,7 @@ def tag_modifier(trs,tag,header):
             try:
                 M_CAP_scores = trs[header.index('M-CAP_score')].split('&')
                 while '.' in M_CAP_scores: M_CAP_scores.remove('.')
-                argmax = numpy.argmin(M_CAP_scores)
+                argmax = min(range(len(M_CAP_scores)), key=M_CAP_scores.__getitem__)
                 M_CAP_preds = trs[header.index('M-CAP_pred')].split('&')
                 while '.' in M_CAP_preds: M_CAP_preds.remove('.')   
                 if M_CAP_preds[argmax] == 'D':

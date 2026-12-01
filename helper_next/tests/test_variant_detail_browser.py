@@ -187,14 +187,22 @@ def test_acmg_navigation_reuses_results_and_inflight_requests_in_browser(tmp_pat
         workspace.detail.metadata={...workspace.detail.metadata,gnomad_enrichment:{retrieved_at:'updated'}};
         await viewer.loadClassifications(workspace,1);
         assert(evaluations===2,'Population cache metadata does not invalidate ACMG');
+        workspace.detail.gnomadFrequency={release:'synthetic',availability:'AVAILABLE',datasets:{joint:{af:0.001}}};
+        await viewer.loadClassifications(workspace,1);
+        assert(evaluations===3,'Changed population facts refresh automatic classification');
+        workspace.detail.gnomadFrequency.retrieved_at='later';
+        await viewer.loadClassifications(workspace,1);
+        assert(evaluations===3,'Retrieval timestamps preserve automatic results');
+        const freshFrequency=structuredClone(workspace.detail.gnomadFrequency);
         const identity={gene:'HGNC:1',disease:'MONDO:1',transcript:'TX.1',inheritance:[]};
         workspace.detail.classifications=[{identity,classification:'BENIGN'}];viewer.updateTableClassifications(workspace);
         await viewer.loadDetail(workspace,2);await viewer.loadClassifications(workspace,2);
+        payload.details['1'].detail.gnomad_frequency=freshFrequency;
         await viewer.loadDetail(workspace,1);await viewer.loadClassifications(workspace,1);
-        assert(evaluations===2 && workspace.detail.classifications[0].classification==='BENIGN','Navigation retains manual saves without extra requests');
+        assert(evaluations===3 && workspace.detail.classifications[0].classification==='BENIGN','Navigation retains manual saves without extra requests');
         workspace.detail.acmg_revision='changed biological source';
         await viewer.loadClassifications(workspace,1);
-        assert(evaluations===3,'A genuine input revision permits one new request');
+        assert(evaluations===4,'A genuine input revision permits one new request');
         document.body.dataset.result='PASS';
       }catch(error){document.body.dataset.result='FAIL';document.body.append(String(error.stack));}
     </script>'''.replace('ASSET', json.dumps(asset.as_uri())).replace('PAYLOAD', json.dumps(dict(page=page, details=details))))

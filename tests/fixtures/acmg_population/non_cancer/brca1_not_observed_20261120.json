@@ -1,0 +1,208 @@
+{
+  "source_id": "gnomad_non_cancer",
+  "status": "AVAILABLE",
+  "data": {
+    "release": "historical_non_cancer",
+    "adapter_version": "gnomad-non-cancer-1",
+    "query_identity": {
+      "assembly": "GRCh38",
+      "chromosome": "17",
+      "position": 43124028,
+      "reference": "C",
+      "alternate": "G"
+    },
+    "cohorts": {
+      "v2_1_1_exomes": {
+        "status": "AVAILABLE",
+        "release": "2.1.1",
+        "adapter_version": "gnomad-non-cancer-1",
+        "source_dataset": "gnomad_r2_1_non_cancer",
+        "query_identity": {
+          "assembly": "GRCh38",
+          "chromosome": "17",
+          "position": 43124028,
+          "reference": "C",
+          "alternate": "G"
+        },
+        "datasets": {
+          "exomes": {
+            "ac": null,
+            "an": null,
+            "af": null,
+            "ac_hom": null,
+            "ac_hemi": null,
+            "presence": "NOT_OBSERVED",
+            "filters": null,
+            "filter": null,
+            "flags": [],
+            "populations": [],
+            "grpmax_faf95": null,
+            "grpmax_faf95_population": null,
+            "grpmax_faf99": null,
+            "grpmax_faf99_population": null,
+            "coverage": {
+              "status": "ADEQUATE",
+              "available": true,
+              "adequate": true,
+              "positions_evaluated": 51,
+              "positions_expected": 51,
+              "mean": 60.80621097716589,
+              "mean_min": 56.6736631157051,
+              "over_20_min": 0.99,
+              "fraction_bases_adequate": 1.0,
+              "locus_status": "ADEQUATE",
+              "scope": "region",
+              "start": 41276020,
+              "stop": 41276070,
+              "reference_build": "GRCh37",
+              "coverage_release": "2.1",
+              "subset": "all",
+              "source": "gnomAD browser coverage (parent cohort)",
+              "source_dataset": "gnomad_r2_1",
+              "source_url": "https://gnomad.broadinstitute.org/api",
+              "response_digest": "7c21f19649aabc152485bdf4508318a8af05271a80c3cea5f141eb0bd5a572f8"
+            },
+            "quality_metrics": null,
+            "subset": "non_cancer",
+            "release": "2.1.1",
+            "source_dataset": "gnomad_r2_1_non_cancer",
+            "source_allele": {
+              "reference_build": "GRCh37",
+              "chromosome": "17",
+              "position": 41276045,
+              "reference": "C",
+              "alternate": "G"
+            }
+          }
+        },
+        "retrieved_at": "2026-11-20T14:26:32.770528+00:00",
+        "projection": {
+          "status": "mapped",
+          "source": {
+            "reference_build": "GRCh38",
+            "browser_name": "hg38",
+            "chromosome": "17",
+            "position": 43124028,
+            "reference": "C",
+            "alternate": "G",
+            "accession": "NC_000017.11"
+          },
+          "target": {
+            "reference_build": "GRCh37",
+            "browser_name": "hg19",
+            "chromosome": "17",
+            "position": 41276045,
+            "reference": "C",
+            "alternate": "G",
+            "accession": "NC_000017.10"
+          },
+          "target_build": "GRCh37",
+          "method": "NCBI Variation Services SPDI",
+          "api_version": "v0",
+          "source_url": "https://www.ncbi.nlm.nih.gov/variation/services/",
+          "retrieved_at": "2026-11-20T14:26:36.287027+00:00",
+          "validation": {
+            "status": "contextual_allele",
+            "reference_match": null,
+            "label": "Allele projected and normalized by NCBI Variation Services",
+            "vcf_conversion": "SPDI_SNV"
+          },
+          "message": "",
+          "error": "",
+          "cache": "miss"
+        },
+        "source_allele": {
+          "reference_build": "GRCh37",
+          "chromosome": "17",
+          "position": 41276045,
+          "reference": "C",
+          "alternate": "G"
+        },
+        "source_url": "https://gnomad.broadinstitute.org/variant/17-41276045-C-G?dataset=gnomad_r2_1_non_cancer",
+        "variant_flags": [],
+        "retrieval_status": "NOT_FOUND",
+        "exact_lookup_complete": true,
+        "lookup_digest": "de5aeabf3128f64f5a88a5cdbf047093cad84f069b114e5f0bb0127533882af3"
+      },
+      "v3_1_2_genomes": {
+        "status": "AVAILABLE",
+        "release": "3.1.2",
+        "adapter_version": "gnomad-non-cancer-1",
+        "source_dataset": "gnomad_r3_non_cancer",
+        "query_identity": {
+          "assembly": "GRCh38",
+          "chromosome": "17",
+          "position": 43124028,
+          "reference": "C",
+          "alternate": "G"
+        },
+        "datasets": {
+          "genomes": {
+            "ac": null,
+            "an": null,
+            "af": null,
+            "ac_hom": null,
+            "ac_hemi": null,
+            "presence": "NOT_OBSERVED",
+            "filters": null,
+            "filter": null,
+            "flags": [],
+            "populations": [],
+            "grpmax_faf95": null,
+            "grpmax_faf95_population": null,
+            "grpmax_faf99": null,
+            "grpmax_faf99_population": null,
+            "coverage": {
+              "status": "ADEQUATE",
+              "available": true,
+              "adequate": true,
+              "positions_evaluated": 51,
+              "positions_expected": 51,
+              "mean": 31.475369188706416,
+              "mean_min": 31.46291595771387,
+              "over_20_min": 0.98,
+              "fraction_bases_adequate": 1.0,
+              "locus_status": "ADEQUATE",
+              "scope": "region",
+              "start": 43124003,
+              "stop": 43124053,
+              "reference_build": "GRCh38",
+              "coverage_release": "3.0.1",
+              "subset": "all",
+              "source": "gnomAD browser coverage (parent cohort)",
+              "source_dataset": "gnomad_r3",
+              "source_url": "https://gnomad.broadinstitute.org/api",
+              "response_digest": "394afa9fde8592aa851365ba71f73f78b233d8201ae93df25dfc5ea6cf17410f"
+            },
+            "quality_metrics": null,
+            "subset": "non_cancer",
+            "release": "3.1.2",
+            "source_dataset": "gnomad_r3_non_cancer",
+            "source_allele": {
+              "reference_build": "GRCh38",
+              "chromosome": "17",
+              "position": 43124028,
+              "reference": "C",
+              "alternate": "G"
+            }
+          }
+        },
+        "retrieved_at": "2026-11-20T14:26:32.772482+00:00",
+        "source_allele": {
+          "reference_build": "GRCh38",
+          "chromosome": "17",
+          "position": 43124028,
+          "reference": "C",
+          "alternate": "G"
+        },
+        "source_url": "https://gnomad.broadinstitute.org/variant/17-43124028-C-G?dataset=gnomad_r3_non_cancer",
+        "variant_flags": [],
+        "retrieval_status": "NOT_FOUND",
+        "exact_lookup_complete": true,
+        "lookup_digest": "de5aeabf3128f64f5a88a5cdbf047093cad84f069b114e5f0bb0127533882af3"
+      }
+    }
+  },
+  "cache_policy": "exact allele / immutable release / non-cancer cohort",
+  "freshness": "FRESH"
+}

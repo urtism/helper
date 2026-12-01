@@ -1,7 +1,7 @@
 """Opt-in, lossless transfer of repeated table filter rows and provenance."""
 import json
 
-FORMAT = "helper-variant-table-compact-v1"
+FORMAT = "helper-variant-table-compact-v2"
 
 
 def compact_table(payload):
@@ -17,6 +17,8 @@ def compact_table(payload):
     table = dict(payload, items=[])
     for item in payload.get("items", []):
         row = dict(item)
+        if "priority" in item:
+            row["priority"] = intern(item["priority"])
         if "annotations" in item.get("filter_data", {}):
             row["filter_data"] = dict(item["filter_data"], annotations=[
                 intern(annotation) for annotation in item["filter_data"].get("annotations", [])])

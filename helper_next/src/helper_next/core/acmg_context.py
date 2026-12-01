@@ -36,8 +36,9 @@ def inheritance_modes(association):
     # Vocabulary normalization only; no inference from genotype or gene symbol.
     aliases = {"ad": "AUTOSOMAL_DOMINANT", "autosomal dominant": "AUTOSOMAL_DOMINANT",
                "ar": "AUTOSOMAL_RECESSIVE", "autosomal recessive": "AUTOSOMAL_RECESSIVE",
-               "x linked": "X_LINKED", "x linked dominant": "X_LINKED", "x linked recessive": "X_LINKED",
-               "y linked": "Y_LINKED", "mitochondrial": "MITOCHONDRIAL"}
+               "x linked": "X_LINKED", "x linked dominant": "X_LINKED_DOMINANT", "x linked recessive": "X_LINKED_RECESSIVE",
+               "y linked": "Y_LINKED", "mitochondrial": "MITOCHONDRIAL",
+               "semidominant": "SEMIDOMINANT", "semidominant inheritance": "SEMIDOMINANT"}
     modes = set()
     for assertion in association.get("assertions", []):
         normalized = str(assertion.get("inheritance") or "").strip().lower().replace("_", " ").replace("-", " ")

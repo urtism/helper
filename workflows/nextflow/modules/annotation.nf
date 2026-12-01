@@ -1,5 +1,7 @@
 nextflow.enable.dsl = 2
 
+include { EXTRACT_ANNOTATION_FEATURES as EXTRACT_ANNOTATION_TSV; annotationReportInputs } from './postannotation'
+
 
 def shellQuoteVepArg(value) {
     def escaped = value.toString().replace("'", "'\"'\"'")
@@ -30,13 +32,12 @@ process ANNOTATE_VARIANTS {
     memory { ann_ram }
     container { vep_container ?: null }
     containerOptions { vep_container ? '--memory-swap=-1' : '' }
-    publishDir "${params.outdir}/ANNOTATION", mode: 'copy', pattern: '*.annotated.vcf'
-    publishDir "${params.outdir}/ANNOTATION", mode: 'copy', pattern: '*.annotated.tsv'
-    publishDir "${params.outdir}/LOGS/ANNOTATION/samples", mode: 'copy', pattern: '*.annotation.log'
-    publishDir "${params.outdir}/LOGS/ANNOTATION/samples", mode: 'copy', pattern: '*.annotation.status.tsv'
+    publishDir "${params.outdir}/ANNOTATION", mode: 'copy', overwrite: true, pattern: '*.annotated.vcf'
+    publishDir "${params.outdir}/LOGS/ANNOTATION/samples", mode: 'copy', overwrite: true, pattern: '*.annotation.log'
+    publishDir "${params.outdir}/LOGS/ANNOTATION/samples", mode: 'copy', overwrite: true, pattern: '*.annotation.status.tsv', saveAs: { operations.contains('ann_vcf_to_tsv') ? null : it }
 
     input:
-    tuple val(sample_id), val(role), val(sample_name), path(input_vcf)
+    tuple val(sample_id), val(role), val(sample_name), path(input_vcf, stageAs: 'input/*')
     val ann_threads
     val ann_ram
     val operations
@@ -51,12 +52,11 @@ process ANNOTATE_VARIANTS {
     val restart_token
 
     output:
-    tuple val(sample_id), val(role), val(sample_name), path("${sample_name}.annotated.vcf"), path("${sample_name}.annotated.tsv"), emit: variants
+    tuple val(sample_id), val(role), val(sample_name), path("${sample_name}.annotated.vcf"), emit: variants
     tuple val(sample_id), val(role), val(sample_name), path("${sample_name}.annotation.log"), path("${sample_name}.annotation.status.tsv"), emit: statuses
 
     script:
     def do_vep = operations.contains('vep_annotation') && vep_path
-    def do_tsv = operations.contains('ann_vcf_to_tsv')
     def vep_cache_args = vep_cache_dir ? "--dir_cache ${vep_cache_dir} --dir_plugins ${vep_cache_dir}/Plugins" : ''
     def fasta_arg = reference_fasta ? "--fasta ${reference_fasta}" : ''
     """
@@ -95,17 +95,13 @@ process ANNOTATE_VARIANTS {
         if [ "\${exit_code}" -eq 0 ]; then current_vcf="${sample_name}.annotated.vcf"; fi
     else
         echo "No VEP annotation requested; copying input VCF" >> ${sample_name}.annotation.log
-        cp "\${current_vcf}" "${sample_name}.annotated.vcf" >> ${sample_name}.annotation.log 2>&1
+        if [[ "\${current_vcf}" == *.gz ]]; then
+            gzip -cd -- "\${current_vcf}" > "${sample_name}.annotated.vcf" 2>> ${sample_name}.annotation.log
+        else
+            cp "\${current_vcf}" "${sample_name}.annotated.vcf" >> ${sample_name}.annotation.log 2>&1
+        fi
         exit_code=\$?
         if [ "\${exit_code}" -eq 0 ]; then current_vcf="${sample_name}.annotated.vcf"; fi
-    fi
-
-    if [ "\${exit_code}" -eq 0 ] && [ "${do_tsv}" = "true" ]; then
-        echo "===== ann_vcf_to_tsv =====" >> ${sample_name}.annotation.log
-        awk 'BEGIN { OFS="\\t"; print "chrom","pos","id","ref","alt","qual","filter","info" } /^#/ { next } { print \$1,\$2,\$3,\$4,\$5,\$6,\$7,\$8 }' "${sample_name}.annotated.vcf" > "${sample_name}.annotated.tsv"
-        exit_code=\$?
-    elif [ "\${exit_code}" -eq 0 ]; then
-        printf "chrom\\tpos\\tid\\tref\\talt\\tqual\\tfilter\\tinfo\\n" > "${sample_name}.annotated.tsv"
     fi
 
     completed_at=\$(date -Is)
@@ -114,7 +110,7 @@ process ANNOTATE_VARIANTS {
         echo "completed=\${completed_at}" >> ${sample_name}.annotation.log
     else
         status=failed
-        rm -f ${sample_name}.annotated.vcf ${sample_name}.annotated.tsv
+        rm -f ${sample_name}.annotated.vcf
         echo "failed=\${completed_at}" >> ${sample_name}.annotation.log
         echo "exit_code=\${exit_code}" >> ${sample_name}.annotation.log
     fi
@@ -127,7 +123,7 @@ process ANNOTATE_VARIANTS {
 
 process ANNOTATION_STEP_LOG {
     tag 'annotation'
-    publishDir "${params.outdir}/LOGS/ANNOTATION", mode: 'copy'
+    publishDir "${params.outdir}/LOGS/ANNOTATION", mode: 'copy', overwrite: true
 
     input:
     path sample_statuses
@@ -212,13 +208,25 @@ workflow ANNOTATION {
     reference_fasta = run_config.reference_fasta ?: tools_config[pipeline_config.reference_version ?: run_config.reference_version]?.fasta ?: ''
 
     ANNOTATE_VARIANTS(ready_variants, ann_threads, ann_ram, operations, vep_path, vep_container, vep_cache_dir, vep_args, reference_fasta, target_bed, gene_list, transcripts_list, restart_token)
-    status_files = ANNOTATE_VARIANTS.out.statuses.map { sample_id, role, sample_name, log_file, status_file -> status_file }.collect()
+    statuses = ANNOTATE_VARIANTS.out.statuses
+    reports = Channel.empty()
+    if (operations.contains('ann_vcf_to_tsv')) {
+        (report_script, legacy_helpers, features, transcripts) = annotationReportInputs(ann_cfg, run_config, projectDir)
+        report_vcfs = ANNOTATE_VARIANTS.out.variants.map { sample_id, role, sample_name, vcf ->
+            tuple(sample_id, role, sample_name, vcf, false)
+        }
+        EXTRACT_ANNOTATION_TSV(report_vcfs, report_script, legacy_helpers, features, transcripts, 'annotation', restart_token)
+        statuses = EXTRACT_ANNOTATION_TSV.out.statuses
+        reports = EXTRACT_ANNOTATION_TSV.out.reports
+    }
+    status_files = statuses.map { row -> row[4] }.collect()
     ANNOTATION_STEP_LOG(status_files)
     ANNOTATION_ASSERT_SUCCESS(status_files, ANNOTATION_STEP_LOG.out.log)
 
     emit:
     variants = ANNOTATE_VARIANTS.out.variants
-    statuses = ANNOTATE_VARIANTS.out.statuses
+    statuses = statuses
+    reports = reports
     step_log = ANNOTATION_STEP_LOG.out.log
     ready = ANNOTATION_ASSERT_SUCCESS.out.ready
 }

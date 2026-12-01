@@ -44,7 +44,7 @@ const stepColumns = {
   cnvcalling: ["sample_name", "bam"],
   postprocessing: ["sample_name", "gatk_vcf", "freebayes_vcf", "varscan_vcf", "somatic_vcf"],
   annotation: ["sample_name", "merged_vcf", "variants_tsv"],
-  postannotation: ["sample_name", "merged_vcf", "variants_tsv"],
+  postannotation: ["sample_name", "merged_vcf"],
 };
 
 const stepFileTypes = {
@@ -55,7 +55,7 @@ const stepFileTypes = {
   cnvcalling: "BAM/SAM/CRAM",
   postprocessing: "VCF",
   annotation: "Merged VCF + TSV",
-  postannotation: "Merged VCF + TSV",
+  postannotation: "Annotated VCF",
 };
 
 const stepFileAccepts = {
@@ -66,7 +66,7 @@ const stepFileAccepts = {
   cnvcalling: ".bam,.sam,.cram",
   postprocessing: ".vcf,.vcf.gz",
   annotation: ".vcf,.vcf.gz,.tsv,.tsv.gz",
-  postannotation: ".vcf,.vcf.gz,.tsv,.tsv.gz",
+  postannotation: ".vcf,.vcf.gz",
 };
 
 export function initSampleSheet() {

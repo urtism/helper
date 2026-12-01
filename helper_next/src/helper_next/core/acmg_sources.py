@@ -3,6 +3,8 @@ import copy
 import os
 import sqlite3
 import time
+from contextlib import closing
+from functools import lru_cache
 from pathlib import Path
 from urllib.error import URLError
 
@@ -10,17 +12,29 @@ from helper_variants import gene_phenotype, gnomad_frequency, source_registry
 from helper_next.core.acmg_transcripts import TranscriptReferenceProvider
 
 
+@lru_cache(maxsize=16)
+def _catalog_revision(path, file_revision):
+    with closing(sqlite3.connect(Path(path).as_uri() + "?mode=ro", uri=True)) as connection:
+        metadata = dict(connection.execute("SELECT key,value FROM metadata"))
+    if metadata.get("updated_at"):
+        # Curated imports atomically replace the catalog or publish a
+        # versioned manifest. A legacy per-gene GraphQL refresh does neither.
+        return [file_revision[0][:2], metadata]
+    return file_revision
+
+
 class SourceManager:
     """Use the existing public-data caches; never cache a clinical workspace here."""
 
     def __init__(self, gene_database=None, population_database=None, transcript_provider=None, mechanism_fetch=None, mapping_registry=None,
-                 vcep_database=None):
+                 vcep_database=None, population_lookup=None):
         self.gene_database = gene_database
         self.population_database = population_database
         self.transcript_provider = transcript_provider or TranscriptReferenceProvider()
         self.mechanism_fetch = mechanism_fetch
         self.mapping_registry = mapping_registry
         self.vcep_database = vcep_database
+        self.population_lookup = population_lookup or gnomad_frequency.cached_variant
 
     def vcep(self, identity, *, variation_ids=(), caids=(), hgvs=(), allele_identity=None, record=None):
         """External expert assertions only; never an ACMG decision or fetch."""
@@ -75,6 +89,25 @@ class SourceManager:
                 tokens.append((stat.st_ino, stat.st_size, stat.st_mtime_ns))
         return {"adapter_version": "mechanism-gene-mapping-1", "index": tokens}
 
+    def mechanism_catalog_revision(self):
+        """Revision of published gene-disease evidence for run-wide preparation."""
+        path = Path(self.gene_database or gene_phenotype.cache_path()).resolve()
+        states = []
+        for candidate in (path, Path(str(path) + "-wal")):
+            try:
+                stat = candidate.stat()
+            except FileNotFoundError:
+                states.append(None)
+                continue
+            states.append((stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns, stat.st_ctime_ns))
+        if states[0] is None:
+            return None
+        states = tuple(states)
+        try:
+            return _catalog_revision(str(path), states)
+        except sqlite3.Error:
+            return states
+
     def mechanism_records(self, gene_id, symbol="", sources=None, refresh=False, timeout=15):
         """Reuse indexed datasets; only the existing targeted gnomAD fetch can run.
 
@@ -123,25 +156,65 @@ class SourceManager:
         """Fetch only when explicitly requested; offline is the normal builder policy."""
         args = [identity[k] for k in ("assembly", "chromosome", "position", "reference", "alternate")]
         try:
+            allele = gnomad_frequency._allele(*args)
+            from helper_variants import gnomad_non_cancer
+            if gnomad_non_cancer.required_sources(identity):
+                from helper_next.core.acmg_population_historical import needs_full_cohort
+                from helper_next.core.acmg_population_rules import select
+                profile = select(identity)
+                if any(rule.get("required_subset") == "non_cancer" for rule in (profile or {}).get("criteria", {}).values()):
+                    packet = gnomad_non_cancer.lookup(identity, database=self.population_database, fetch=fetch)
+                    if needs_full_cohort(identity, profile, packet["data"]["cohorts"]):
+                        full = self._full_population(identity, args, allele, attached, fetch)
+                        if full["status"] == "AVAILABLE":
+                            packet["data"]["full_cohort"] = full
+                    return packet
+        except (TypeError, ValueError):
+            return {"source_id": "gnomad_frequency", "status": "UNSUPPORTED",
+                    "data": None, "freshness": "UNKNOWN",
+                    "reason": "Allele o assembly non supportati dall'adattatore gnomAD"}
+        except (OSError, sqlite3.Error):
+            return self._failure("gnomad_frequency", "ERROR")
+        return self._full_population(identity, args, allele, attached, fetch)
+
+    def _full_population(self, identity, args, allele, attached, fetch):
+        try:
             try:
                 key = gnomad_frequency.cache_key(*args)
-            except (TypeError, ValueError):
-                return {"source_id": "gnomad_frequency", "status": "UNSUPPORTED",
-                        "data": None, "freshness": "UNKNOWN"}
-            if attached is not None and not gnomad_frequency._matches_context(attached, key):
+            except ValueError:
+                if allele[0] != "GRCh37":
+                    raise
+                # A valid GRCh37 allele may still need its first projection.
+                # Only explicit acquisition may resolve it; attached GRCh38
+                # facts cannot establish that relationship on their own.
+                key = None
+            if attached is not None and (key is None or not gnomad_frequency._matches_context(attached, key)):
                 attached = None
-            raw = copy.deepcopy(attached) if attached is not None else gnomad_frequency.cached_variant(
+            raw = copy.deepcopy(attached) if attached is not None else self.population_lookup(
                 *args, database=self.population_database)
-            if raw is None and fetch:
-                raw = gnomad_frequency.lookup_variant(*args, database=self.population_database)
+            if fetch:
+                # The adapter reuses complete cache entries and fills missing
+                # regional coverage / retries failed acquisitions with backoff.
+                # A cached NOT_FOUND packet alone must not prevent acquisition.
+                raw = gnomad_frequency.lookup_variant(*args, database=self.population_database, include_non_ukb=False)
             if raw is not None:
                 raw = gnomad_frequency._access_metadata(raw)
+                from helper_next.core.acmg_population_coverage import qualify
+                raw = qualify(raw)
+                from helper_next.core.acmg_population_absence import qualify as qualify_absence
+                def components(alleles):
+                    if fetch:
+                        return gnomad_frequency.lookup_variants(alleles, database=self.population_database, include_non_ukb=False)
+                    return gnomad_frequency.cached_variants(alleles, database=self.population_database)
+                raw = qualify_absence(raw, identity, component_lookup=components)
             status = (raw or {}).get("availability", "NOT_QUERIED")
             return {"source_id": "gnomad_frequency", "status": status, "data": raw,
                     "release": (raw or {}).get("release"),
                     "acquired_at": (raw or {}).get("retrieved_at"),
                     "freshness": (raw or {}).get("freshness", "UNKNOWN"),
                     "last_error": (raw or {}).get("last_error"),
+                    "reason": ("Proiezione GRCh37→GRCh38 non disponibile in cache: acquisire i dati gnomAD"
+                               if key is None and raw is None else None),
                     "cache_policy": "existing allele/release cache"}
         except (URLError, TimeoutError, ConnectionError):
             return self._failure("gnomad_frequency", "ERROR")

@@ -6,6 +6,7 @@ include { PREALIGNMENT } from './modules/prealignment'
 include { VARIANTCALLING } from './modules/variantcalling'
 include { POSTPROCESSING } from './modules/postprocessing'
 include { ANNOTATION } from './modules/annotation'
+include { POSTANNOTATION } from './modules/postannotation'
 
 
 def loadJson(String path) {
@@ -94,6 +95,7 @@ workflow {
     variantcalling_restart_token = forced_restart_steps.contains('variantcalling') ? params.restart_token.toString() : ''
     postprocessing_restart_token = forced_restart_steps.contains('postprocessing') ? params.restart_token.toString() : ''
     annotation_restart_token = forced_restart_steps.contains('annotation') ? params.restart_token.toString() : ''
+    postannotation_restart_token = forced_restart_steps.contains('postannotation') ? params.restart_token.toString() : ''
     reference_version = pipeline_config.reference_version ?: run_config.reference_version
     reference_fasta_path = params.reference_fasta ?: run_config.reference_fasta ?: tools_config[reference_version]?.fasta
 
@@ -246,10 +248,32 @@ workflow {
 
     if (workflow_steps.contains('annotation')) {
         ANNOTATION(annotation_input_variants, pipeline_config, tools_config, run_config, annotation_ready, annotation_restart_token)
-        ANNOTATION.out.variants.view { item -> "annotated\t${item[0]}\t${item[1]}\t${item[2]}\t${item[3]}\t${item[4]}" }
+        ANNOTATION.out.variants.view { item -> "annotated\t${item[0]}\t${item[1]}\t${item[2]}\t${item[3]}" }
+        ANNOTATION.out.reports.view { item -> "annotation_report\t${item[0]}\t${item[1]}\t${item[2]}\t${item[3]}" }
     }
 
-    if (!workflow_steps.contains('prealignment') && !workflow_steps.contains('alignment') && !workflow_steps.contains('preprocessing') && !workflow_steps.contains('variantcalling') && !workflow_steps.contains('postprocessing') && !workflow_steps.contains('annotation')) {
+    if (workflow_steps.contains('postannotation')) {
+        postannotation_input_vcfs = annotation_input_variants
+        postannotation_ready = annotation_ready
+        if (workflow_steps.contains('annotation')) {
+            postannotation_input_vcfs = ANNOTATION.out.variants
+            postannotation_ready = ANNOTATION.out.ready
+        } else if (restart_from_step == 'postannotation') {
+            def original_steps = pipeline_config.workflow ?: []
+            def upstream_dir = original_steps.contains('annotation') ? 'ANNOTATION' : 'POSTPROCESSING'
+            def upstream_suffix = upstream_dir == 'ANNOTATION' ? 'annotated' : 'postprocessed'
+            if (original_steps.contains('annotation') || original_steps.contains('postprocessing')) {
+                postannotation_input_vcfs = samples_ch.map { row ->
+                    def vcf = file("${params.outdir}/${upstream_dir}/${row.sample_name}.${upstream_suffix}.vcf", checkIfExists: true)
+                    tuple(row.sample_id, row.role, row.sample_name, vcf)
+                }
+            }
+        }
+        POSTANNOTATION(postannotation_input_vcfs, pipeline_config, run_config, postannotation_ready, postannotation_restart_token)
+        POSTANNOTATION.out.reports.view { item -> "postannotated\t${item[0]}\t${item[1]}\t${item[2]}\t${item[3]}" }
+    }
+
+    if (!workflow_steps.any { it in ['prealignment', 'alignment', 'preprocessing', 'variantcalling', 'postprocessing', 'annotation', 'postannotation'] }) {
         samples_ch.view { row -> "manifest\t${row.sample_id}\t${row.role}\t${row.sample_name}" }
     }
 }

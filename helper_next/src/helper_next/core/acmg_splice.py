@@ -15,7 +15,7 @@ from pvs1.models import PVS1Input
 from pvs1.molecular import reconstruct_splice_product
 
 
-VERSION = "helper-canonical-splice-scenario-1.1"
+VERSION = "helper-canonical-splice-scenario-1.2"
 ALTERNATIVES = ["CRYPTIC_SITE", "INTRON_RETENTION", "RESIDUAL_REFERENCE_SPLICING"]
 
 
@@ -40,12 +40,12 @@ def _site(variant, reference):
     position, ref, alt = _edit(variant)
     end = position + len(ref) - 1
     exons, direction = reference["exons"], 1 if reference["strand"] == "+" else -1
-    # This first automatic scenario handles intronic edits only. Mixed coding
-    # and splice edits need the allele applied to the resulting RNA as well.
-    for exon in exons:
+    overlaps = []
+    for index, exon in enumerate(exons, 1):
         overlap = (position <= exon["genomic_end"] and end >= exon["genomic_start"]) if ref else (
             exon["genomic_start"] < position <= exon["genomic_end"])
-        _require(not overlap, "The edited allele also changes exonic sequence; an explicit combined RNA event is required")
+        if overlap:
+            overlaps.append(index)
     sites = []
     for index, exon in enumerate(exons, 1):
         for kind, rna, offsets in (("DONOR", exon["mrna_end"], [1, 2]),
@@ -59,7 +59,18 @@ def _site(variant, reference):
             if affected:
                 sites.append(dict(type=kind, exon=index, genomic_anchor=anchor, affected_offsets=affected))
     _require(len(sites) == 1, "Exactly one canonical donor/acceptor site must be affected; no unique site is determined")
-    return sites[0], (position, ref, alt)
+    site = sites[0]
+    if overlaps:
+        _require(ref and not alt and overlaps == [site["exon"]],
+                 "Only a deletion crossing one canonical exon–intron boundary can be reconstructed automatically")
+        exon = exons[site["exon"] - 1]
+        left, right = max(position, exon["genomic_start"]), min(end, exon["genomic_end"])
+        _require(left > exon["genomic_start"] or right < exon["genomic_end"],
+                 "Complete exon deletion requires a separate assessment")
+        lo, hi = sorted(genomic_to_mrna(exons, reference["strand"], point) for point in (left, right))
+        site.update(exonic_deleted_nt=right - left + 1,
+                    coding_deleted_nt=max(0, min(hi, reference["cds_end"]) - max(lo, reference["cds_start"]) + 1))
+    return site, (position, ref, alt)
 
 
 def _verify_site(variant, reference, site, edit, record):
@@ -77,7 +88,7 @@ def _verify_site(variant, reference, site, edit, record):
         _require(len(names) == 1, "Reference FASTA chromosome is absent or ambiguous")
         chromosome = next(iter(names))
         original = fasta.sequence(chromosome, variant["position"], len(variant["reference_allele"]))
-        _require(original == variant["reference_allele"], "Intronic variant REF disagrees with the declared reference FASTA")
+        _require(original == variant["reference_allele"], "Variant REF disagrees with the declared reference FASTA")
         exon = reference["exons"][site["exon"] - 1]
         observed = fasta.sequence(chromosome, exon["genomic_start"], exon["genomic_end"] - exon["genomic_start"] + 1)
         if reference["strand"] == "-":
@@ -92,8 +103,12 @@ def _verify_site(variant, reference, site, edit, record):
         offset = variant["position"] - start
         changed = window[:offset] + variant["alternate_allele"] + window[offset + len(original):]
         delta = len(variant["alternate_allele"]) - len(original)
-        shifted_anchor = anchor - start + (delta if variant["position"] + len(original) - 1 < anchor else 0)
         downstream = (site["type"] == "DONOR") == (reference["strand"] == "+")
+        if site.get("exonic_deleted_nt"):
+            # The original boundary base was deleted. Use the edge of the retained exon.
+            shifted_anchor = edit[0] - start - int(downstream)
+        else:
+            shifted_anchor = anchor - start + (delta if variant["position"] + len(original) - 1 < anchor else 0)
 
         def motif(sequence, boundary):
             value = sequence[boundary + 1:boundary + 3] if downstream else sequence[boundary - 2:boundary]
@@ -281,9 +296,18 @@ def splice_impact(row, variant, gene, reference, *, record=None, annotation=None
         _require(site["native_motif"] == expected, "Non-GT/AG native splice motif requires a specific assessment")
         _require(site.get("prediction_only") or site["altered_motif"] not in ({"GT", "GC"} if site["type"] == "DONOR" else {"AG"}),
                  "A potentially functional splice dinucleotide is retained; exon skipping cannot be assumed")
+        boundary_deletion = bool(site.get("exonic_deleted_nt"))
+        if boundary_deletion:
+            resolution = row["product_resolution"]
+            if "ALLELE_MAPPING_FAILED" in resolution["reason_codes"]:
+                resolution["reason_codes"].remove("ALLELE_MAPPING_FAILED")
+                row["missing_data"].clear()
+            resolution["reason_codes"].append("CANONICAL_BOUNDARY_DELETION")
         source = VERSION + "|" + row["transcript"] + "|sha256:" + digest({"site": site, "prediction": prediction})["value"]
         event, genome = _cryptic_event(variant, reference, site, prediction, source, record)
         cryptic = event is not None
+        _require(not (boundary_deletion and cryptic and not event.get("retained_exon_interval")),
+                 "Un sito alternativo intronico richiede la ricostruzione congiunta della delezione nell’esone e nell’introne.")
         if not cryptic:
             event = dict(basis="PREDICTED", event_type="EXON_SKIPPING", involved_exons=[site["exon"]],
                      source_refs={key: [source] for key in ("basis", "event_type", "involved_exons")})
@@ -304,9 +328,12 @@ def splice_impact(row, variant, gene, reference, *, record=None, annotation=None
         computed = reconstruct_splice_product(sample, reference, event, row["transcript"] + "|splice:" + VERSION,
                                                genomic_reference=genome, apply_retained_variant=cryptic)
         scenario.update(status=computed["status"], missing_data=computed["missing_data"])
+        audit = (computed.get("data") or {}).get("calculation") or {}
+        if audit.get("original_start_retained") is False:
+            row["product_resolution"]["reason_codes"].append("INITIATION_UNRESOLVED")
         _require(computed["status"] == "COMPLETE", "; ".join(computed["missing_data"]))
         data = computed["data"]
-        audit, effect = data["calculation"], data["molecular_effect"]
+        effect = data["molecular_effect"]
         product, translated = effect["products"][0], audit["translation"]
         effect.update(splice_site_type=site["type"], splice_site_genomic_position=site["genomic_anchor"],
                       splice_site_offset=min(site["affected_offsets"], key=abs), native_splice_motif=site["native_motif"])
@@ -323,7 +350,8 @@ def splice_impact(row, variant, gene, reference, *, record=None, annotation=None
                    cds_position=coding_edit[0] + 1 if coding_edit[1] > coding_edit[0] else None,
                    first_affected_reference_codon=coding_edit[0] // 3 + 1 if coding_edit[1] > coding_edit[0] else None,
                    physical_deleted_nt=len(edit[1]) if len(edit[1]) != len(edit[2]) else 0,
-                   physical_inserted_nt=len(edit[2]) if len(edit[1]) != len(edit[2]) else 0, physical_cds_deleted_percent=0,
+                   physical_inserted_nt=len(edit[2]) if len(edit[1]) != len(edit[2]) else 0,
+                   physical_cds_deleted_percent=100 * site.get("coding_deleted_nt", 0) / (3 * n),
                    predicted_protein_length=len(predicted), predicted_protein_shortening_aa=max(0, n - len(predicted)),
                    first_divergent_aa=first, reference_amino_acids_lost=max(0, n - len(predicted)),
                    reference_amino_acids_replaced=max(0, change["reference_changed_residues"] - max(0, n - len(predicted))),
@@ -332,7 +360,8 @@ def splice_impact(row, variant, gene, reference, *, record=None, annotation=None
                    termination_mrna_position=translated.get("termination_start"), ptc_mrna_position=product.get("ptc_start"),
                    nmd_distance_nt=distance, nmd_predicted=distance is not None and distance > 50,
                    product_resolution=dict(status="CONDITIONAL", method="SPLICEAI_CRYPTIC_SCENARIO" if cryptic else "CANONICAL_SPLICE_SCENARIO",
-                                           reason_codes=["ALTERNATIVE_SPLICE_PRODUCTS_UNASSESSED"]),
+                                           reason_codes=["ALTERNATIVE_SPLICE_PRODUCTS_UNASSESSED"] +
+                                           (["CANONICAL_BOUNDARY_DELETION"] if boundary_deletion else [])),
                    pvs1_input=dict(transcript=data["transcript"], molecular_effect=effect))
         if product["frame_effect"] == "OUT_OF_FRAME" and coding_edit[1] > coding_edit[0]:
             row["reference_cds_disrupted_percent"] = 100 * (n - coding_edit[0] // 3) / n

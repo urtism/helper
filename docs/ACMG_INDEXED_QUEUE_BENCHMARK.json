@@ -1,0 +1,105 @@
+{
+  "preparation": {
+    "samples": 100,
+    "calls": 1000000,
+    "unique_alleles": 10000,
+    "database_bytes_before_worklist": 58167296,
+    "batch_50": [
+      {
+        "after_sample": 0,
+        "after_variant": 0,
+        "returned": 50,
+        "timing": {
+          "p50_ms": 700.644,
+          "p95_ms": 706.048
+        }
+      },
+      {
+        "after_sample": 50,
+        "after_variant": 5000,
+        "returned": 50,
+        "timing": {
+          "p50_ms": 630.345,
+          "p95_ms": 637.609
+        }
+      },
+      {
+        "after_sample": 100,
+        "after_variant": 9950,
+        "returned": 50,
+        "timing": {
+          "p50_ms": 556.331,
+          "p95_ms": 561.46
+        }
+      }
+    ],
+    "query_plan": [
+      "SCAN c USING COVERING INDEX idx_calls_variant",
+      "SEARCH v USING INTEGER PRIMARY KEY (rowid=?)",
+      "SEARCH a USING INTEGER PRIMARY KEY (rowid=?)",
+      "USE TEMP B-TREE FOR DISTINCT"
+    ],
+    "initial_count": {
+      "p50_ms": 1057.926,
+      "p95_ms": 1059.181
+    },
+    "experimental_worklist": {
+      "build_seconds": 1.603,
+      "additional_database_bytes": 10149888,
+      "batch_50": [
+        {
+          "after_sample": 0,
+          "after_variant": 0,
+          "timing": {
+            "p50_ms": 0.024,
+            "p95_ms": 0.025
+          }
+        },
+        {
+          "after_sample": 50,
+          "after_variant": 5000,
+          "timing": {
+            "p50_ms": 0.025,
+            "p95_ms": 0.026
+          }
+        },
+        {
+          "after_sample": 100,
+          "after_variant": 9950,
+          "timing": {
+            "p50_ms": 0.024,
+            "p95_ms": 0.04
+          }
+        }
+      ],
+      "query_plan": [
+        "SEARCH synthetic_jobs USING PRIMARY KEY ((sample_id,variant_id)>(?,?))"
+      ]
+    },
+    "production_queue": {
+      "build_seconds": 13.078,
+      "additional_database_bytes": 33914880,
+      "next_50": {
+        "p50_ms": 0.19,
+        "p95_ms": 0.207
+      },
+      "dispatch_and_durable_ack_50": {
+        "p50_ms": 6.999,
+        "p95_ms": 9.713
+      },
+      "query_plan": [
+        "SCAN acmg_jobs USING INDEX acmg_jobs_pending"
+      ],
+      "total": 1000000,
+      "completed": 2000
+    }
+  },
+  "peak_process_rss_kib": 43552,
+  "environment": {
+    "python": "3.12.2",
+    "sqlite": "3.50.2",
+    "visible_cpus": 28
+  },
+  "measurement_date": "2026-11-13",
+  "scope": "Synthetic offline production queue probe; no molecular evaluation, network or real run mutations."
+}

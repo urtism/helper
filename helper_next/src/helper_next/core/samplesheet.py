@@ -20,7 +20,7 @@ STEP_COLUMNS = {
     "cnvcalling": ["sample_name", "bam"],
     "postprocessing": ["sample_name", "gatk_vcf", "freebayes_vcf", "varscan_vcf", "somatic_vcf"],
     "annotation": ["sample_name", "merged_vcf", "variants_tsv"],
-    "postannotation": ["sample_name", "merged_vcf", "variants_tsv"],
+    "postannotation": ["sample_name", "merged_vcf"],
 }
 
 ORGANIZATION_ROLES = {
@@ -45,7 +45,9 @@ def suffixes_for_step(step):
         return ALIGNMENT_SUFFIXES
     if step == "postprocessing":
         return VCF_SUFFIXES
-    if step in ("annotation", "postannotation"):
+    if step == "postannotation":
+        return VCF_SUFFIXES
+    if step == "annotation":
         return VCF_SUFFIXES + TSV_SUFFIXES
     return ()
 
@@ -147,7 +149,7 @@ def is_step_compatible(step, file_type):
     if file_type == "vcf":
         return step in ("postprocessing", "annotation", "postannotation")
     if file_type == "tsv":
-        return step in ("annotation", "postannotation")
+        return step == "annotation"
     return False
 
 
@@ -196,7 +198,7 @@ def normalize_sample_name(name):
 
 def strip_analysis_tokens(name):
     return re.sub(
-        r"([._-](gatk|haplotypecaller|freebayes|varscan|somatic|mutect2?|merged|variants?))+$",
+        r"([._-](gatk|haplotypecaller|freebayes|varscan|somatic|mutect2?|merged|variants?|annotated|postprocessed))+$",
         "",
         name,
         flags=re.IGNORECASE,

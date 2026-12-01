@@ -19,6 +19,7 @@ from helper_next.core import external_vcf
 from helper_next.core import acmg_context
 from helper_next.core import acmg_classification_store
 from helper_next.core import acmg_automatic_store
+from helper_next.core import sample_table_cache
 from helper_next.core.acmg_transcripts import primary_chromosome
 from helper_next.core.variant_import import ArchivedRunImportError, create_archived_run
 from helper_prioritization import apply_clinvar_evidence
@@ -372,7 +373,7 @@ def _index_progress(record):
     result = variant_indexer.index_status(record['run_dir'])
     result['phase'] = 'indexing'
     if result['status'] == 'complete':
-        preparation = run_evidence.status(variant_indexer.index_path(record['run_dir']))
+        preparation = run_evidence.status(variant_indexer.index_path(record['run_dir']), record)
         result['priority_preparation'] = preparation
         result['phase'] = 'priority_evidence'
         if preparation['status'] in ('queued', 'running', 'interrupted'):
@@ -389,24 +390,25 @@ def _index_progress(record):
 def run_priority_evidence_status(identifier: str, background_tasks: BackgroundTasks = None):
     entry = _entry(identifier)
     database = _entry_database(entry)
-    result = run_evidence.status(database)
-    if result['status'] == 'interrupted' and background_tasks is not None:
+    result = run_evidence.status(database, entry.get('record', {}))
+    if background_tasks is not None and (result['status'] == 'interrupted' or result.get('acmg_upgrade')):
         result = _queue_run_priority(database, entry.get('record') or {}, background_tasks)
     return result
 
 
 @router.post('/runs/{identifier}/priority-evidence', status_code=202)
-def start_run_priority_evidence(identifier: str, background_tasks: BackgroundTasks, force: bool = False):
+def start_run_priority_evidence(identifier: str, background_tasks: BackgroundTasks,
+                                force: bool = False, retry: bool = False):
     entry = _entry(identifier)
     try:
-        return _queue_run_priority(_entry_database(entry), entry.get('record') or {}, background_tasks, force=force)
+        return _queue_run_priority(_entry_database(entry), entry.get('record') or {}, background_tasks, force=force, retry=retry)
     except (OSError, sqlite3.Error, ValueError) as exc:
         raise HTTPException(status_code=409, detail=str(exc))
 
 
-def _queue_run_priority(database, record, background_tasks, *, force=False):
+def _queue_run_priority(database, record, background_tasks, *, force=False, retry=False):
     return run_evidence.schedule(database, record,
-        lambda function, *args: background_tasks.add_task(run_evidence.launch, function, *args), force=force)
+        lambda function, *args: background_tasks.add_task(run_evidence.launch, function, *args), force=force, retry=retry)
 
 
 def recover_run_priority_preparations():
@@ -618,8 +620,7 @@ def sample_variants(identifier: str, sample_id: int, cursor: str = "",
                     load_all: bool = False, compact: bool = False):
     entry = _entry(identifier)
     try:
-        result = variant_query.list_variants(
-            _entry_database(entry), sample_id, cursor=cursor or None, limit=limit, gene=gene,
+        options = dict(cursor=cursor or None, limit=limit, gene=gene,
             variant_id=variant_id,
             genes=genes, max_af=max_af, population_frequency=population_frequency,
             include_missing_af=include_missing_af,
@@ -633,21 +634,59 @@ def sample_variants(identifier: str, sample_id: int, cursor: str = "",
             min_vaf=min_vaf, min_quality=min_quality, possible_compound=possible_compound,
             sort_by=sort_by, sort_direction=sort_direction, scoring_version=scoring_version,
             load_all=load_all,
-            record=entry.get("record"),
         )
-        _attach_classification_summaries(entry, sample_id, result["items"])
+        if load_all and compact:
+            return _prepared_sample_table(entry, identifier, sample_id, options)
+        result = _build_sample_table(entry, identifier, sample_id, options)
     except variant_query.VariantQueryError as exc:
         raise HTTPException(status_code=404 if "sample not found" in str(exc) else 400, detail=str(exc))
     except (OSError, sqlite3.Error, ValueError) as exc:
         raise HTTPException(status_code=409, detail=str(exc))
-    result.update({"history_id": identifier, "sample_id": sample_id})
     if compact:
         return JSONResponse(compact_table(result))
     return result
 
 
+def _build_sample_table(entry, identifier, sample_id, options):
+    result = variant_query.list_variants(_entry_database(entry), sample_id, record=entry.get('record'), **options)
+    _attach_classification_summaries(entry, sample_id, result['items'])
+    result.update(history_id=identifier, sample_id=sample_id)
+    return result
+
+
+def _prepared_sample_table(entry, identifier, sample_id, options):
+    def build():
+        result = _build_sample_table(entry, identifier, sample_id, options)
+        return JSONResponse(compact_table(result)).body, result.get('clinvar_status') != 'ERROR'
+    body, cache_status = sample_table_cache.get_or_build(_entry_database(entry), entry.get('record') or {},
+        identifier, sample_id, options, build)
+    return Response(body, media_type='application/json', headers={'X-Helper-Sample-Cache': cache_status})
+
+
+def prepare_run_sample_tables(database, record, state, checkpoint, stopping):
+    """Finish the browser's default table before declaring a new run ready."""
+    with variant_store.connect(database) as db:
+        samples = [row[0] for row in db.execute('SELECT id FROM samples ORDER BY id')]
+    state['phase'] = 'TABLES'
+    progress = state.setdefault('table_preparation', {})
+    progress.update(status='running', attempted=0, total=len(samples), last_sample_id=None)
+    checkpoint()
+    entry = dict(database=database, record=record)
+    for sample_id in samples:
+        if stopping():
+            progress['status'] = 'interrupted'
+            checkpoint()
+            return
+        _prepared_sample_table(entry, record['id'], sample_id, dict(limit=200, load_all=True))
+        progress['attempted'] += 1
+        progress['last_sample_id'] = sample_id
+        checkpoint()
+    progress['status'] = 'complete'
+    checkpoint()
+
+
 def _attach_classification_summaries(entry, sample_id, items):
-    """Table enrichment reads saved heads only; it never evaluates criteria."""
+    """Read saved heads and refresh automatic frequencies without molecular work."""
     for item in items:
         item["acmg_classifications"] = []
     run_dir = entry.get("record", {}).get("run_dir")
@@ -833,9 +872,15 @@ def _sample_variant_detail(entry, sample_id, variant_id, source, refresh_clinvar
         [variant_context(detail)], record=entry.get("record"), checksum_reference=False,
     )[0]
     detail["interpretation_context"] = acmg_context.build(detail)
+    from helper_next.core.acmg_population_automatic import PopulationReader
+    assembly = {"hg19": "GRCh37", "hg38": "GRCh38", "grch37": "GRCh37", "grch38": "GRCh38"}.get(
+        detail["reference_build"].lower(), detail["reference_build"])
+    population_revision = PopulationReader().view_revision(dict(assembly=assembly,
+        chromosome=primary_chromosome(detail["chromosome"]), position=detail["position"],
+        reference=detail["reference"], alternate=detail["alternate"]))
     detail["acmg_revision"] = [acmg_automatic_store.source_revision(detail["reference_build"], entry.get("record"),
         [annotation["gene"] for annotation in detail["annotations"] if annotation.get("gene")]),
-        acmg_automatic_store.user_revision((entry.get("record") or {}).get("run_dir"))]
+        acmg_automatic_store.user_revision((entry.get("record") or {}).get("run_dir")), population_revision]
     return detail
 
 

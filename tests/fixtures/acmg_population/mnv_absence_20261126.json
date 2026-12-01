@@ -1,0 +1,855 @@
+{
+  "description": "Public PKD2 MNV lookup, component SNVs, cached NCBI projection and regional coverage; no patient identifiers.",
+  "identity": {
+    "assembly": "GRCh37",
+    "chromosome": "4",
+    "position": 88979131,
+    "reference": "ATA",
+    "alternate": "CTC",
+    "gene": "HGNC:9009",
+    "disease": "MONDO:0004691",
+    "inheritance": [
+      "AUTOSOMAL_DOMINANT"
+    ]
+  },
+  "packet": {
+    "status": "AVAILABLE",
+    "data": {
+      "ac": null,
+      "ac_hemi": null,
+      "ac_hom": null,
+      "af": null,
+      "alternate": "CTC",
+      "an": null,
+      "availability": "AVAILABLE",
+      "cache": "hit",
+      "chromosome": "4",
+      "coverage": {
+        "adequate": false,
+        "available": false,
+        "minimum_mean": 20.0,
+        "minimum_over_20": 0.8
+      },
+      "data_type": "genomes",
+      "dataset": "gnomad_r4",
+      "datasets": {
+        "exomes": {
+          "ac": null,
+          "ac_hemi": null,
+          "ac_hom": null,
+          "af": null,
+          "an": null,
+          "coverage": {
+            "adequate": false,
+            "available": false,
+            "minimum_mean": 20.0,
+            "minimum_over_20": 0.8
+          },
+          "filter": null,
+          "filters": null,
+          "flags": [],
+          "grpmax_faf95": null,
+          "grpmax_faf95_population": null,
+          "grpmax_faf99": null,
+          "grpmax_faf99_population": null,
+          "populations": [],
+          "presence": "NOT_OBSERVED",
+          "quality_metrics": null
+        },
+        "genomes": {
+          "ac": null,
+          "ac_hemi": null,
+          "ac_hom": null,
+          "af": null,
+          "an": null,
+          "coverage": {
+            "adequate": false,
+            "available": false,
+            "minimum_mean": 20.0,
+            "minimum_over_20": 0.8
+          },
+          "filter": null,
+          "filters": null,
+          "flags": [],
+          "grpmax_faf95": null,
+          "grpmax_faf95_population": null,
+          "grpmax_faf99": null,
+          "grpmax_faf99_population": null,
+          "populations": [],
+          "presence": "NOT_OBSERVED",
+          "quality_metrics": null
+        },
+        "joint": {
+          "ac": null,
+          "ac_hemi": null,
+          "ac_hom": null,
+          "af": null,
+          "an": null,
+          "coverage": {
+            "adequate": false,
+            "available": false,
+            "minimum_mean": 20.0,
+            "minimum_over_20": 0.8
+          },
+          "filter": null,
+          "filters": null,
+          "flags": [],
+          "grpmax_faf95": null,
+          "grpmax_faf95_population": null,
+          "grpmax_faf99": null,
+          "grpmax_faf99_population": null,
+          "populations": [],
+          "presence": "NOT_OBSERVED",
+          "quality_metrics": null
+        }
+      },
+      "error": "",
+      "filters": [],
+      "flags": [],
+      "freshness": "FRESH",
+      "last_error": null,
+      "limitations": [
+        "Per-population FAF95/99 and all-sites AN are not exposed by this GraphQL schema.",
+        "API dataset ID has no machine-readable release token; release is qualified by official download/source metadata."
+      ],
+      "max_population_af": null,
+      "message": "Allele not observed; all-sites AN is unavailable through GraphQL.",
+      "non_ukb_pending": false,
+      "parser_version": "gnomad-frequency-2",
+      "population_absent": false,
+      "population_coverage_adequate": false,
+      "populations": [],
+      "position": 88057979,
+      "provenance": {
+        "assembly": "GRCh38",
+        "release_basis": "official_gnomad_downloads",
+        "release_verified_in_response": false,
+        "url": "https://gnomad.broadinstitute.org/api"
+      },
+      "reference": "ATA",
+      "reference_build": "GRCh38",
+      "region_coverage": {
+        "absence_verified": false,
+        "adequate_datasets": [
+          "genomes"
+        ],
+        "chromosome": "4",
+        "datasets": {
+          "exomes": {
+            "adequate": false,
+            "available": true,
+            "fraction_bases_adequate": 0.41509433962264153,
+            "locus_status": "LOW",
+            "mean": 26.043867902935677,
+            "mean_min": 24.17099952697754,
+            "over_20_min": 0.6299399733543396,
+            "positions_evaluated": 53,
+            "positions_expected": 53,
+            "source": "gnomAD v4.0 exome coverage",
+            "source_files": {
+              "mean": "https://hgdownload.soe.ucsc.edu/gbdb/hg38/gnomAD/coverage/v4-exome/gnomad.coverage.mean.bw",
+              "over_20": "https://hgdownload.soe.ucsc.edu/gbdb/hg38/gnomAD/coverage/v4-exome/gnomad.coverage.over_20.bw",
+              "over_20_units": "fraction",
+              "source": "gnomAD v4.0 exome coverage"
+            },
+            "status": "LOW"
+          },
+          "genomes": {
+            "adequate": true,
+            "available": true,
+            "fraction_bases_adequate": 1.0,
+            "locus_status": "ADEQUATE",
+            "mean": 30.51007544319585,
+            "mean_min": 30.493999481201172,
+            "over_20_min": 0.965468168258667,
+            "positions_evaluated": 53,
+            "positions_expected": 53,
+            "source": "gnomAD v3.0.1 genome coverage",
+            "source_files": {
+              "mean": "https://hgdownload.soe.ucsc.edu/gbdb/hg38/gnomAD/coverage/v3-genome/gnomad.coverage.mean.bw",
+              "over_20": "https://hgdownload.soe.ucsc.edu/gbdb/hg38/gnomAD/coverage/v3-genome/gnomad.coverage.over_20.bw",
+              "over_20_units": "fraction",
+              "source": "gnomAD v3.0.1 genome coverage"
+            },
+            "status": "ADEQUATE"
+          }
+        },
+        "flank": 25,
+        "locus_start": 88057979,
+        "locus_stop": 88057981,
+        "maximum_span": 250,
+        "minimum_mean": 20.0,
+        "minimum_over_20": 0.8,
+        "policy_version": "gnomad-region-coverage-1",
+        "reference_build": "GRCh38",
+        "retrieved_at": "2026-11-06T17:19:56.810923+00:00",
+        "site_an_available": false,
+        "source_url": "https://gnomad.broadinstitute.org/api",
+        "start": 88057954,
+        "status": "ADEQUATE",
+        "stop": 88058006
+      },
+      "region_coverage_pending": false,
+      "release": "4.1.1",
+      "retrieval_status": "NOT_FOUND",
+      "retrieved_at": "2026-11-26T09:31:02.405779+00:00",
+      "source": "gnomAD",
+      "source_url": "https://gnomad.broadinstitute.org/variant/4-88057979-ATA-CTC?dataset=gnomad_r4",
+      "status": "not_observed_coverage_unknown",
+      "subsets": {
+        "non_ukb": {
+          "ac": null,
+          "ac_hemi": null,
+          "ac_hom": null,
+          "af": null,
+          "alternate": "CTC",
+          "an": null,
+          "availability": "AVAILABLE",
+          "cache": "",
+          "chromosome": "4",
+          "coverage": {
+            "adequate": false,
+            "available": false,
+            "minimum_mean": 20.0,
+            "minimum_over_20": 0.8
+          },
+          "data_type": "genomes",
+          "dataset": "gnomad_r4",
+          "datasets": {
+            "exomes": {
+              "ac": null,
+              "ac_hemi": null,
+              "ac_hom": null,
+              "af": null,
+              "an": null,
+              "coverage": {
+                "adequate": false,
+                "available": false,
+                "minimum_mean": 20.0,
+                "minimum_over_20": 0.8
+              },
+              "filter": null,
+              "filters": null,
+              "flags": [],
+              "grpmax_faf95": null,
+              "grpmax_faf95_population": null,
+              "grpmax_faf99": null,
+              "grpmax_faf99_population": null,
+              "populations": [],
+              "presence": "NOT_OBSERVED",
+              "quality_metrics": null
+            },
+            "genomes": {
+              "ac": null,
+              "ac_hemi": null,
+              "ac_hom": null,
+              "af": null,
+              "an": null,
+              "coverage": {
+                "adequate": false,
+                "available": false,
+                "minimum_mean": 20.0,
+                "minimum_over_20": 0.8
+              },
+              "filter": null,
+              "filters": null,
+              "flags": [],
+              "grpmax_faf95": null,
+              "grpmax_faf95_population": null,
+              "grpmax_faf99": null,
+              "grpmax_faf99_population": null,
+              "populations": [],
+              "presence": "NOT_OBSERVED",
+              "quality_metrics": null
+            },
+            "joint": {
+              "ac": null,
+              "ac_hemi": null,
+              "ac_hom": null,
+              "af": null,
+              "an": null,
+              "coverage": {
+                "adequate": false,
+                "available": false,
+                "minimum_mean": 20.0,
+                "minimum_over_20": 0.8
+              },
+              "filter": null,
+              "filters": null,
+              "flags": [],
+              "grpmax_faf95": null,
+              "grpmax_faf95_population": null,
+              "grpmax_faf99": null,
+              "grpmax_faf99_population": null,
+              "populations": [],
+              "presence": "NOT_OBSERVED",
+              "quality_metrics": null
+            }
+          },
+          "error": "",
+          "filters": [],
+          "flags": [],
+          "freshness": "FRESH",
+          "last_error": null,
+          "limitations": [
+            "Per-population FAF95/99 and all-sites AN are not exposed by this GraphQL schema.",
+            "API dataset ID has no machine-readable release token; release is qualified by official download/source metadata."
+          ],
+          "max_population_af": null,
+          "message": "Allele not observed; all-sites AN is unavailable through GraphQL.",
+          "parser_version": "gnomad-frequency-2",
+          "population_absent": false,
+          "population_coverage_adequate": false,
+          "populations": [],
+          "position": 88057979,
+          "provenance": {
+            "assembly": "GRCh38",
+            "release_basis": "official_gnomad_downloads",
+            "release_verified_in_response": false,
+            "url": "https://gnomad.broadinstitute.org/api"
+          },
+          "reference": "ATA",
+          "reference_build": "GRCh38",
+          "region_coverage_pending": true,
+          "release": "4.1.1",
+          "retrieval_status": "NOT_FOUND",
+          "retrieved_at": "2026-11-26T09:31:02.405910+00:00",
+          "source": "gnomAD",
+          "source_url": "https://gnomad.broadinstitute.org/variant/4-88057979-ATA-CTC?dataset=gnomad_r4",
+          "status": "not_observed_coverage_unknown",
+          "variant_flags": []
+        }
+      },
+      "variant_flags": []
+    }
+  },
+  "projection": {
+    "api_version": "v0",
+    "cache": "miss",
+    "error": "",
+    "message": "",
+    "method": "NCBI Variation Services SPDI",
+    "retrieved_at": "2026-11-06T16:55:43.405336+00:00",
+    "source": {
+      "accession": "NC_000004.11",
+      "alternate": "CTC",
+      "browser_name": "hg19",
+      "chromosome": "4",
+      "position": 88979131,
+      "reference": "ATA",
+      "reference_build": "GRCh37"
+    },
+    "source_url": "https://www.ncbi.nlm.nih.gov/variation/services/",
+    "status": "mapped",
+    "target": {
+      "accession": "NC_000004.12",
+      "alternate": "CTC",
+      "browser_name": "hg38",
+      "chromosome": "4",
+      "position": 88057979,
+      "reference": "ATA",
+      "reference_build": "GRCh38"
+    },
+    "target_build": "GRCh38",
+    "validation": {
+      "label": "Allele projected and normalized by NCBI Variation Services",
+      "reference_match": null,
+      "status": "contextual_allele"
+    }
+  },
+  "components": [
+    {
+      "ac": null,
+      "ac_hemi": null,
+      "ac_hom": null,
+      "af": null,
+      "alternate": "C",
+      "an": null,
+      "availability": "AVAILABLE",
+      "cache": "hit",
+      "chromosome": "4",
+      "coverage": {
+        "adequate": false,
+        "available": false,
+        "minimum_mean": 20.0,
+        "minimum_over_20": 0.8
+      },
+      "data_type": "genomes",
+      "dataset": "gnomad_r4",
+      "datasets": {
+        "exomes": {
+          "ac": null,
+          "ac_hemi": null,
+          "ac_hom": null,
+          "af": null,
+          "an": null,
+          "coverage": {
+            "adequate": false,
+            "available": false,
+            "minimum_mean": 20.0,
+            "minimum_over_20": 0.8
+          },
+          "filter": null,
+          "filters": null,
+          "flags": [],
+          "grpmax_faf95": null,
+          "grpmax_faf95_population": null,
+          "grpmax_faf99": null,
+          "grpmax_faf99_population": null,
+          "populations": [],
+          "presence": "NOT_OBSERVED",
+          "quality_metrics": null
+        },
+        "genomes": {
+          "ac": null,
+          "ac_hemi": null,
+          "ac_hom": null,
+          "af": null,
+          "an": null,
+          "coverage": {
+            "adequate": false,
+            "available": false,
+            "minimum_mean": 20.0,
+            "minimum_over_20": 0.8
+          },
+          "filter": null,
+          "filters": null,
+          "flags": [],
+          "grpmax_faf95": null,
+          "grpmax_faf95_population": null,
+          "grpmax_faf99": null,
+          "grpmax_faf99_population": null,
+          "populations": [],
+          "presence": "NOT_OBSERVED",
+          "quality_metrics": null
+        },
+        "joint": {
+          "ac": null,
+          "ac_hemi": null,
+          "ac_hom": null,
+          "af": null,
+          "an": null,
+          "coverage": {
+            "adequate": false,
+            "available": false,
+            "minimum_mean": 20.0,
+            "minimum_over_20": 0.8
+          },
+          "filter": null,
+          "filters": null,
+          "flags": [],
+          "grpmax_faf95": null,
+          "grpmax_faf95_population": null,
+          "grpmax_faf99": null,
+          "grpmax_faf99_population": null,
+          "populations": [],
+          "presence": "NOT_OBSERVED",
+          "quality_metrics": null
+        }
+      },
+      "error": "",
+      "filters": [],
+      "flags": [],
+      "freshness": "FRESH",
+      "last_error": null,
+      "limitations": [
+        "Per-population FAF95/99 and all-sites AN are not exposed by this GraphQL schema.",
+        "API dataset ID has no machine-readable release token; release is qualified by official download/source metadata."
+      ],
+      "max_population_af": null,
+      "message": "Allele not observed; all-sites AN is unavailable through GraphQL.",
+      "non_ukb_pending": true,
+      "parser_version": "gnomad-frequency-2",
+      "population_absent": false,
+      "population_coverage_adequate": false,
+      "populations": [],
+      "position": 88057979,
+      "provenance": {
+        "assembly": "GRCh38",
+        "release_basis": "official_gnomad_downloads",
+        "release_verified_in_response": false,
+        "url": "https://gnomad.broadinstitute.org/api"
+      },
+      "reference": "A",
+      "reference_build": "GRCh38",
+      "region_coverage": {
+        "absence_verified": false,
+        "adequate_datasets": [
+          "genomes"
+        ],
+        "chromosome": "4",
+        "datasets": {
+          "exomes": {
+            "adequate": false,
+            "available": true,
+            "fraction_bases_adequate": 0.43137254901960786,
+            "locus_status": "LOW",
+            "mean": 26.026745066923255,
+            "mean_min": 24.17099952697754,
+            "over_20_min": 0.6299399733543396,
+            "positions_evaluated": 51,
+            "positions_expected": 51,
+            "source": "gnomAD v4.0 exome coverage",
+            "source_files": {
+              "mean": "https://hgdownload.soe.ucsc.edu/gbdb/hg38/gnomAD/coverage/v4-exome/gnomad.coverage.mean.bw",
+              "over_20": "https://hgdownload.soe.ucsc.edu/gbdb/hg38/gnomAD/coverage/v4-exome/gnomad.coverage.over_20.bw",
+              "over_20_units": "fraction",
+              "source": "gnomAD v4.0 exome coverage"
+            },
+            "status": "LOW"
+          },
+          "genomes": {
+            "adequate": true,
+            "available": true,
+            "fraction_bases_adequate": 1.0,
+            "locus_status": "ADEQUATE",
+            "mean": 30.509784287097407,
+            "mean_min": 30.493999481201172,
+            "over_20_min": 0.965468168258667,
+            "positions_evaluated": 51,
+            "positions_expected": 51,
+            "source": "gnomAD v3.0.1 genome coverage",
+            "source_files": {
+              "mean": "https://hgdownload.soe.ucsc.edu/gbdb/hg38/gnomAD/coverage/v3-genome/gnomad.coverage.mean.bw",
+              "over_20": "https://hgdownload.soe.ucsc.edu/gbdb/hg38/gnomAD/coverage/v3-genome/gnomad.coverage.over_20.bw",
+              "over_20_units": "fraction",
+              "source": "gnomAD v3.0.1 genome coverage"
+            },
+            "status": "ADEQUATE"
+          }
+        },
+        "flank": 25,
+        "locus_start": 88057979,
+        "locus_stop": 88057979,
+        "maximum_span": 250,
+        "minimum_mean": 20.0,
+        "minimum_over_20": 0.8,
+        "policy_version": "gnomad-region-coverage-1",
+        "reference_build": "GRCh38",
+        "retrieved_at": "2026-11-09T10:52:28.452448+00:00",
+        "site_an_available": false,
+        "source_url": "https://gnomad.broadinstitute.org/api",
+        "start": 88057954,
+        "status": "ADEQUATE",
+        "stop": 88058004
+      },
+      "region_coverage_pending": false,
+      "release": "4.1.1",
+      "retrieval_status": "NOT_FOUND",
+      "retrieved_at": "2026-11-09T10:52:28.433026+00:00",
+      "source": "gnomAD",
+      "source_url": "https://gnomad.broadinstitute.org/variant/4-88057979-A-C?dataset=gnomad_r4",
+      "status": "not_observed_coverage_unknown",
+      "subsets": {},
+      "variant_flags": []
+    },
+    {
+      "ac": null,
+      "ac_hemi": null,
+      "ac_hom": null,
+      "af": null,
+      "alternate": "C",
+      "an": null,
+      "availability": "AVAILABLE",
+      "cache": "hit",
+      "chromosome": "4",
+      "coverage": {
+        "adequate": false,
+        "available": false,
+        "minimum_mean": 20.0,
+        "minimum_over_20": 0.8
+      },
+      "data_type": "genomes",
+      "dataset": "gnomad_r4",
+      "datasets": {
+        "exomes": {
+          "ac": null,
+          "ac_hemi": null,
+          "ac_hom": null,
+          "af": null,
+          "an": null,
+          "coverage": {
+            "adequate": false,
+            "available": false,
+            "minimum_mean": 20.0,
+            "minimum_over_20": 0.8
+          },
+          "filter": null,
+          "filters": null,
+          "flags": [],
+          "grpmax_faf95": null,
+          "grpmax_faf95_population": null,
+          "grpmax_faf99": null,
+          "grpmax_faf99_population": null,
+          "populations": [],
+          "presence": "NOT_OBSERVED",
+          "quality_metrics": null
+        },
+        "genomes": {
+          "ac": null,
+          "ac_hemi": null,
+          "ac_hom": null,
+          "af": null,
+          "an": null,
+          "coverage": {
+            "adequate": false,
+            "available": false,
+            "minimum_mean": 20.0,
+            "minimum_over_20": 0.8
+          },
+          "filter": null,
+          "filters": null,
+          "flags": [],
+          "grpmax_faf95": null,
+          "grpmax_faf95_population": null,
+          "grpmax_faf99": null,
+          "grpmax_faf99_population": null,
+          "populations": [],
+          "presence": "NOT_OBSERVED",
+          "quality_metrics": null
+        },
+        "joint": {
+          "ac": null,
+          "ac_hemi": null,
+          "ac_hom": null,
+          "af": null,
+          "an": null,
+          "coverage": {
+            "adequate": false,
+            "available": false,
+            "minimum_mean": 20.0,
+            "minimum_over_20": 0.8
+          },
+          "filter": null,
+          "filters": null,
+          "flags": [],
+          "grpmax_faf95": null,
+          "grpmax_faf95_population": null,
+          "grpmax_faf99": null,
+          "grpmax_faf99_population": null,
+          "populations": [],
+          "presence": "NOT_OBSERVED",
+          "quality_metrics": null
+        }
+      },
+      "error": "",
+      "filters": [],
+      "flags": [],
+      "freshness": "FRESH",
+      "last_error": null,
+      "limitations": [
+        "Per-population FAF95/99 and all-sites AN are not exposed by this GraphQL schema.",
+        "API dataset ID has no machine-readable release token; release is qualified by official download/source metadata."
+      ],
+      "max_population_af": null,
+      "message": "Allele not observed; all-sites AN is unavailable through GraphQL.",
+      "non_ukb_pending": false,
+      "parser_version": "gnomad-frequency-2",
+      "population_absent": false,
+      "population_coverage_adequate": false,
+      "populations": [],
+      "position": 88057981,
+      "provenance": {
+        "assembly": "GRCh38",
+        "release_basis": "official_gnomad_downloads",
+        "release_verified_in_response": false,
+        "url": "https://gnomad.broadinstitute.org/api"
+      },
+      "reference": "A",
+      "reference_build": "GRCh38",
+      "region_coverage": {
+        "absence_verified": false,
+        "adequate_datasets": [
+          "genomes"
+        ],
+        "chromosome": "4",
+        "datasets": {
+          "exomes": {
+            "adequate": false,
+            "available": true,
+            "fraction_bases_adequate": 0.43137254901960786,
+            "locus_status": "LOW",
+            "mean": 26.115490184110755,
+            "mean_min": 24.222999572753906,
+            "over_20_min": 0.6306399703025818,
+            "positions_evaluated": 51,
+            "positions_expected": 51,
+            "source": "gnomAD v4.0 exome coverage",
+            "source_files": {
+              "mean": "https://hgdownload.soe.ucsc.edu/gbdb/hg38/gnomAD/coverage/v4-exome/gnomad.coverage.mean.bw",
+              "over_20": "https://hgdownload.soe.ucsc.edu/gbdb/hg38/gnomAD/coverage/v4-exome/gnomad.coverage.over_20.bw",
+              "over_20_units": "fraction",
+              "source": "gnomAD v4.0 exome coverage"
+            },
+            "status": "LOW"
+          },
+          "genomes": {
+            "adequate": true,
+            "available": true,
+            "fraction_bases_adequate": 1.0,
+            "locus_status": "ADEQUATE",
+            "mean": 30.510568618774414,
+            "mean_min": 30.4950008392334,
+            "over_20_min": 0.9655379056930542,
+            "positions_evaluated": 51,
+            "positions_expected": 51,
+            "source": "gnomAD v3.0.1 genome coverage",
+            "source_files": {
+              "mean": "https://hgdownload.soe.ucsc.edu/gbdb/hg38/gnomAD/coverage/v3-genome/gnomad.coverage.mean.bw",
+              "over_20": "https://hgdownload.soe.ucsc.edu/gbdb/hg38/gnomAD/coverage/v3-genome/gnomad.coverage.over_20.bw",
+              "over_20_units": "fraction",
+              "source": "gnomAD v3.0.1 genome coverage"
+            },
+            "status": "ADEQUATE"
+          }
+        },
+        "flank": 25,
+        "locus_start": 88057981,
+        "locus_stop": 88057981,
+        "maximum_span": 250,
+        "minimum_mean": 20.0,
+        "minimum_over_20": 0.8,
+        "policy_version": "gnomad-region-coverage-1",
+        "reference_build": "GRCh38",
+        "retrieved_at": "2026-11-09T10:52:28.452477+00:00",
+        "site_an_available": false,
+        "source_url": "https://gnomad.broadinstitute.org/api",
+        "start": 88057956,
+        "status": "ADEQUATE",
+        "stop": 88058006
+      },
+      "region_coverage_pending": false,
+      "release": "4.1.1",
+      "retrieval_status": "NOT_FOUND",
+      "retrieved_at": "2026-11-13T13:46:02.304389+00:00",
+      "source": "gnomAD",
+      "source_url": "https://gnomad.broadinstitute.org/variant/4-88057981-A-C?dataset=gnomad_r4",
+      "status": "not_observed_coverage_unknown",
+      "subsets": {
+        "non_ukb": {
+          "ac": null,
+          "ac_hemi": null,
+          "ac_hom": null,
+          "af": null,
+          "alternate": "C",
+          "an": null,
+          "availability": "AVAILABLE",
+          "cache": "",
+          "chromosome": "4",
+          "coverage": {
+            "adequate": false,
+            "available": false,
+            "minimum_mean": 20.0,
+            "minimum_over_20": 0.8
+          },
+          "data_type": "genomes",
+          "dataset": "gnomad_r4",
+          "datasets": {
+            "exomes": {
+              "ac": null,
+              "ac_hemi": null,
+              "ac_hom": null,
+              "af": null,
+              "an": null,
+              "coverage": {
+                "adequate": false,
+                "available": false,
+                "minimum_mean": 20.0,
+                "minimum_over_20": 0.8
+              },
+              "filter": null,
+              "filters": null,
+              "flags": [],
+              "grpmax_faf95": null,
+              "grpmax_faf95_population": null,
+              "grpmax_faf99": null,
+              "grpmax_faf99_population": null,
+              "populations": [],
+              "presence": "NOT_OBSERVED",
+              "quality_metrics": null
+            },
+            "genomes": {
+              "ac": null,
+              "ac_hemi": null,
+              "ac_hom": null,
+              "af": null,
+              "an": null,
+              "coverage": {
+                "adequate": false,
+                "available": false,
+                "minimum_mean": 20.0,
+                "minimum_over_20": 0.8
+              },
+              "filter": null,
+              "filters": null,
+              "flags": [],
+              "grpmax_faf95": null,
+              "grpmax_faf95_population": null,
+              "grpmax_faf99": null,
+              "grpmax_faf99_population": null,
+              "populations": [],
+              "presence": "NOT_OBSERVED",
+              "quality_metrics": null
+            },
+            "joint": {
+              "ac": null,
+              "ac_hemi": null,
+              "ac_hom": null,
+              "af": null,
+              "an": null,
+              "coverage": {
+                "adequate": false,
+                "available": false,
+                "minimum_mean": 20.0,
+                "minimum_over_20": 0.8
+              },
+              "filter": null,
+              "filters": null,
+              "flags": [],
+              "grpmax_faf95": null,
+              "grpmax_faf95_population": null,
+              "grpmax_faf99": null,
+              "grpmax_faf99_population": null,
+              "populations": [],
+              "presence": "NOT_OBSERVED",
+              "quality_metrics": null
+            }
+          },
+          "error": "",
+          "filters": [],
+          "flags": [],
+          "freshness": "FRESH",
+          "last_error": null,
+          "limitations": [
+            "Per-population FAF95/99 and all-sites AN are not exposed by this GraphQL schema.",
+            "API dataset ID has no machine-readable release token; release is qualified by official download/source metadata."
+          ],
+          "max_population_af": null,
+          "message": "Allele not observed; all-sites AN is unavailable through GraphQL.",
+          "parser_version": "gnomad-frequency-2",
+          "population_absent": false,
+          "population_coverage_adequate": false,
+          "populations": [],
+          "position": 88057981,
+          "provenance": {
+            "assembly": "GRCh38",
+            "release_basis": "official_gnomad_downloads",
+            "release_verified_in_response": false,
+            "url": "https://gnomad.broadinstitute.org/api"
+          },
+          "reference": "A",
+          "reference_build": "GRCh38",
+          "region_coverage_pending": true,
+          "release": "4.1.1",
+          "retrieval_status": "NOT_FOUND",
+          "retrieved_at": "2026-11-13T13:46:02.304511+00:00",
+          "source": "gnomAD",
+          "source_url": "https://gnomad.broadinstitute.org/variant/4-88057981-A-C?dataset=gnomad_r4",
+          "status": "not_observed_coverage_unknown",
+          "variant_flags": []
+        }
+      },
+      "variant_flags": []
+    }
+  ]
+}

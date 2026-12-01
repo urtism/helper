@@ -1,0 +1,271 @@
+{
+  "description": "Public gnomAD facts only; MSH6 GRCh37 2:48032123 T>TA; no patient metadata.",
+  "identity": {
+    "assembly": "GRCh37",
+    "chromosome": "2",
+    "position": 48032123,
+    "reference": "T",
+    "alternate": "TA",
+    "gene": "HGNC:7329",
+    "disease": "MONDO:0005835",
+    "inheritance": [
+      "AUTOSOMAL_DOMINANT"
+    ]
+  },
+  "packet": {
+    "status": "AVAILABLE",
+    "data": {
+      "release": "4.1.1",
+      "source_url": "https://gnomad.broadinstitute.org/variant/2-47804984-T-TA?dataset=gnomad_r4",
+      "variant_flags": [],
+      "retrieval_status": "FOUND",
+      "reference_build": "GRCh38",
+      "chromosome": "2",
+      "position": 47804984,
+      "reference": "T",
+      "alternate": "TA",
+      "datasets": {
+        "exomes": {
+          "presence": "PRESENT",
+          "ac": 14,
+          "an": 1461806,
+          "af": 9.577194237812678e-06,
+          "ac_hom": 0,
+          "ac_hemi": 0,
+          "filters": [],
+          "flags": [],
+          "coverage": {
+            "adequate": true,
+            "available": true,
+            "mean": 35.58835045495775,
+            "median": null,
+            "minimum_mean": 20.0,
+            "minimum_over_20": 0.8,
+            "over_20": 0.9965660984996176
+          },
+          "grpmax_faf95": 8.35e-06,
+          "grpmax_faf95_population": "eas",
+          "populations": [
+            {
+              "id": "remaining",
+              "ac": 0,
+              "an": 60390,
+              "af": 0.0
+            },
+            {
+              "id": "amr",
+              "ac": 1,
+              "an": 44716,
+              "af": 2.236335987118705e-05
+            },
+            {
+              "id": "fin",
+              "ac": 0,
+              "an": 53414,
+              "af": 0.0
+            },
+            {
+              "id": "mid",
+              "ac": 0,
+              "an": 5768,
+              "af": 0.0
+            },
+            {
+              "id": "nfe",
+              "ac": 9,
+              "an": 1111966,
+              "af": 8.093772651322074e-06
+            },
+            {
+              "id": "sas",
+              "ac": 1,
+              "an": 86246,
+              "af": 1.1594740625652205e-05
+            },
+            {
+              "id": "asj",
+              "ac": 1,
+              "an": 26134,
+              "af": 3.826432999158185e-05
+            },
+            {
+              "id": "eas",
+              "ac": 2,
+              "an": 39694,
+              "af": 5.0385448682420515e-05
+            },
+            {
+              "id": "afr",
+              "ac": 0,
+              "an": 33478,
+              "af": 0.0
+            }
+          ]
+        },
+        "genomes": {
+          "presence": "PRESENT",
+          "ac": 1,
+          "an": 152198,
+          "af": 6.570388572780194e-06,
+          "ac_hom": 0,
+          "ac_hemi": 0,
+          "filters": [],
+          "flags": [],
+          "coverage": {
+            "adequate": true,
+            "available": true,
+            "mean": 31.623469359292628,
+            "median": null,
+            "minimum_mean": 20.0,
+            "minimum_over_20": 0.8,
+            "over_20": 0.9679228
+          },
+          "grpmax_faf95": null,
+          "grpmax_faf95_population": null,
+          "populations": [
+            {
+              "id": "remaining",
+              "ac": 0,
+              "an": 2090,
+              "af": 0.0
+            },
+            {
+              "id": "amr",
+              "ac": 0,
+              "an": 15264,
+              "af": 0.0
+            },
+            {
+              "id": "fin",
+              "ac": 0,
+              "an": 10618,
+              "af": 0.0
+            },
+            {
+              "id": "ami",
+              "ac": 0,
+              "an": 910,
+              "af": 0.0
+            },
+            {
+              "id": "eas",
+              "ac": 0,
+              "an": 5206,
+              "af": 0.0
+            },
+            {
+              "id": "mid",
+              "ac": 0,
+              "an": 316,
+              "af": 0.0
+            },
+            {
+              "id": "sas",
+              "ac": 0,
+              "an": 4832,
+              "af": 0.0
+            },
+            {
+              "id": "asj",
+              "ac": 0,
+              "an": 3472,
+              "af": 0.0
+            },
+            {
+              "id": "afr",
+              "ac": 0,
+              "an": 41450,
+              "af": 0.0
+            },
+            {
+              "id": "nfe",
+              "ac": 1,
+              "an": 68040,
+              "af": 1.4697236919459142e-05
+            }
+          ]
+        },
+        "joint": {
+          "presence": "PRESENT",
+          "ac": 15,
+          "an": 1614004,
+          "af": 9.293657264789926e-06,
+          "ac_hom": 0,
+          "ac_hemi": 0,
+          "filters": [],
+          "flags": [],
+          "coverage": {
+            "adequate": false,
+            "available": false,
+            "minimum_mean": 20.0,
+            "minimum_over_20": 0.8
+          },
+          "grpmax_faf95": 7.38e-06,
+          "grpmax_faf95_population": "eas",
+          "populations": [
+            {
+              "id": "remaining",
+              "ac": 0,
+              "an": 62480,
+              "af": 0.0
+            },
+            {
+              "id": "amr",
+              "ac": 1,
+              "an": 59980,
+              "af": 1.6672224074691564e-05
+            },
+            {
+              "id": "fin",
+              "ac": 0,
+              "an": 64032,
+              "af": 0.0
+            },
+            {
+              "id": "ami",
+              "ac": 0,
+              "an": 910,
+              "af": 0.0
+            },
+            {
+              "id": "eas",
+              "ac": 2,
+              "an": 44900,
+              "af": 4.4543429844097995e-05
+            },
+            {
+              "id": "mid",
+              "ac": 0,
+              "an": 6084,
+              "af": 0.0
+            },
+            {
+              "id": "sas",
+              "ac": 1,
+              "an": 91078,
+              "af": 1.0979599903379522e-05
+            },
+            {
+              "id": "asj",
+              "ac": 1,
+              "an": 29606,
+              "af": 3.377693710734311e-05
+            },
+            {
+              "id": "afr",
+              "ac": 0,
+              "an": 74928,
+              "af": 0.0
+            },
+            {
+              "id": "nfe",
+              "ac": 10,
+              "an": 1180006,
+              "af": 8.47453318033976e-06
+            }
+          ]
+        }
+      }
+    }
+  }
+}

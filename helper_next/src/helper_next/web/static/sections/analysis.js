@@ -79,6 +79,14 @@ const baseWorkflowTree = [
       {id: "ann_vcf_to_tsv", label: "ann_vcf_to_tsv", detail: "Export annotated VCF fields to TSV"},
     ],
   },
+  {
+    id: "postannotation",
+    label: "Post-annotation",
+    detail: "Extract sample FORMAT and annotation fields from the annotated VCF",
+    inputs: ["vcf"],
+    outputs: ["tsv"],
+    children: [],
+  },
 ];
 
 let workflowTree = cloneWorkflowTree(baseWorkflowTree);
@@ -932,6 +940,7 @@ function renderConsoleStatus(status) {
     sectionText("variantcalling.step.log", files.variantcalling_step_log, content.variantcalling_step_log),
     sectionText("postprocessing.step.log", files.postprocessing_step_log, content.postprocessing_step_log),
     sectionText("annotation.step.log", files.annotation_step_log, content.annotation_step_log),
+    sectionText("postannotation.step.log", files.postannotation_step_log, content.postannotation_step_log),
     sectionText("nextflow.log", files.nextflow_log, content.nextflow_log),
   ];
   renderConsoleText(parts.join("\n"));

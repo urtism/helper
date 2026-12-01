@@ -45,13 +45,15 @@ def _signature(database):
         sources = [list(row) for row in db.execute(
             'SELECT relative_path,sha256,status FROM index_sources ORDER BY id')]
         maximum = db.execute('SELECT COALESCE(MAX(id),0) FROM variants').fetchone()[0]
+        from helper_next.core import acmg_work_queue
+        acmg_inputs = acmg_work_queue.input_revision(db)
     cache = gnomad_frequency.cache_path().resolve()
     try:
         stat = cache.stat()
         identity = [stat.st_dev, stat.st_ino]
     except FileNotFoundError:
         identity = None
-    return dict(version=2, sources=sources, maximum_variant_id=maximum,
+    return dict(version=3, sources=sources, maximum_variant_id=maximum, acmg_inputs=acmg_inputs,
                 release=gnomad_frequency.FREQUENCY_RELEASE, parser=gnomad_frequency.PARSER_VERSION,
                 coverage_policy=[gnomad_frequency.REGION_COVERAGE_POLICY,
                                  gnomad_frequency.REGION_COVERAGE_FLANK,
@@ -74,7 +76,12 @@ def _save(database, state):
             db.execute('UPDATE runs SET metadata_json=? WHERE id=?', (json.dumps(metadata), row[0]))
 
 
-def status(database):
+def _acmg_current(database, record):
+    from helper_next.core import acmg_automatic_store
+    return acmg_automatic_store.queue_current(database, record)
+
+
+def status(database, record=None):
     database = Path(database).resolve()
     state = _read(database)
     if not state:
@@ -82,15 +89,24 @@ def status(database):
     if state.get('status') in ('queued', 'running') and _busy(database):
         # A first cold batch creates the shared cache before its checkpoint.
         # The owning worker validates/adopts that identity before publishing.
+        if (state.get('phase') == 'TABLES' and state.get('table_preparation', {}).get('last_sample_id')
+                and (state.get('signature') != _signature(database)
+                     or (record is not None and not _acmg_current(database, record)))):
+            state['table_preparation']['last_sample_id'] = None
         return state
     if state.get('signature') != _signature(database):
         return dict(state, status='stale')
+    if record is not None and state.get('status') in ('complete', 'partial'):
+        from helper_next.core import acmg_automatic_store
+        acmg_status = acmg_automatic_store.queue_status(database, record)
+        if acmg_status != 'current':
+            return dict(state, status='stale', acmg_upgrade=acmg_status == 'upgrade')
     if state.get('status') in ('queued', 'running'):
         return dict(state, status='interrupted')
     return state
 
 
-def schedule(database, record, submit, *, force=False):
+def schedule(database, record, submit, *, force=False, retry=False):
     """Claim before enqueueing; submit may run inline or register a background task."""
     database = Path(database).resolve()
     key = str(database)
@@ -105,17 +121,32 @@ def schedule(database, record, submit, *, force=False):
             return _read(database)
         _owners[key] = handle
     try:
+        recovered = None
+        if record.get('run_dir'):
+            from helper_variants.annotation_headers import recover
+            recovered = recover(database, run_dir=record['run_dir'], apply=True)
         signature = _signature(database)
         previous = _read(database)
-        same = previous.get('signature') == signature
-        if same and previous.get('status') in ('complete', 'partial') and not force:
+        same = previous.get('signature') == signature and not (recovered or {}).get('updated')
+        current = same and previous.get('status') in ('complete', 'partial') and not force and _acmg_current(database, record)
+        needs_retry = retry and current and (previous['status'] == 'partial' or gene_phenotype.cache_status().get('stale'))
+        if current and not needs_retry:
             _release(database)
             return previous
         resume = same and previous.get('status') in ('queued', 'running', 'interrupted', 'failed') and not force
-        with store.connect(database) as db:
-            total = db.execute('SELECT COUNT(*) FROM variants v WHERE ' + store.SEQUENCE_VARIANT_FILTER).fetchone()[0]
+        total = previous.get('total') if current or resume else None
+        if total is None:
+            with store.connect(database) as db:
+                total = db.execute('SELECT COUNT(*) FROM variants v WHERE ' + store.SEQUENCE_VARIANT_FILTER).fetchone()[0]
         state = (dict(previous) if resume else
                  dict(attempted=0, last_variant_id=0, outcomes={}, started_at=_now()))
+        if force:
+            state['acmg_preparation'] = dict(reset_queue=True)
+        elif retry and not resume:
+            state['acmg_preparation'] = dict(retry_errors=True)
+            if current and previous.get('attempted') == total and previous.get('unavailable') == 0:
+                state.update(attempted=previous['attempted'], last_variant_id=signature['maximum_variant_id'],
+                             outcomes=previous['outcomes'])
         state.update(status='queued', signature=signature, total=total, updated_at=_now())
         state.pop('error', None)
         state.pop('finished_at', None)
@@ -135,8 +166,8 @@ def _release(database):
         handle.close()
 
 
-def prepare_run(database, record=None, *, force=False):
-    return schedule(database, record or {}, lambda function, *args: function(*args), force=force)
+def prepare_run(database, record=None, *, force=False, retry=False):
+    return schedule(database, record or {}, lambda function, *args: function(*args), force=force, retry=retry)
 
 
 def launch(function, *args):
@@ -169,7 +200,7 @@ def _run(database, record, state):
         if _stopping.is_set():
             state['status'] = 'interrupted'
             return
-        state.update(status='running', updated_at=_now())
+        state.update(status='running', phase='EVIDENCE', updated_at=_now())
         _save(database, state)
         context = gene_phenotype.prepare_priority_contexts()
         if context.get('refreshing'):
@@ -177,7 +208,7 @@ def _run(database, record, state):
         state['gene_context'] = {k: context.get(k) for k in ('status', 'stale', 'preparation_error')}
         counts = Counter(state.get('outcomes') or {})
         after = state.get('last_variant_id', 0)
-        while True:
+        while after < state['signature']['maximum_variant_id']:
             if _stopping.is_set():
                 state['status'] = 'interrupted'
                 return
@@ -210,6 +241,11 @@ def _run(database, record, state):
             entry = dict(database=database, record=record)
             acmg_automatic_store.prepare_run(database, record, lambda payload: prepare_automatic_classification(payload, entry), acmg_state,
                 lambda: _save(database, state), _stopping.is_set)
+            if _stopping.is_set():
+                state['status'] = 'interrupted'
+                return
+            from helper_next.api.variants import prepare_run_sample_tables
+            prepare_run_sample_tables(database, record, state, lambda: _save(database, state), _stopping.is_set)
             if _stopping.is_set():
                 state['status'] = 'interrupted'
                 return

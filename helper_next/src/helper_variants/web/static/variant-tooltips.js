@@ -48,6 +48,11 @@ export function installVariantTooltips(root) {
   };
   const enter = event => {
     if (tooltip.contains(event.target)) { clearTimeout(hideTimer); return; }
+    // Embedded charts own their tooltip targets and surface. Their floating
+    // tooltip must not make the whole chart an inherited evidence-help target.
+    if (event.target instanceof Element && event.target.closest('[data-tooltip-managed="local"]')) {
+      hide(); return;
+    }
     if (active?.contains(event.target)) { clearTimeout(hideTimer); return; }
     const match = find(event.target);
     if (match?.trigger === active) { clearTimeout(hideTimer); return; }

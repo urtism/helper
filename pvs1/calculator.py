@@ -17,6 +17,7 @@ from helper_next.core.acmg_transcripts import genomic_to_mrna
 
 RULESET_ID = "PVS1_GENERAL"
 RULESET_VERSION = "1.3.0"
+LEGACY_REGION_REASON = "Mancano criticità documentata o regione realmente persa e lunghezza proteica qualificata."
 _REQUIREMENTS = (
     ("policy", "Policy STANDARD", "STEP1"),
     ("input", "Validità strutturale dell'input PVS1", "STEP2"),
@@ -209,20 +210,29 @@ def calculate_pvs1(input, policy="STANDARD") -> PVS1Result:
                 review.append("Evidenza RNA conservata; adeguatezza e quantità richiedono revisione (P40–P45).")
         if product.get("frame_effect") not in ("IN_FRAME", "OUT_OF_FRAME") or not _refs(product, "frame_effect"):
             frame_ready = False
-            unknown("product", "Frame del prodotto splice non determinato con fonte.")
+            unknown("product", "Manca una verifica della cornice di lettura dopo lo splicing.")
     else:
         for key in ("splice_basis", "splice_scenarios", "rna_quality"):
             record(key, "NOT_APPLICABLE", reason="Non è un ramo splice.")
         if kind == "frameshift" and (product.get("frame_effect") != "OUT_OF_FRAME" or not _refs(product, "frame_effect")):
             frame_ready = False
-            unknown("product", "Frameshift senza frame OUT_OF_FRAME documentato.")
+            unknown("product", "Manca una verifica che la variante sposti la cornice di lettura.")
 
     ptc, pairs = product.get("ptc_start"), product.get("ptc_junction_distances")
     in_frame_splice = (splice and frame_ready and product.get("frame_effect") == "IN_FRAME" and ptc is None
                       and product.get("protein_accession") and product.get("protein_coordinate_system") == "protein_1_based_closed"
                       and _refs(product, "protein_accession"))
-    product_ready = (frame_ready and basis != "UNKNOWN" and product.get("transcript_ref") and product["transcript_ref"] != tx.get("accession") and
-                     _refs(product, "ptc_start") and ptc is not None)
+    stop_problem = None
+    if frame_ready and not in_frame_splice:
+        if ptc is None:
+            stop_problem = "Manca la posizione dello stop prematuro sul trascritto con la variante."
+        elif basis == "UNKNOWN":
+            stop_problem = "Non è indicato se il trascritto con la variante è predetto oppure osservato."
+        elif not product.get("transcript_ref") or product["transcript_ref"] == tx.get("accession"):
+            stop_problem = "La posizione dello stop deve riferirsi al trascritto con la variante."
+        elif not _refs(product, "ptc_start"):
+            stop_problem = "Manca la fonte che documenta la posizione dello stop prematuro."
+    product_ready = frame_ready and not in_frame_splice and stop_problem is None
     if product_ready and not splice and tx.get("cds_interval"):
         cds_start, cds_end = tx["cds_interval"]
         delta = len(variant["alternate_allele"]) - len(variant["reference_allele"])
@@ -237,9 +247,13 @@ def calculate_pvs1(input, policy="STANDARD") -> PVS1Result:
             edited = [genomic_to_mrna(exons, tx["strand"], variant["position"] + offset)
                       for offset in range(len(variant["reference_allele"]))]
             product_ready = product_ready and delta == 0 and None not in edited and any(ptc <= p <= ptc + 2 for p in edited)
+        if not product_ready:
+            stop_problem = "La posizione indicata non è compatibile con uno stop prematuro per questa variante."
     sequence = product.get("sequence")
     if product_ready and sequence is not None:
         product_ready = ptc + 2 <= len(sequence) and sequence[ptc - 1:ptc + 2] in ("TAA", "TAG", "TGA")
+        if not product_ready:
+            stop_problem = "Alla posizione indicata, la sequenza con la variante non contiene un codone di stop."
     nmd = None
     if product_ready:
         record("product", "PASS", {"ptc_start": ptc, "transcript_ref": product["transcript_ref"]}, _refs(product, "ptc_start"))
@@ -247,7 +261,8 @@ def calculate_pvs1(input, policy="STANDARD") -> PVS1Result:
         record("product", "PASS", {"frame": "IN_FRAME", "ptc": None}, _refs(product, "frame_effect"), "Prodotto in-frame; esaminare la regione alterata.")
         record("nmd", "NOT_APPLICABLE", reason="Nessun PTC documentato nel prodotto in-frame.")
     elif not product_ready:
-        unknown("product", "PTC sul prodotto risultante non determinato, non documentato o incoerente con la sequenza.")
+        if stop_problem:
+            unknown("product", stop_problem)
     elif pairs is None or not _refs(product, "ptc_junction_distances"):
         record("product", "PASS", {"ptc_start": ptc, "transcript_ref": product["transcript_ref"]}, _refs(product, "ptc_start"))
         unknown("nmd", "Mancano tutte le giunzioni del prodotto e le distanze documentate dal PTC.")
@@ -284,9 +299,11 @@ def calculate_pvs1(input, policy="STANDARD") -> PVS1Result:
         record("region", "NOT_APPLICABLE", reason="Ramo NMD previsto, subordinato ai prerequisiti biologici.")
     elif nmd is False or in_frame_splice:
         critical = product.get("lost_region_critical")
-        if critical is True and _refs(product, "lost_region_critical") and product.get("functional_evidence"):
+        critical_sources = _refs(product, "lost_region_critical")
+        critical_documented = critical_sources and product.get("functional_evidence")
+        if critical is True and critical_documented:
             strength = "STRONG"
-            record("region", "PASS", {"critical": True}, _refs(product, "lost_region_critical"), "Regione documentata critica; nessuna inferenza da dominio annotato.")
+            record("region", "PASS", {"critical": True}, critical_sources, "Regione documentata critica; nessuna inferenza da dominio annotato.")
             if splice and basis != "PREDICTED":
                 review.append("Regione critica splice: valutazione P39 e contesto RNA non implementati integralmente.")
         else:
@@ -304,7 +321,24 @@ def calculate_pvs1(input, policy="STANDARD") -> PVS1Result:
                            _refs(product, "lost_protein_region") + _refs(tx, "cds_interval"), "Quota della proteina reference realmente persa, non percentuale di funzione.",
                            {"value": 0.1, "operators": [">", "<"], "source": "A18 Fig.1; STEP0 P12–P14"})
             else:
-                unknown("region", "Mancano criticità documentata o regione realmente persa e lunghezza proteica qualificata.")
+                critical_reason = ("La documentazione indica che la regione non è critica."
+                                   if critical is False and critical_documented else "Criticità della regione non verificata.")
+                decision_reason = (f"PVS1 non assegnato dal modello generale. {critical_reason} "
+                                   "In questo caso la regola richiede una perdita proteica quantificata.")
+                altered = product.get("altered_protein_region")
+                altered_sources = _refs(product, "altered_protein_region")
+                length_sources = _refs(tx, "cds_interval")
+                if altered and altered_sources and length > 0 and altered[1] <= length and length_sources:
+                    count = altered[1] - altered[0] + 1
+                    fraction = count / length
+                    percent = f"{fraction:.2%}".replace(".", ",")
+                    impact_reason = f"L’alterazione prevista coinvolge {count} amminoacidi su {length} ({percent}) della proteina di riferimento."
+                    unknown("region", f"{decision_reason} {impact_reason}",
+                            {"altered": count, "reference_length": length, "fraction": fraction},
+                            altered_sources + length_sources + (critical_sources if critical_documented else []))
+                else:
+                    unknown("region", f"{decision_reason} Impatto proteico non quantificabile con i dati disponibili.",
+                            source=critical_sources if critical_documented else [])
     if missing:
         return finish("NOT_EVALUABLE", "; ".join(dict.fromkeys(missing + review)))
     if review or strength is None:

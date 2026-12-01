@@ -9,7 +9,8 @@ const element = (tag, text, className = "") => {
 const frameLabel = value => ({IN_FRAME: "In frame", OUT_OF_FRAME: "Out of frame"})[value] || "Non determinato";
 const nmdLabel = value => value == null ? "Non determinabile" : value ? "Previsto" : "Non previsto";
 const inheritanceLabel = value => ({AUTOSOMAL_DOMINANT: "Dominante (AD)", AUTOSOMAL_RECESSIVE: "Recessiva (AR)",
-  X_LINKED: "Legata all'X", Y_LINKED: "Legata all'Y", MITOCHONDRIAL: "Mitocondriale"})[value] || value;
+  X_LINKED: "Legata all'X", X_LINKED_DOMINANT: "Legata all'X dominante", X_LINKED_RECESSIVE: "Legata all'X recessiva",
+  Y_LINKED: "Legata all'Y", MITOCHONDRIAL: "Mitocondriale"})[value] || value;
 const indicatorLabel = value => ({NO_EVIDENCE: "Nessuna evidenza", LITTLE_EVIDENCE: "Evidenze limitate",
   SOME_EVIDENCE: "Evidenze parziali", SUFFICIENT_EVIDENCE: "Evidenze sufficienti", RECESSIVE_DISEASE: "Malattia recessiva",
   DOSAGE_UNLIKELY: "Sensibilità al dosaggio improbabile", HIGH_LOF_INTOLERANCE: "Intolleranza LoF predetta",
@@ -417,15 +418,18 @@ export function openAcmgCalculator(host, workspace, options = {}) {
       const payload = await response.json();
       if (!response.ok) throw new Error(typeof payload.detail === "string" ? payload.detail : "Richiesta Calculator non valida.");
       if (closed || current !== request) return;
+      options.onEvaluation?.(payload);
       if (apply) { apply.disabled = false; apply.onclick = () => options.onApply(payload); }
       const result = payload.result;
       const manual = payload.strength_override;
+      const provisional = !manual && result.requires_review && result.applied_strength;
       let saved = savedChoices.get(strengthKey);
       if (saved?.saved && payload.evaluation_signature && saved.saved.signature !== payload.evaluation_signature) saved.needs_review = true;
       const products = payload.input.molecular_effect?.products || [];
       const basis = products.length === 1 ? products[0].basis : undefined;
       const status = ({ACTIVE: ["Applicato", "complete"], INACTIVE: ["Non applicabile", ""],
-        NOT_EVALUABLE: ["Dati mancanti", "pending"], REQUIRES_REVIEW: ["Da rivedere", "indexing"]})[result.status] || [result.status, ""];
+        NOT_EVALUABLE: [result.missing_data?.length ? "Dati mancanti" : "Non assegnato", "pending"],
+        REQUIRES_REVIEW: [provisional ? "Applicato · da rivalutare" : "Da rivedere", "indexing"]})[result.status] || [result.status, ""];
       const report = element("section", undefined, "pvs1-result-summary");
       report.id = "new-acmg-summary";
       const reportHeading = element("div", undefined, "pvs1-result-heading");
@@ -437,7 +441,13 @@ export function openAcmgCalculator(host, workspace, options = {}) {
       const basisBadge = element("span", ({PREDICTED: "Prodotto predetto", OBSERVED: "RNA osservato"})[basis] || (products.length > 1 ? "Prodotti multipli" : "Prodotto non determinato"), "gene-evidence-badge");
       basisBadge.dataset.basis = basis || "UNKNOWN";
       reportHeading.append(basisBadge);
-      report.append(reportHeading, element("p", result.status === "ACTIVE"
+      report.append(reportHeading);
+      if (provisional) {
+        const review = element("p", "⚠ PVS1 Supporting provvisorio (+1 punto). Rivalutare la forza del criterio.", "pvs1-review-warning");
+        review.setAttribute("role", "status");
+        report.append(review);
+      }
+      report.append(element("p", result.status === "ACTIVE"
         ? "Esito riferito al prodotto e al contesto selezionati." : result.reason, "detail-note"));
       const strengthControl = element("label", "Strength applicata", "pvs1-strength-control");
       const strengthSelect = element("select");

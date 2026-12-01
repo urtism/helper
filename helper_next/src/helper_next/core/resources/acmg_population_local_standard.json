@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "profile": {
+    "id": "helper-local-population-standard-v1",
+    "label": "Standard locale BS1/PM2",
+    "validated": true,
+    "policy_type": "LOCAL_STANDARD",
+    "source": "helper:population-local-standard-v1",
+    "version": "1.3",
+    "gnomad_releases": ["4.1.1"],
+    "parameters": {
+      "note": "Soglie iniziali locali configurabili; non costituiscono soglie universali ACMG/ClinGen o una validazione clinica specifica della malattia.",
+      "default_bs1_threshold": 0.01,
+      "default_pm2_threshold": 0.0001,
+      "minimum_an_policy": "Nessun minimo AN aggiuntivo HELPER: servono AN positivo e conteggi coerenti. Il percorso qualitativo di assenza verificata non deduce AN.",
+      "pm2_population_policy": "Regola locale HELPER: massima AF totale tra esomi, genomi e Joint valutabili. Sottopopolazioni oltre la soglia PM2 segnalate come warning non bloccanti.",
+      "covered_absence_policy": "Assenza verificata: ricerca completa, allele normalizzato e profondità media di almeno 10× per ogni base necessaria in almeno un dataset. L'assenza esatta vale AF=0 per PM2. AF, AC e AN restano non disponibili nei dati della fonte. Una profondità sotto 20× o una quota di campioni a ≥20× sotto l'80% genera un avviso.",
+      "clinical_validation": false
+    },
+    "criteria": {
+      "BS1": {"threshold": 0.01, "operator": ">", "metric": "FAF95", "minimum_an": 1, "strength": "STRONG"},
+      "PM2": {
+        "threshold": 0.0001, "operator": "<=", "metric": "AF_GLOBAL", "minimum_an": 1,
+        "strength": "SUPPORTING", "covered_absence_policy": "helper-covered-absence-v1",
+        "population_selection": "HIGHEST_DATASET_TOTAL_AF"
+      }
+    }
+  }
+}

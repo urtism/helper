@@ -142,7 +142,13 @@ def test_frameshift_separates_reference_change_replacement_and_shortening(nmd):
         assert result.applied_strength == "VERY_STRONG"
     else:
         # 80% altered CDS/protein is not a pure protein deletion for P12/P13.
-        assert result.applied_strength is None and any("regione realmente persa" in m for m in result.missing_data)
+        assert result.status == "NOT_EVALUABLE" and result.applied_strength is None
+        reason = ("PVS1 non assegnato dal modello generale. Criticità della regione non verificata. "
+                  "In questo caso la regola richiede una perdita proteica quantificata. "
+                  "L’alterazione prevista coinvolge 4 amminoacidi su 5 (80,00%) della proteina di riferimento.")
+        region = next(check for check in map(json.loads, result.decision_trace) if check["id"] == "region")
+        assert reason in result.missing_data and reason in result.reason
+        assert region["reason"] == reason and region["value"] == {"altered": 4, "reference_length": 5, "fraction": 0.8}
 
 
 def test_frameshift_extends_into_utr_without_inventing_a_ptc():
@@ -157,6 +163,23 @@ def test_frameshift_extends_into_utr_without_inventing_a_ptc():
     assert row["reference_cds_disrupted_percent"] == pytest.approx(500 / 6)
     assert row["nmd_predicted"] is False
     assert decision(allele(ref, delete=True), row, "frameshift_variant").applied_strength is None
+
+
+def test_confirmed_downstream_stop_is_not_a_provisional_pvs1():
+    from helper_next.api.acmg_calculator import _pvs1_response
+
+    ref, _ = reference(cds="ATG" + "CAA" * 5 + "TAA", utr="ATAA")
+    variant = dict(allele(ref, delete=True), consequence="frameshift_variant")
+    row = molecular_impact(variant, GENE, TX, ref, variant["consequence"])
+    row["selected"] = True
+    context = {"gene": GENE, "disease": "SYNTHETIC", "inheritance": "AD", "scope": "DISEASE_SPECIFIC",
+               "molecular_mechanism": "LoF", "confidence": "DEFINITIVE"}
+    context["source_refs"] = {key: ["synthetic:curation"] for key in context}
+    sample = PVS1Input(variant, context, {"accession": TX})
+    result = _pvs1_response(sample, "ANNOTATION_ONLY", [], None,
+                            {"transcripts": [row], "release_verified": True, "warnings": []})["result"]
+    assert result["applied_strength"] is None
+    assert "dopo lo stop normale" in result["reason"]
 
 
 def test_unresolved_stop_retains_disrupted_cds_metric_only():
@@ -376,6 +399,61 @@ def test_api_requirement_explains_why_the_product_is_unavailable(monkeypatch, ve
     assert "Configured release is unavailable" in requirement["reason"]
     assert requirement["value"]["reason_codes"] == ["REFERENCE_UNAVAILABLE"]
     assert ("Release dell'annotazione non verificata" in requirement["reason"]) is not verified
+
+
+@pytest.mark.parametrize("verified, utr", [(True, "ATAA"), (False, "ATAA"), (True, "CCC")])
+def test_api_explains_frameshift_termination(monkeypatch, verified, utr):
+    from helper_next.api import acmg_calculator as api
+
+    ref, _ = reference(cds="ATG" + "CAA" * 5 + "TAA", utr=utr)
+    variant = allele(ref, delete=True)
+    selected = annotation(consequence="frameshift_variant")
+    detail = detail_for(variant, [selected])
+    row = molecular_impact(variant, GENE, TX, ref, selected["consequence"])
+    row["selected"] = True
+    monkeypatch.setattr(api, "_selected_annotation", lambda _: (detail, selected))
+    monkeypatch.setattr(api, "analyze_transcripts", lambda *a, **kw: {
+        "transcripts": [row], "release_verified": verified, "warnings": [],
+    })
+    result = api.evaluate_pvs1({})["result"]
+    checks = {check["id"]: check for check in map(json.loads, result["decision_trace"])}
+
+    assert result["status"] == "NOT_EVALUABLE" and result["applied_strength"] is None
+    assert checks["context"]["reason"] in result["missing_data"]
+    if not verified:
+        assert checks["product"]["status"] == "UNKNOWN"
+        assert "Release dell'annotazione non verificata" in result["reason"]
+        assert "dopo lo stop normale" not in result["reason"]
+    elif utr == "CCC":
+        assert checks["product"]["status"] == "UNKNOWN"
+        assert "Nella sequenza disponibile non è stato trovato il nuovo codone di stop." in result["reason"]
+    else:
+        assert checks["product"]["status"] == "FAIL"
+        assert checks["product"]["reason"] in result["reason"]
+        assert "codone 8, dopo lo stop normale" in result["reason"]
+        assert "3′ UTR" in result["reason"] and "7 aa (riferimento 6 aa)" in result["reason"]
+        assert "NO_PREMATURE_STOP" in checks["product"]["value"]["reason_codes"]
+        assert not any("PTC" in reason for reason in result["missing_data"])
+
+
+@pytest.mark.parametrize("frame", ["OUT_OF_FRAME", None])
+def test_legacy_stop_reason_only_identifies_a_downstream_stop_with_archived_evidence(frame):
+    from helper_next.api.acmg_calculator import _pvs1_result_for_display
+
+    message = "PTC sul prodotto risultante non determinato, non documentato o incoerente con la sequenza."
+    result = dict(status="NOT_EVALUABLE", applied_strength=None, reason=message, missing_data=[message])
+    snapshot = {"result": result, "molecular": {"consequence": "frameshift_variant", "basis": "PREDICTED", "frame": frame,
+                                               "ptc": None, "predicted_protein_length": 884, "reference_protein_length": 862}}
+    shown = _pvs1_result_for_display(result, snapshot)
+
+    assert shown["status"] == "NOT_EVALUABLE" and shown["applied_strength"] is None
+    assert result["reason"] == message and result["missing_data"] == [message]
+    if frame:
+        assert shown["reason"].startswith("La variante sposta lo stop al codone 885, dopo lo stop normale.")
+        assert not shown["missing_data"]
+    else:
+        assert shown["reason"] == "I dati disponibili non permettono di confermare uno stop prematuro."
+        assert shown["missing_data"] == [shown["reason"]]
 
 
 def sources(tmp_path, raws, extra=None):

@@ -77,6 +77,14 @@ PIPELINE_CATALOG = [
             {"id": "ann_vcf_to_tsv", "label": "Annotated VCF to TSV"},
         ],
     },
+    {
+        "id": "postannotation",
+        "label": "Post-annotation",
+        "operations": [
+            {"id": "ann_vcf_to_tsv", "label": "Extract FORMAT and annotation fields"},
+            {"id": "filter_by_trs_list", "label": "Select panel transcripts"},
+        ],
+    },
 ]
 
 DEFAULT_STEP_CONFIGS = {
@@ -97,6 +105,7 @@ DEFAULT_STEP_CONFIGS = {
     "variantcalling": {"workflow": ["short_variants"], "tools": [], "threads": "2", "ram": "8g", "filters": {}},
     "postprocessing": {"workflow": ["vcf_to_tsv"], "threads": "2", "ram": "2g"},
     "annotation": {"workflow": ["vep_annotation", "ann_vcf_to_tsv"], "threads": "2", "ram": "8g"},
+    "postannotation": {"workflow": ["ann_vcf_to_tsv"]},
 }
 
 
@@ -262,6 +271,6 @@ def new_pipeline_config(template=None):
         "design": "cohort",
         "analysis": "germline",
         "reference_version": "",
-        "workflow": ["prealignment", "alignment", "preprocessing", "variantcalling", "postprocessing", "annotation"],
+        "workflow": ["prealignment", "alignment", "preprocessing", "variantcalling", "postprocessing", "annotation", "postannotation"],
         **json.loads(json.dumps(DEFAULT_STEP_CONFIGS))
     }

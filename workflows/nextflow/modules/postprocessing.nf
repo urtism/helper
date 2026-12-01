@@ -91,7 +91,11 @@ HELPER_FILTER_COMMAND
     fi
 
     if [ "\${exit_code}" -eq 0 ]; then
-        cp "\${current_vcf}" "${sample_name}.${caller_tag}.caller.vcf" >> ${sample_name}.${caller_tag}.postprocessing.log 2>&1
+        if [[ "\${current_vcf}" == *.gz ]]; then
+            gzip -cd -- "\${current_vcf}" > "${sample_name}.${caller_tag}.caller.vcf" 2>> ${sample_name}.${caller_tag}.postprocessing.log
+        else
+            cp "\${current_vcf}" "${sample_name}.${caller_tag}.caller.vcf" >> ${sample_name}.${caller_tag}.postprocessing.log 2>&1
+        fi
         exit_code=\$?
     fi
 

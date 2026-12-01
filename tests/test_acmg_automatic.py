@@ -67,7 +67,7 @@ def test_one_batch_shares_main_product_and_persists_rebuildable_results(automati
     result = api.automatic_classification(case["payload"])
     assert len(case["builds"]) == 1 and len(case["analyses"]) == 1 and len(case["evaluations"]) == 2
     assert case["analyses"][0] == (7, {"selected_only": True, "record": {"run_dir": str(case["run_dir"])}})
-    assert result["mains"][0]["annotation_id"] == 7 and result["automatic_criteria"] == ["PVS1"]
+    assert result["mains"][0]["annotation_id"] == 7 and result["automatic_criteria"] == ["PVS1", "BA1", "BS1", "PM2"]
     first, second = result["automatic"]
     assert first["assessment"]["classification"] == "LIKELY_PATHOGENIC" and first["assessment"]["total_points"] == 8
     assert first["assessment"]["criteria"][0]["origin"] == "PVS1_AUTO"
@@ -114,6 +114,22 @@ def test_real_annotation_change_invalidates_automatic_results(automatic):
         db.execute("UPDATE annotations SET hgvsc='new annotation' WHERE id=7")
     api.automatic_classification(case["payload"])
     assert len(case["analyses"]) == 1 and len(case["evaluations"]) == 2
+
+
+def test_reopening_recomputes_only_the_automatic_result_with_the_old_region_message(automatic):
+    case = automatic
+    first, second = api.automatic_classification(case["payload"])["automatic"]
+    first["pvs1"]["reason"] = api.LEGACY_REGION_REASON
+    with sqlite3.connect(pvs1_saved.path(case["run_dir"])) as db:
+        db.execute("UPDATE automatic_classifications SET result_json=? WHERE identity_key=?",
+                   (json.dumps(first), digest(first["identity"])["value"]))
+    case["evaluations"].clear()
+
+    refreshed = api.automatic_classification(case["payload"])["automatic"]
+
+    assert len(case["evaluations"]) == 1
+    assert refreshed[0]["pvs1"]["reason"] != api.LEGACY_REGION_REASON
+    assert refreshed[1]["pvs1"] == second["pvs1"]
 
 
 def test_population_cache_updates_do_not_repeat_pvs1(automatic):
@@ -190,6 +206,7 @@ def test_background_preparation_reuses_entry_and_defers_save_tickets_until_brows
     with monkeypatch.context() as patch:
         patch.setattr(api, "_entry", lambda *a: pytest.fail("Run entry must be reused"))
         patch.setattr(pvs1_saved, "remember", lambda *a: pytest.fail("Background work must not allocate UI tickets"))
+        patch.setattr(api, "PopulationReader", lambda *a: pytest.fail("Prepared tables apply current population evidence"))
         result = api.prepare_automatic_classification(case["payload"], entry)
     assert result == {"automatic": []}
     assert not pvs1_saved._pending
@@ -255,6 +272,34 @@ def test_automatic_provenance_is_verified_saved_and_reusable_after_ticket_expiry
     refreshed = api.load_classification(selection)
     assert refreshed["needs_review"]
     with pytest.raises(HTTPException): api.save_classification({**request, "signature": refreshed["signature"], "expected_revision": 2})
+
+
+def test_provisional_pvs1_counts_and_keeps_review_warning_after_save(automatic, monkeypatch):
+    case = automatic
+    prepare = api.prepare_pvs1_input
+
+    def start_loss(detail, annotation, choice):
+        sample, origin, warnings, assessment = prepare(detail, annotation, choice)
+        sample.variant["consequence"] = "start_lost"
+        sample.molecular_effect = None
+        return sample, origin, warnings, assessment
+
+    monkeypatch.setattr(api, "prepare_pvs1_input", start_loss)
+    result = api.automatic_classification(case["payload"])
+    row, other_context = result["automatic"]
+    assert row["pvs1"]["status"] == "REQUIRES_REVIEW" and row["pvs1"]["applied_strength"] == "SUPPORTING"
+    assert "codone di inizio" in row["pvs1"]["reason"]
+    assert row["assessment"]["total_points"] == 1 and row["assessment"]["requires_review"]
+    assert other_context["assessment"]["total_points"] == 0
+
+    selection = {**case["payload"], "context_id": row["context_id"],
+                 "interpretation_context": result["contexts"]["annotations"][0]["contexts"][0]["context"]}
+    loaded = api.load_classification(selection)
+    api.save_classification({**selection, "signature": loaded["signature"], "criteria": row["assessment"]["criteria"]})
+    reopened = api.load_classification(selection)["saved"]["assessment"]
+    assert reopened["total_points"] == 1 and reopened["requires_review"]
+    assert any("PVS1 applicato · da rivalutare" in warning for warning in reopened["warnings"])
+    assert reopened["automatic_pvs1"]["result"]["calculated_strength"] is None
 
 
 @pytest.mark.parametrize("strength,points", [("MODERATE", 2), ("NONE", 0)])

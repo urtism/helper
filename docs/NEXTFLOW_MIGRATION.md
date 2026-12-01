@@ -549,13 +549,16 @@ The implemented annotation slice supports:
 
 ```text
 VEP annotation
-annotated VCF to compact TSV export
+annotated VCF to TSV with individual FORMAT and annotation columns
 ```
 
 It consumes postprocessed VCFs when postprocessing is enabled, consumes variant
 calling VCFs directly when it is not, or starts from VCFs provided by an
 annotation samplesheet. Reference, target BED, gene list, and transcript list
-assets are resolved from the run and panel configuration.
+assets are resolved from the run and panel configuration. The optional
+`ann_vcf_to_tsv` operation uses the same extractor as Post-annotation and
+writes the expanded TSV in `results/ANNOTATION`, including on a restart
+from Annotation in an existing run.
 
 Outputs are published under:
 
@@ -563,9 +566,56 @@ Outputs are published under:
 results/ANNOTATION/<sample>.annotated.vcf
 results/ANNOTATION/<sample>.annotated.tsv
 results/LOGS/ANNOTATION/samples/<sample>.annotation.log
+results/LOGS/ANNOTATION/samples/<sample>.annotation.report.log
 results/LOGS/ANNOTATION/samples/<sample>.annotation.status.tsv
 results/LOGS/ANNOTATION/annotation.step.log
 ```
+
+### Post-annotation
+
+Enable `postannotation` after `annotation`, or start with a post-annotation
+samplesheet containing one annotated VCF per sample. The step accepts plain and
+gzip-compressed VCFs. It reads the selected sample's `FORMAT` values and the
+VEP `ANN` or `CSQ` annotations directly from the VCF. For multisample VCFs,
+the sample name must identify a unique VCF sample column.
+
+Both annotation exports report reference depth in `RD` and alternate
+depths in `AD`, in VCF ALT order for multiallelic variants. `Basequal`
+and `MapQ` use the sample quality fields when available, with site-level
+VCF quality fields as fallback. A missing quality is written as `.`.
+
+With `filter_by_trs_list` enabled and a panel transcript list selected, only-case
+analyses keep the first panel transcript or fall back to the first canonical
+transcript. Other analyses follow the legacy transcript priority. Records
+without a selected annotation are omitted and missing column values use `.`.
+
+```text
+results/POSTANNOTATION/<sample>.annotated.tsv
+results/LOGS/POSTANNOTATION/samples/<sample>.postannotation.log
+results/LOGS/POSTANNOTATION/samples/<sample>.postannotation.status.tsv
+results/LOGS/POSTANNOTATION/postannotation.step.log
+```
+
+### Choosing TSV columns
+
+Both exports use `files/annotation_tsv_features.tsv`. Each row includes the
+output column name, its `enabled` or `disabled` status, the contributing caller
+or annotation tool, a description, and its VCF source. Enabled rows appear in
+file order. Fields missing from an individual record are written as `.`.
+For example, set the status of `RGQ` to `disabled` to omit that column.
+
+The `source` column identifies the value to extract. `VCF` selects fixed
+record fields such as `VCF/CHROM`, `FORMAT` selects a sample field, `INFO`
+selects one site-level tag, `ANN` selects a field from the parsed VEP
+annotation, and `METRIC` selects a normalized field such as `METRIC/AD`.
+The caller and description are informational.
+
+To select a separate catalogue for a pipeline, set
+`annotation.ann_vcf_to_tsv.args.features_file` or
+`postannotation.ann_vcf_to_tsv.args.features_file` to its TSV path. The
+standalone extractor takes the same catalogue through `--features-file`.
+Custom legacy annotation-only lists still work through `args.tags_file`
+or `--tags-file`.
 
 ## Current Validation Level
 
@@ -580,8 +630,7 @@ results/LOGS/ANNOTATION/annotation.step.log
 - A complete schema v2 run has not yet been executed with real BAMs and real
   GATK tools. Postprocessing and VEP have not yet been validated end-to-end on
   mixed germline and tumor-normal outputs.
-- CNV calling, SV calling, and postannotation are not connected to the current
-  Nextflow DAG.
+- CNV calling and SV calling are not connected to the current Nextflow DAG.
 
 ## Next Steps
 
@@ -595,7 +644,7 @@ results/LOGS/ANNOTATION/annotation.step.log
    panel of normals, contamination estimation, and orientation-bias filtering.
 5. Add pending prealignment and preprocessing operations such as FASTQ
    filtering, BAM filtering, and UMI merging.
-6. Implement CNV calling, SV calling, and postannotation modules.
+6. Implement CNV calling and SV calling modules.
 7. Complete and validate container/runtime mapping for local and HPC profiles.
 
 ### Persistent analysis history

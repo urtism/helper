@@ -1,0 +1,238 @@
+feature	status	caller	description	source
+CHROM	enabled	Tutti i caller	Cromosoma o contig della variante	VCF/CHROM
+POS	enabled	Tutti i caller	Posizione 1-based sul riferimento	VCF/POS
+ID	enabled	Tutti i caller	Identificativo del campione nel report Helper	VCF/ID
+REF	enabled	Tutti i caller	Allele di riferimento nel VCF	VCF/REF
+ALT	enabled	Tutti i caller	Alleli alternativi nell'ordine del VCF	VCF/ALT
+FILTER	enabled	Tutti i caller	Esito dei filtri applicati al record VCF	VCF/FILTER
+RD	enabled	GATK / DeepVariant / FreeBayes / VarScan	Numero di letture a supporto di REF	METRIC/RD
+AD	enabled	GATK / DeepVariant / FreeBayes / VarScan	Letture a supporto di ciascun ALT nell'ordine del VCF	METRIC/AD
+DP	enabled	GATK / DeepVariant / FreeBayes / VarScan	Profondità di lettura riportata per il campione	FORMAT/DP
+GQ	enabled	GATK / DeepVariant / FreeBayes / VarScan	Confidenza Phred del genotipo chiamato per il campione	FORMAT/GQ
+GT	enabled	GATK / DeepVariant / FreeBayes / VarScan	Genotipo del campione con alleli, ploidia e fase del VCF	FORMAT/GT
+MIN_DP	enabled	GATK / DeepVariant	Profondità minima nel blocco gVCF	FORMAT/MIN_DP
+PGT	enabled	GATK	Genotipo in fase fisica riportato dal caller	FORMAT/PGT
+PID	enabled	GATK	Identificativo del gruppo di fase fisica	FORMAT/PID
+PL	enabled	GATK / DeepVariant / FreeBayes	Verosimiglianze dei genotipi normalizzate in scala Phred	FORMAT/PL
+PS	enabled	GATK / DeepVariant	Identificativo dell'insieme di varianti in fase	FORMAT/PS
+RGQ	enabled	GATK	Confidenza Phred di una chiamata omozigote di riferimento	FORMAT/RGQ
+SB	enabled	GATK	Conteggi per strand usati per valutare lo strand bias	FORMAT/SB
+Basequal	enabled	GATK Mutect2 / VarScan / Helper legacy	Qualità della base riportata dal caller, per campione quando disponibile	METRIC/Basequal
+MapQ	enabled	GATK / FreeBayes / iEVA	Qualità di mapping riportata dal caller, per campione quando disponibile	METRIC/MapQ
+QUAL	disabled	Tutti i caller	Confidenza Phred della chiamata a livello di sito	VCF/QUAL
+VCF_ID	disabled	Tutti i caller	Identificativo del record VCF, per esempio un rsID	VCF/VCF_ID
+RO	disabled	FreeBayes / Helper consensus	Numero di osservazioni a supporto dell'allele REF	FORMAT/RO
+AO	disabled	FreeBayes / Helper consensus	Numero di osservazioni a supporto di ciascun ALT	FORMAT/AO
+VAF	disabled	GATK Mutect2 / Helper consensus	Frazione allelica ALT riportata per il campione	FORMAT/AF
+FREQ	disabled	VarScan	Frazione delle letture a supporto dell'allele alternativo, riportata in percentuale	FORMAT/FREQ
+ADF	disabled	Helper consensus / bcftools	Profondità per allele sullo strand forward	FORMAT/ADF
+ADR	disabled	Helper consensus / bcftools	Profondità per allele sullo strand reverse	FORMAT/ADR
+ABF	disabled	Helper consensus	Frazione delle osservazioni ALT sullo strand forward	FORMAT/ABF
+FT	disabled	Tutti i caller	Filtri applicati al genotipo del campione	FORMAT/FT
+MBQ	disabled	GATK Mutect2	Qualità mediana delle basi per allele, se riportata in FORMAT	FORMAT/MBQ
+MMQ	disabled	iEVA	Qualità media di mapping delle letture, se riportata in FORMAT	FORMAT/MMQ
+ABQ	disabled	VarScan	Qualità media delle basi a supporto dell'allele ALT	FORMAT/ABQ
+QB	disabled	Helper legacy	Qualità delle basi riportata nel VCF prodotto dal merge legacy	FORMAT/QB
+QA	disabled	FreeBayes	Somma delle qualità delle basi che supportano ciascun ALT	INFO/QA
+QR	disabled	FreeBayes	Somma delle qualità delle basi che supportano REF	INFO/QR
+AC	disabled	GATK / FreeBayes	Conteggio delle copie di ciascun ALT nei genotipi del sito	INFO/AC
+AN	disabled	GATK / FreeBayes	Numero totale di alleli chiamati nel sito	INFO/AN
+Site_AF	disabled	GATK / FreeBayes	Frequenza ALT riportata dal caller a livello di sito	INFO/AF
+Site_DP	disabled	Tutti i caller	Profondità di lettura aggregata a livello di sito	INFO/DP
+MQ	disabled	GATK	Qualità quadratica media di mapping delle letture del sito	INFO/MQ
+MQM	disabled	FreeBayes	Qualità media di mapping delle letture con ciascun ALT	INFO/MQM
+Site_MBQ	disabled	GATK Mutect2	Qualità mediana delle basi per allele riportata in INFO	INFO/MBQ
+Site_MMQ	disabled	GATK Mutect2	Qualità mediana di mapping per allele riportata in INFO	INFO/MMQ
+BaseQRankSum	disabled	GATK	Z-score del confronto tra qualità delle basi ALT e REF	INFO/BaseQRankSum
+MQRankSum	disabled	GATK	Z-score del confronto tra qualità di mapping delle letture ALT e REF	INFO/MQRankSum
+ReadPosRankSum	disabled	GATK	Z-score del confronto tra posizioni dell'allele nelle letture ALT e REF	INFO/ReadPosRankSum
+QD	disabled	GATK	Qualità della variante normalizzata per la profondità di lettura	INFO/QD
+FS	disabled	GATK	Punteggio Phred del test di Fisher per lo strand bias	INFO/FS
+SOR	disabled	GATK	Rapporto simmetrico delle odds per lo strand bias	INFO/SOR
+ExcessHet	disabled	GATK	Punteggio Phred del test di eccesso di eterozigoti	INFO/ExcessHet
+TLOD	disabled	GATK Mutect2	Log-odds a favore della presenza dell'allele ALT nel tumore	INFO/TLOD
+NLOD	disabled	GATK Mutect2	Log-odds calcolate dal caller sul campione normale	INFO/NLOD
+CALLERS	disabled	Helper consensus	Caller che hanno riportato la variante nel merge	INFO/CALLERS
+CALLER_COUNT	disabled	Helper consensus	Numero di caller che hanno riportato la variante	INFO/CALLER_COUNT
+PASS_CALLERS	disabled	Helper consensus	Caller che hanno superato i filtri individuali	INFO/PASS_CALLERS
+PASS_CALLER_COUNT	disabled	Helper consensus	Numero di caller che hanno superato i filtri individuali	INFO/PASS_CALLER_COUNT
+CONSENSUS_SOURCES	disabled	Helper consensus	Caller usati per calcolare i campi FORMAT del consenso	INFO/CONSENSUS_SOURCES
+GATK_GT	disabled	GATK tramite Helper consensus	Genotipo riportato dal caller prima del consenso	INFO/GATK_GT
+GATK_DP	disabled	GATK tramite Helper consensus	Profondità di lettura riportata dal caller prima del consenso	INFO/GATK_DP
+GATK_AD	disabled	GATK tramite Helper consensus	Profondità REF e ALT riportate dal caller prima del consenso	INFO/GATK_AD
+GATK_AF	disabled	GATK tramite Helper consensus	Frazione allelica ALT riportata o ricavata per il caller	INFO/GATK_AF
+GATK_GQ	disabled	GATK tramite Helper consensus	Qualità del genotipo riportata dal caller prima del consenso	INFO/GATK_GQ
+GATK_FILTER_ORIG	disabled	GATK tramite Helper consensus	Filtri originali del caller prima del consenso	INFO/GATK_FILTER_ORIG
+GATK_FILTER_HELPER	disabled	GATK tramite Helper consensus	Filtri Helper applicati al contributo del caller	INFO/GATK_FILTER_HELPER
+FREEB_GT	disabled	FreeBayes tramite Helper consensus	Genotipo riportato dal caller prima del consenso	INFO/FREEB_GT
+FREEB_DP	disabled	FreeBayes tramite Helper consensus	Profondità di lettura riportata dal caller prima del consenso	INFO/FREEB_DP
+FREEB_AD	disabled	FreeBayes tramite Helper consensus	Profondità REF e ALT riportate dal caller prima del consenso	INFO/FREEB_AD
+FREEB_AF	disabled	FreeBayes tramite Helper consensus	Frazione allelica ALT riportata o ricavata per il caller	INFO/FREEB_AF
+FREEB_GQ	disabled	FreeBayes tramite Helper consensus	Qualità del genotipo riportata dal caller prima del consenso	INFO/FREEB_GQ
+FREEB_FILTER_ORIG	disabled	FreeBayes tramite Helper consensus	Filtri originali del caller prima del consenso	INFO/FREEB_FILTER_ORIG
+FREEB_FILTER_HELPER	disabled	FreeBayes tramite Helper consensus	Filtri Helper applicati al contributo del caller	INFO/FREEB_FILTER_HELPER
+DV_GT	disabled	DeepVariant tramite Helper consensus	Genotipo riportato dal caller prima del consenso	INFO/DV_GT
+DV_DP	disabled	DeepVariant tramite Helper consensus	Profondità di lettura riportata dal caller prima del consenso	INFO/DV_DP
+DV_AD	disabled	DeepVariant tramite Helper consensus	Profondità REF e ALT riportate dal caller prima del consenso	INFO/DV_AD
+DV_AF	disabled	DeepVariant tramite Helper consensus	Frazione allelica ALT riportata o ricavata per il caller	INFO/DV_AF
+DV_GQ	disabled	DeepVariant tramite Helper consensus	Qualità del genotipo riportata dal caller prima del consenso	INFO/DV_GQ
+DV_FILTER_ORIG	disabled	DeepVariant tramite Helper consensus	Filtri originali del caller prima del consenso	INFO/DV_FILTER_ORIG
+DV_FILTER_HELPER	disabled	DeepVariant tramite Helper consensus	Filtri Helper applicati al contributo del caller	INFO/DV_FILTER_HELPER
+VARSCAN_GT	disabled	VarScan tramite Helper consensus	Genotipo riportato dal caller prima del consenso	INFO/VARSCAN_GT
+VARSCAN_DP	disabled	VarScan tramite Helper consensus	Profondità di lettura riportata dal caller prima del consenso	INFO/VARSCAN_DP
+VARSCAN_AD	disabled	VarScan tramite Helper consensus	Profondità REF e ALT riportate dal caller prima del consenso	INFO/VARSCAN_AD
+VARSCAN_AF	disabled	VarScan tramite Helper consensus	Frazione allelica ALT riportata o ricavata per il caller	INFO/VARSCAN_AF
+VARSCAN_GQ	disabled	VarScan tramite Helper consensus	Qualità del genotipo riportata dal caller prima del consenso	INFO/VARSCAN_GQ
+VARSCAN_FILTER_ORIG	disabled	VarScan tramite Helper consensus	Filtri originali del caller prima del consenso	INFO/VARSCAN_FILTER_ORIG
+VARSCAN_FILTER_HELPER	disabled	VarScan tramite Helper consensus	Filtri Helper applicati al contributo del caller	INFO/VARSCAN_FILTER_HELPER
+Allele	disabled	VEP	Allele alternativo a cui si riferisce l'annotazione	ANN/Allele
+Consequence	enabled	VEP	Conseguenza sul trascritto secondo la Sequence Ontology	ANN/Consequence
+IMPACT	enabled	VEP	Classe di impatto della conseguenza assegnata da VEP	ANN/IMPACT
+SYMBOL	enabled	VEP	Simbolo del gene annotato	ANN/SYMBOL
+Gene	disabled	VEP	Identificativo del gene annotato	ANN/Gene
+Feature_type	disabled	VEP	Tipo di elemento genomico annotato	ANN/Feature_type
+Feature	disabled	VEP	Identificativo del trascritto o dell'elemento annotato	ANN/Feature
+BIOTYPE	disabled	VEP	Biotipo del trascritto o dell'elemento annotato	ANN/BIOTYPE
+EXON	enabled	VEP	Numero dell'esone e numero totale di esoni del trascritto	ANN/EXON
+INTRON	enabled	VEP	Numero dell'introne e numero totale di introni del trascritto	ANN/INTRON
+HGVSc	enabled	VEP	Descrizione HGVS a livello di DNA codificante o di trascritto	ANN/HGVSc
+HGVSp	enabled	VEP	Descrizione HGVS della variazione a livello proteico	ANN/HGVSp
+cDNA_position	disabled	VEP	Posizione sul cDNA del trascritto	ANN/cDNA_position
+CDS_position	disabled	VEP	Posizione nella sequenza codificante	ANN/CDS_position
+Protein_position	disabled	VEP	Posizione nella sequenza proteica	ANN/Protein_position
+Amino_acids	disabled	VEP	Amminoacidi di riferimento e alternativi	ANN/Amino_acids
+Codons	disabled	VEP	Codoni di riferimento e alternativi	ANN/Codons
+Existing_variation	enabled	VEP	Identificativi delle varianti già note sovrapposte	ANN/Existing_variation
+DISTANCE	disabled	VEP	Distanza in basi dall'elemento annotato	ANN/DISTANCE
+STRAND	disabled	VEP	Orientamento dell'elemento genomico	ANN/STRAND
+FLAGS	disabled	VEP	Flag del trascritto esposti da VEP	ANN/FLAGS
+SYMBOL_SOURCE	disabled	VEP	Fonte del simbolo del gene	ANN/SYMBOL_SOURCE
+HGNC_ID	disabled	VEP	Identificativo HGNC del gene	ANN/HGNC_ID
+CANONICAL	disabled	VEP	Indicatore di trascritto canonico	ANN/CANONICAL
+REFSEQ_MATCH	disabled	VEP	Tipo di corrispondenza tra il trascritto RefSeq e il genoma	ANN/REFSEQ_MATCH
+SOURCE	disabled	VEP	Fonte del trascritto annotato	ANN/SOURCE
+HGVS_OFFSET	disabled	VEP	Spostamento della posizione usato per la descrizione HGVS	ANN/HGVS_OFFSET
+1000G_AF	enabled	VEP / 1000 Genomes	Frequenza allelica globale del progetto 1000 Genomes	ANN/AF
+AFR_AF	disabled	VEP / 1000 Genomes	Frequenza allelica nella popolazione AFR del progetto 1000 Genomes	ANN/AFR_AF
+AMR_AF	disabled	VEP / 1000 Genomes	Frequenza allelica nella popolazione AMR del progetto 1000 Genomes	ANN/AMR_AF
+EAS_AF	disabled	VEP / 1000 Genomes	Frequenza allelica nella popolazione EAS del progetto 1000 Genomes	ANN/EAS_AF
+EUR_AF	disabled	VEP / 1000 Genomes	Frequenza allelica nella popolazione EUR del progetto 1000 Genomes	ANN/EUR_AF
+SAS_AF	disabled	VEP / 1000 Genomes	Frequenza allelica nella popolazione SAS del progetto 1000 Genomes	ANN/SAS_AF
+AA_AF	disabled	VEP / ESP	Frequenza allelica della popolazione afroamericana nel dataset ESP	ANN/AA_AF
+EA_AF	disabled	VEP / ESP	Frequenza allelica della popolazione euroamericana nel dataset ESP	ANN/EA_AF
+gnomAD_AF	enabled	VEP / gnomAD	Frequenza allelica globale gnomAD nel campo VEP legacy	ANN/gnomAD_AF
+gnomAD_AFR_AF	disabled	VEP / gnomAD	Frequenza allelica della popolazione AFR in gnomAD	ANN/gnomAD_AFR_AF
+gnomAD_AMR_AF	disabled	VEP / gnomAD	Frequenza allelica della popolazione AMR in gnomAD	ANN/gnomAD_AMR_AF
+gnomAD_ASJ_AF	disabled	VEP / gnomAD	Frequenza allelica della popolazione ASJ in gnomAD	ANN/gnomAD_ASJ_AF
+gnomAD_EAS_AF	disabled	VEP / gnomAD	Frequenza allelica della popolazione EAS in gnomAD	ANN/gnomAD_EAS_AF
+gnomAD_FIN_AF	disabled	VEP / gnomAD	Frequenza allelica della popolazione FIN in gnomAD	ANN/gnomAD_FIN_AF
+gnomAD_NFE_AF	disabled	VEP / gnomAD	Frequenza allelica della popolazione NFE in gnomAD	ANN/gnomAD_NFE_AF
+gnomAD_OTH_AF	disabled	VEP / gnomAD	Frequenza allelica della popolazione OTH in gnomAD	ANN/gnomAD_OTH_AF
+gnomAD_SAS_AF	disabled	VEP / gnomAD	Frequenza allelica della popolazione SAS in gnomAD	ANN/gnomAD_SAS_AF
+ExAC_AC	disabled	VEP / ExAC	Conteggio allelico nel dataset ExAC	ANN/ExAC_AC
+ExAC_AF	disabled	VEP / ExAC	Frequenza allelica nel dataset ExAC	ANN/ExAC_AF
+MAX_AF	enabled	VEP	Frequenza allelica massima fra le popolazioni riportate da VEP	ANN/MAX_AF
+MAX_AF_POPS	disabled	VEP	Popolazioni in cui è stata osservata la frequenza massima	ANN/MAX_AF_POPS
+CLIN_SIG	enabled	VEP / varianti note	Significato clinico riportato per le varianti note corrispondenti	ANN/CLIN_SIG
+SOMATIC	disabled	VEP	Indicatore somatico delle varianti note corrispondenti	ANN/SOMATIC
+PHENO	disabled	VEP	Indicatore di associazione fenotipica per le varianti note	ANN/PHENO
+SIFT	enabled	VEP	Predizione SIFT e relativo punteggio se forniti da VEP	ANN/SIFT
+SIFT4G	enabled	VEP / dbNSFP	Predizione SIFT4G con il relativo punteggio	ANN/SIFT4G
+SIFT4G_score	disabled	VEP / dbNSFP	Punteggio di SIFT4G	ANN/SIFT4G_score
+SIFT4G_converted_rankscore	disabled	VEP / dbNSFP	Punteggio ordinato e normalizzato di SIFT4G	ANN/SIFT4G_converted_rankscore
+SIFT4G_pred	disabled	VEP / dbNSFP	Predizione categoriale di SIFT4G	ANN/SIFT4G_pred
+PolyPhen	enabled	VEP	Predizione PolyPhen e relativo punteggio se forniti da VEP	ANN/PolyPhen
+Polyphen2_HDIV	enabled	VEP / dbNSFP	Predizione Polyphen2_HDIV con il relativo punteggio	ANN/Polyphen2_HDIV
+Polyphen2_HDIV_score	disabled	VEP / dbNSFP	Punteggio di Polyphen2_HDIV	ANN/Polyphen2_HDIV_score
+Polyphen2_HDIV_rankscore	disabled	VEP / dbNSFP	Punteggio ordinato e normalizzato di Polyphen2_HDIV	ANN/Polyphen2_HDIV_rankscore
+Polyphen2_HDIV_pred	disabled	VEP / dbNSFP	Predizione categoriale di Polyphen2_HDIV	ANN/Polyphen2_HDIV_pred
+Polyphen2_HVAR	disabled	VEP / dbNSFP	Predizione Polyphen2_HVAR con il relativo punteggio	ANN/Polyphen2_HVAR
+Polyphen2_HVAR_score	disabled	VEP / dbNSFP	Punteggio di Polyphen2_HVAR	ANN/Polyphen2_HVAR_score
+Polyphen2_HVAR_rankscore	disabled	VEP / dbNSFP	Punteggio ordinato e normalizzato di Polyphen2_HVAR	ANN/Polyphen2_HVAR_rankscore
+Polyphen2_HVAR_pred	disabled	VEP / dbNSFP	Predizione categoriale di Polyphen2_HVAR	ANN/Polyphen2_HVAR_pred
+LRT	enabled	VEP / dbNSFP	Predizione categoriale del likelihood ratio test	ANN/LRT
+LRT_score	disabled	VEP / dbNSFP	Punteggio di LRT	ANN/LRT_score
+LRT_converted_rankscore	disabled	VEP / dbNSFP	Punteggio ordinato e normalizzato di LRT	ANN/LRT_converted_rankscore
+LRT_pred	disabled	VEP / dbNSFP	Predizione categoriale di LRT	ANN/LRT_pred
+LRT_Omega	disabled	VEP / dbNSFP	Parametro omega del predittore LRT	ANN/LRT_Omega
+MutationTaster	enabled	VEP / dbNSFP	Predizione MutationTaster con il relativo punteggio	ANN/MutationTaster
+MutationTaster_score	disabled	VEP / dbNSFP	Punteggio di MutationTaster	ANN/MutationTaster_score
+MutationTaster_converted_rankscore	disabled	VEP / dbNSFP	Punteggio ordinato e normalizzato di MutationTaster	ANN/MutationTaster_converted_rankscore
+MutationTaster_pred	disabled	VEP / dbNSFP	Predizione categoriale di MutationTaster	ANN/MutationTaster_pred
+MutationTaster_model	disabled	VEP / dbNSFP	Modello di MutationTaster usato per la predizione	ANN/MutationTaster_model
+MutationTaster_AAE	disabled	VEP / dbNSFP	Effetto sugli amminoacidi riportato da MutationTaster	ANN/MutationTaster_AAE
+MutationAssessor	enabled	VEP / dbNSFP	Predizione MutationAssessor con il relativo punteggio	ANN/MutationAssessor
+MutationAssessor_score	disabled	VEP / dbNSFP	Punteggio di MutationAssessor	ANN/MutationAssessor_score
+MutationAssessor_rankscore	disabled	VEP / dbNSFP	Punteggio ordinato e normalizzato di MutationAssessor	ANN/MutationAssessor_rankscore
+MutationAssessor_pred	disabled	VEP / dbNSFP	Predizione categoriale di MutationAssessor	ANN/MutationAssessor_pred
+FATHMM	disabled	VEP / dbNSFP	Predizione FATHMM con il relativo punteggio	ANN/FATHMM
+FATHMM_score	disabled	VEP / dbNSFP	Punteggio di FATHMM	ANN/FATHMM_score
+FATHMM_converted_rankscore	disabled	VEP / dbNSFP	Punteggio ordinato e normalizzato di FATHMM	ANN/FATHMM_converted_rankscore
+FATHMM_pred	disabled	VEP / dbNSFP	Predizione categoriale di FATHMM	ANN/FATHMM_pred
+FATHMM-XF	enabled	VEP / dbNSFP	Predizione FATHMM-XF con il relativo punteggio	ANN/FATHMM-XF
+fathmm-XF_coding_score	disabled	VEP / dbNSFP	Punteggio di fathmm-XF_coding	ANN/fathmm-XF_coding_score
+fathmm-XF_coding_pred	disabled	VEP / dbNSFP	Predizione categoriale di fathmm-XF_coding	ANN/fathmm-XF_coding_pred
+PROVEAN	enabled	VEP / dbNSFP	Predizione PROVEAN con il relativo punteggio	ANN/PROVEAN
+PROVEAN_score	disabled	VEP / dbNSFP	Punteggio di PROVEAN	ANN/PROVEAN_score
+PROVEAN_converted_rankscore	disabled	VEP / dbNSFP	Punteggio ordinato e normalizzato di PROVEAN	ANN/PROVEAN_converted_rankscore
+PROVEAN_pred	disabled	VEP / dbNSFP	Predizione categoriale di PROVEAN	ANN/PROVEAN_pred
+VEST4_score	disabled	VEP / dbNSFP	Punteggio di VEST4	ANN/VEST4_score
+VEST4_rankscore	disabled	VEP / dbNSFP	Punteggio ordinato e normalizzato di VEST4	ANN/VEST4_rankscore
+MetaSVM	enabled	VEP / dbNSFP	Predizione MetaSVM con il relativo punteggio	ANN/MetaSVM
+MetaSVM_score	disabled	VEP / dbNSFP	Punteggio di MetaSVM	ANN/MetaSVM_score
+MetaSVM_rankscore	disabled	VEP / dbNSFP	Punteggio ordinato e normalizzato di MetaSVM	ANN/MetaSVM_rankscore
+MetaSVM_pred	disabled	VEP / dbNSFP	Predizione categoriale di MetaSVM	ANN/MetaSVM_pred
+MetaLR_score	disabled	VEP / dbNSFP	Punteggio di MetaLR	ANN/MetaLR_score
+MetaLR_rankscore	disabled	VEP / dbNSFP	Punteggio ordinato e normalizzato di MetaLR	ANN/MetaLR_rankscore
+MetaLR_pred	disabled	VEP / dbNSFP	Predizione categoriale di MetaLR	ANN/MetaLR_pred
+Reliability_index	disabled	VEP / dbNSFP	Indice di affidabilità riportato da dbNSFP	ANN/Reliability_index
+M-CAP	enabled	VEP / dbNSFP	Predizione M-CAP con il relativo punteggio	ANN/M-CAP
+M-CAP_score	disabled	VEP / dbNSFP	Punteggio di M-CAP	ANN/M-CAP_score
+M-CAP_rankscore	disabled	VEP / dbNSFP	Punteggio ordinato e normalizzato di M-CAP	ANN/M-CAP_rankscore
+M-CAP_pred	disabled	VEP / dbNSFP	Predizione categoriale di M-CAP	ANN/M-CAP_pred
+REVEL_score	disabled	VEP / dbNSFP	Punteggio di REVEL	ANN/REVEL_score
+REVEL_rankscore	disabled	VEP / dbNSFP	Punteggio ordinato e normalizzato di REVEL	ANN/REVEL_rankscore
+MutPred_score	enabled	VEP / dbNSFP	Punteggio di MutPred	ANN/MutPred_score
+MutPred_rankscore	disabled	VEP / dbNSFP	Punteggio ordinato e normalizzato di MutPred	ANN/MutPred_rankscore
+MutPred_protID	disabled	VEP / dbNSFP	Identificativo della proteina valutata da MutPred	ANN/MutPred_protID
+MutPred_AAchange	disabled	VEP / dbNSFP	Cambiamento amminoacidico valutato da MutPred	ANN/MutPred_AAchange
+MutPred_Top5features	disabled	VEP / dbNSFP	Principali alterazioni molecolari previste da MutPred	ANN/MutPred_Top5features
+MVP_score	disabled	VEP / dbNSFP	Punteggio di MVP	ANN/MVP_score
+MVP_rankscore	disabled	VEP / dbNSFP	Punteggio ordinato e normalizzato di MVP	ANN/MVP_rankscore
+MPC_score	disabled	VEP / dbNSFP	Punteggio di MPC	ANN/MPC_score
+MPC_rankscore	disabled	VEP / dbNSFP	Punteggio ordinato e normalizzato di MPC	ANN/MPC_rankscore
+PrimateAI_score	disabled	VEP / dbNSFP	Punteggio di PrimateAI	ANN/PrimateAI_score
+PrimateAI_rankscore	disabled	VEP / dbNSFP	Punteggio ordinato e normalizzato di PrimateAI	ANN/PrimateAI_rankscore
+PrimateAI_pred	disabled	VEP / dbNSFP	Predizione categoriale di PrimateAI	ANN/PrimateAI_pred
+DEOGEN2_score	disabled	VEP / dbNSFP	Punteggio di DEOGEN2	ANN/DEOGEN2_score
+DEOGEN2_rankscore	disabled	VEP / dbNSFP	Punteggio ordinato e normalizzato di DEOGEN2	ANN/DEOGEN2_rankscore
+DEOGEN2_pred	disabled	VEP / dbNSFP	Predizione categoriale di DEOGEN2	ANN/DEOGEN2_pred
+Aloft_Fraction_transcripts_affected	disabled	VEP / dbNSFP	Frazione dei trascritti interessati secondo ALoFT	ANN/Aloft_Fraction_transcripts_affected
+Aloft_prob_Tolerant	disabled	VEP / dbNSFP	Probabilità ALoFT della classe tollerata	ANN/Aloft_prob_Tolerant
+Aloft_prob_Recessive	disabled	VEP / dbNSFP	Probabilità ALoFT della classe recessiva	ANN/Aloft_prob_Recessive
+Aloft_prob_Dominant	disabled	VEP / dbNSFP	Probabilità ALoFT della classe dominante	ANN/Aloft_prob_Dominant
+Aloft_pred	disabled	VEP / dbNSFP	Predizione categoriale di Aloft	ANN/Aloft_pred
+Aloft_Confidence	disabled	VEP / dbNSFP	Confidenza riportata da ALoFT	ANN/Aloft_Confidence
+CADD_raw	disabled	VEP / dbNSFP	Punteggio grezzo CADD	ANN/CADD_raw
+CADD_raw_rankscore	disabled	VEP / dbNSFP	Punteggio ordinato e normalizzato di CADD_raw	ANN/CADD_raw_rankscore
+CADD_phred	disabled	VEP / dbNSFP	Punteggio CADD scalato in Phred	ANN/CADD_phred
+DANN_score	enabled	VEP / dbNSFP	Punteggio di DANN	ANN/DANN_score
+DANN_rankscore	disabled	VEP / dbNSFP	Punteggio ordinato e normalizzato di DANN	ANN/DANN_rankscore
+GeneSplicer	enabled	VEP / GeneSplicer	Annotazione di splicing del plugin GeneSplicer	ANN/GeneSplicer
+MaxEntScan	enabled	VEP / MaxEntScan	Variazione relativa del punteggio MaxEntScan e valori REF e ALT	ANN/MaxEntScan
+MaxEntScan_alt	disabled	VEP / MaxEntScan	Punteggio di splicing MaxEntScan dell'allele ALT	ANN/MaxEntScan_alt
+MaxEntScan_diff	disabled	VEP / MaxEntScan	Differenza fra i punteggi MaxEntScan REF e ALT	ANN/MaxEntScan_diff
+MaxEntScan_ref	disabled	VEP / MaxEntScan	Punteggio di splicing MaxEntScan dell'allele REF	ANN/MaxEntScan_ref
+SpliceRegion	enabled	VEP / SpliceRegion	Regione di splicing segnalata dal plugin VEP	ANN/SpliceRegion
+REFSEQ_OFFSET	disabled	VEP	Offset dell'allineamento RefSeq rispetto al genoma	ANN/REFSEQ_OFFSET
+gnomADe_AF	disabled	VEP / gnomAD	Frequenza allelica globale in gnomAD esomi	ANN/gnomADe_AF
+gnomADe_AFR_AF	disabled	VEP / gnomAD	Frequenza allelica della popolazione AFR in gnomAD esomi	ANN/gnomADe_AFR_AF
+gnomADe_AMR_AF	disabled	VEP / gnomAD	Frequenza allelica della popolazione AMR in gnomAD esomi	ANN/gnomADe_AMR_AF
+gnomADe_ASJ_AF	disabled	VEP / gnomAD	Frequenza allelica della popolazione ASJ in gnomAD esomi	ANN/gnomADe_ASJ_AF
+gnomADe_EAS_AF	disabled	VEP / gnomAD	Frequenza allelica della popolazione EAS in gnomAD esomi	ANN/gnomADe_EAS_AF
+gnomADe_FIN_AF	disabled	VEP / gnomAD	Frequenza allelica della popolazione FIN in gnomAD esomi	ANN/gnomADe_FIN_AF
+gnomADe_MID_AF	disabled	VEP / gnomAD	Frequenza allelica della popolazione MID in gnomAD esomi	ANN/gnomADe_MID_AF
+gnomADe_NFE_AF	disabled	VEP / gnomAD	Frequenza allelica della popolazione NFE in gnomAD esomi	ANN/gnomADe_NFE_AF
+gnomADe_REMAINING_AF	disabled	VEP / gnomAD	Frequenza allelica della popolazione REMAINING in gnomAD esomi	ANN/gnomADe_REMAINING_AF
+gnomADe_SAS_AF	disabled	VEP / gnomAD	Frequenza allelica della popolazione SAS in gnomAD esomi	ANN/gnomADe_SAS_AF
+gnomADg_AF	disabled	VEP / gnomAD	Frequenza allelica globale in gnomAD genomi	ANN/gnomADg_AF

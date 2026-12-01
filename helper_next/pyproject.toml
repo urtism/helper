@@ -18,5 +18,5 @@ requires = ["setuptools>=40", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools.package-data]
-helper_next = ["web/static/*"]
+helper_next = ["web/static/*", "core/resources/*.json"]
 helper_variants = ["web/static/*"]

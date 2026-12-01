@@ -1,9 +1,9 @@
-import {installVariantTooltips} from "./variant-tooltips.js?v=20261112-tooltips-1";
+import {installVariantTooltips} from "./variant-tooltips.js?v=20261125-local-chart-1";
 
 const ROW_HEIGHT = 36;
 const PAGE_SIZE = 200;
 const OVERSCAN = 8;
-const STYLESHEET_URL = new URL("./variant-browser.css?v=20261112-tooltips-1", import.meta.url).href;
+const STYLESHEET_URL = new URL("./variant-browser.css?v=20261130-pm2-blocking", import.meta.url).href;
 const IGV_THEME_URL = new URL("./igv-theme.css?v=20261008-2", import.meta.url).href;
 const IGV_MODULE_URL = "https://cdn.jsdelivr.net/npm/igv@3.8.5/dist/igv.esm.min.js";
 const CLINICAL_BROWSER_URL = new URL("./clinical-browser.html?v=20261009-1", import.meta.url);
@@ -74,6 +74,7 @@ class VariantBrowser extends HTMLElement {
     this.apiBase = "/api/variants";
     this.routePrefix = "variants";
     this.runs = [];
+    this.runPolls = new Map();
     this.selectedRun = null;
     this.samples = [];
     this.workspaces = new Map();
@@ -172,6 +173,8 @@ class VariantBrowser extends HTMLElement {
 
   disconnectedCallback() {
     this.disposeTooltips?.();
+    for (const poll of this.runPolls.values()) poll.controller.abort();
+    this.runPolls.clear();
     window.removeEventListener("hashchange", this.routeHandler);
     if (this.allowArchivedImport) window.removeEventListener("message", this.messageHandler);
     this.visibilityObserver?.disconnect();
@@ -221,7 +224,7 @@ class VariantBrowser extends HTMLElement {
   }
 
   expandVariantTable(payload) {
-    if (payload.format !== "helper-variant-table-compact-v1") return payload;
+    if (!["helper-variant-table-compact-v1", "helper-variant-table-compact-v2"].includes(payload.format)) return payload;
     const shared = payload.shared;
     const expand = index => {
       if (!Array.isArray(shared) || !Number.isInteger(index) || index < 0 || index >= shared.length) {
@@ -231,6 +234,7 @@ class VariantBrowser extends HTMLElement {
     };
     return {...payload.table, items: (payload.table.items || []).map(item => {
       const row = {...item};
+      if (payload.format === "helper-variant-table-compact-v2" && "priority" in item) row.priority = expand(item.priority);
       if (item.filter_data && "annotations" in item.filter_data) row.filter_data = {...item.filter_data,
         annotations: (item.filter_data.annotations || []).map(expand)};
       if (item.clinvar_evidence && "provenance" in item.clinvar_evidence) {
@@ -406,6 +410,9 @@ class VariantBrowser extends HTMLElement {
       const payload = await this.request("/runs");
       this.runs = payload.runs || [];
       this.renderRuns();
+      for (const run of this.runs) {
+        if (run.index_status === "indexing") this.pollIndex(run.history_id, false);
+      }
       this.setStatus(`${this.runs.length} run${this.runs.length === 1 ? "" : "s"} available`);
       if (restore) await this.restoreRoute();
     } catch (error) {
@@ -416,19 +423,60 @@ class VariantBrowser extends HTMLElement {
     }
   }
 
+  runPreparationCells(run) {
+    const preparation = run.priority_preparation;
+    const status = preparation?.status;
+    const active = ["queued", "running", "interrupted"].includes(status);
+    const ready = status === "complete" || status === "partial";
+    const phase = ready && preparation.acmg_preparation ? "ACMG" : preparation?.phase;
+    const label = active ? (phase === "ACMG" ? "Preparing ACMG" : phase === "TABLES" ? "Preparing sample tables" : "Preparing evidence")
+      : ({complete: "Complete", partial: "Ready · evidence incomplete", stale: "Evidence outdated",
+          not_started: "Evidence not prepared", failed: "Preparation failed"})[status] || run.index_status;
+    const tone = active ? "indexing" : status === "partial" || status === "stale" ? "pending" : status || run.index_status;
+    const stageCell = node("div", undefined, "run-stage");
+    stageCell.id = `run-stage-${run.history_id}`;
+    stageCell.append(node("span", label, `badge ${tone}`));
+    const progressCell = node("div", undefined, "run-progress");
+    progressCell.id = `run-progress-${run.history_id}`;
+    if (active || ready) {
+      const progress = phase === "ACMG" ? preparation.acmg_preparation
+        : phase === "TABLES" ? preparation.table_preparation : preparation;
+      const unit = phase === "ACMG" ? "Sample–variant pairs" : phase === "TABLES" ? "Samples" : "Variants";
+      const bar = node("progress", undefined, `run-progress-bar ${tone}`);
+      bar.setAttribute("aria-label", `${label} for ${run.run_id || "run"} in ${unit.toLowerCase()}`);
+      if (progress?.total > 0) {
+        bar.max = progress.total;
+        bar.value = progress.attempted ?? 0;
+      } else if (ready) {
+        bar.max = 1;
+        bar.value = 1;
+      }
+      if (Number.isFinite(progress?.total)) {
+        const count = `${(progress.attempted ?? 0).toLocaleString()} / ${progress.total.toLocaleString()}`;
+        const caption = node("div", undefined, "run-progress-caption");
+        caption.append(node("span", unit), node("span", count, "run-progress-count"));
+        progressCell.append(caption);
+      }
+      progressCell.append(bar);
+    }
+    return [stageCell, progressCell];
+  }
+
   renderRuns() {
     const query = this.shadowRoot.querySelector("#run-search").value.trim().toLowerCase();
     const filtered = this.runs.filter(run => JSON.stringify(run).toLowerCase().includes(query));
     const list = this.shadowRoot.querySelector("#run-list");
     const header = node("div", undefined, "run-row run-table-header");
-    ["Run", "Date", "Samples", "Panel", "Pipeline", "Reference", "Status", ""].forEach(label => {
+    ["Run", "Date", "Samples", "Panel", "Pipeline", "Reference", "Status", "Progress", ""].forEach(label => {
       header.append(node("span", label));
     });
     const rows = filtered.map(run => {
       const row = node("div", undefined, `run-row${run.history_id === this.selectedRun ? " selected" : ""}`);
+      row.dataset.historyId = run.history_id;
       row.tabIndex = 0;
       row.setAttribute("role", "button");
       row.setAttribute("aria-label", `Open run ${run.run_id || "unnamed"}`);
+      row.setAttribute("aria-describedby", `run-stage-${run.history_id} run-progress-${run.history_id}`);
       const summary = run.summary;
       const values = [
         run.run_id || "Unnamed run", this.formatDate(run.created_at),
@@ -436,17 +484,10 @@ class VariantBrowser extends HTMLElement {
         run.reference_build || summary?.reference_build,
       ];
       values.forEach((fieldValue, index) => row.append(node(index === 0 ? "strong" : "span", value(fieldValue))));
-      const preparation = run.priority_preparation;
-      const label = ["queued", "running", "interrupted"].includes(preparation?.status)
-        ? preparation.phase === "ACMG" ? "preparing ACMG" : "preparing evidence"
-        : preparation?.status === "partial" ? "ready · evidence incomplete" : run.index_status;
-      const badge = node("span", label, `badge ${run.index_status}`);
-      const progress = preparation?.phase === "ACMG" ? preparation.acmg_preparation : preparation;
-      badge.title = preparation ? `${label} · ${progress?.attempted || 0} / ${progress?.total || 0} variants` : label;
-      row.append(badge);
+      row.append(...this.runPreparationCells(run));
       const actions = node("div", undefined, "run-row-actions");
       if (run.index_status !== "complete") {
-        const indexButton = node("button", "↻", "icon-button");
+        const indexButton = node("button", "↻", "run-action run-icon-action");
         indexButton.title = run.index_status === "indexing" || run.index_status === "pending" ? "Indexing" : "Create variant index";
         indexButton.setAttribute("aria-label", indexButton.title);
         indexButton.disabled = run.index_status === "indexing" || run.index_status === "pending";
@@ -457,17 +498,18 @@ class VariantBrowser extends HTMLElement {
         actions.append(indexButton);
       }
       if (run.index_status === "complete") {
-        const prepare = node("button", "Priority · ACMG", "secondary-button");
-        prepare.title = "Prepare or retry Priority evidence and ACMG classifications for this run";
+        const prepare = node("button", "↻", "run-action run-icon-action");
+        prepare.setAttribute("aria-label", "Recalculate Priority and ACMG");
+        prepare.title = "Update Priority evidence and ACMG classifications or retry incomplete work";
         prepare.addEventListener("click", async event => {
           event.stopPropagation(); prepare.disabled = true;
           try {
-            await this.request(`/runs/${encodeURIComponent(run.history_id)}/priority-evidence?force=true`, {method: "POST"});
+            await this.request(`/runs/${encodeURIComponent(run.history_id)}/priority-evidence?retry=true`, {method: "POST"});
             this.pollIndex(run.history_id);
           } catch (error) { this.setStatus(error.message, true); prepare.disabled = false; }
         });
         actions.append(prepare);
-        const enrich = node("button", "gnomAD", "secondary-button");
+        const enrich = node("button", "gnomAD", "run-action");
         enrich.title = "Retrieve missing gnomAD frequencies for all unique run alleles";
         enrich.addEventListener("click", async event => {
           event.stopPropagation(); enrich.disabled = true;
@@ -478,7 +520,10 @@ class VariantBrowser extends HTMLElement {
         });
         actions.append(enrich);
       }
-      const infoButton = node("button", "ⓘ", "icon-button");
+      const infoButton = node("button", undefined, "run-action run-icon-action");
+      const infoIcon = node("span", "i", "run-info-icon");
+      infoIcon.setAttribute("aria-hidden", "true");
+      infoButton.append(infoIcon);
       infoButton.title = "Tools and versions";
       infoButton.setAttribute("aria-label", `Tools and versions for ${run.run_id || "run"}`);
       infoButton.addEventListener("click", event => {
@@ -609,13 +654,46 @@ class VariantBrowser extends HTMLElement {
     } catch (error) { this.setStatus(error.message, true); }
   }
 
-  async pollIndex(historyId) {
+  updateRunProgress(historyId, status) {
+    const run = this.runs.find(item => item.history_id === historyId);
+    if (!run) return;
+    const indexChanged = run.index_status !== status.status;
+    run.index_status = status.status;
+    run.priority_preparation = status.priority_preparation;
+    if (indexChanged || this.shadowRoot.querySelector("#run-search").value.trim()) {
+      this.renderRuns();
+      return;
+    }
+    const row = this.shadowRoot.querySelector(`.run-row[data-history-id="${CSS.escape(historyId)}"]`);
+    if (!row) return;
+    const [stage, progress] = this.runPreparationCells(run);
+    row.querySelector(".run-stage").replaceWith(stage);
+    row.querySelector(".run-progress").replaceWith(progress);
+  }
+
+  async pollIndex(historyId, selectWhenReady = true) {
+    const existing = this.runPolls.get(historyId);
+    if (existing) {
+      existing.selectWhenReady ||= selectWhenReady;
+      return;
+    }
+    const poll = {selectWhenReady, controller: new AbortController()};
+    const {signal} = poll.controller;
+    this.runPolls.set(historyId, poll);
     try {
-      const status = await this.request(`/runs/${encodeURIComponent(historyId)}/index-status`);
-      if (status.status === "indexing" || status.status === "pending") {
-        const evidence = status.priority_preparation;
-        if (evidence) this.setStatus(`Preparing run Priority evidence… ${evidence.attempted || 0} / ${evidence.total || 0} variants`);
-        window.setTimeout(() => this.pollIndex(historyId), 1500);
+      let status;
+      do {
+        status = await this.request(`/runs/${encodeURIComponent(historyId)}/index-status`, {signal, cache: "no-store"});
+        if (signal.aborted) return;
+        this.updateRunProgress(historyId, status);
+        if (!["indexing", "pending"].includes(status.status)) break;
+        await this.waitForPriorityEvidence(signal);
+      } while (!signal.aborted);
+      if (signal.aborted) return;
+      if (!poll.selectWhenReady) {
+        if (status.status === "complete" && this.runs.find(run => run.history_id === historyId)?.summary == null) {
+          await this.refreshRuns();
+        }
         return;
       }
       await this.refreshRuns();
@@ -626,7 +704,11 @@ class VariantBrowser extends HTMLElement {
         }
       }
       else this.setStatus(status.error || status.sources?.find(source => source.error)?.error || "Indexing failed", true);
-    } catch (error) { this.setStatus(error.message, true); }
+    } catch (error) {
+      if (!signal.aborted && poll.selectWhenReady) this.setStatus(error.message, true);
+    } finally {
+      if (this.runPolls.get(historyId) === poll) this.runPolls.delete(historyId);
+    }
   }
 
   async selectRun(historyId, routeSampleId = null) {
@@ -637,9 +719,8 @@ class VariantBrowser extends HTMLElement {
     this.renderRuns();
     this.setStatus("Loading samples…");
     try {
-      // Migrate older indexes once at run selection; new indexes already have
-      // their run job. Opening samples only reads its persistent status.
-      await this.request(`/runs/${encodeURIComponent(historyId)}/priority-evidence`, {method: "POST", cache: "no-store"});
+      // Indexing and the explicit Priority · ACMG action own preparation.
+      // Selecting a run must not silently restart stale or completed work.
       const payload = await this.request(`/runs/${encodeURIComponent(historyId)}/samples`);
       this.samples = payload.samples || [];
       this.shadowRoot.querySelector("#sample-search").value = "";
@@ -941,23 +1022,32 @@ class VariantBrowser extends HTMLElement {
         {signal: controller.signal, cache: "no-store"},
       );
       if (controller.signal.aborted || workspace.pageController !== controller) return;
+      if (["queued", "running", "interrupted"].includes(result.status)) {
+        this.pollIndex(workspace.runId, false);
+      }
       if (result.gene_context) {
         workspace.geneContextWarning = result.gene_context.status !== "ready"
           ? "Gene-disease data unavailable"
           : result.gene_context.stale || result.gene_context.preparation_error
             ? "Gene-disease update unavailable; using installed data" : "";
       }
-      if (["complete", "partial"].includes(result.status)) {
+      const tableReady = result.status === "running" && result.phase === "TABLES"
+        && result.table_preparation?.last_sample_id >= workspace.sample.sample_id;
+      if (["complete", "partial"].includes(result.status) || tableReady) {
         workspace.populationEvidenceUnavailable = Object.entries(result.outcomes || {})
           .filter(([status]) => !["FOUND", "NOT_FOUND"].includes(status))
           .reduce((sum, [, count]) => sum + count, 0);
         return;
       }
       if (!["queued", "running", "interrupted"].includes(result.status)) {
-        throw new Error(result.error || "Prepare Priority evidence from the run browser before opening samples.");
+        throw new Error(result.error || (result.status === "stale"
+          ? "Prepared run evidence is outdated. Use the Priority · ACMG recalculation button (↻) in the run browser to update it."
+          : "Use the Priority · ACMG recalculation button (↻) in the run browser to prepare evidence before opening samples."));
       }
-      workspace.loadingMessage = result.phase === "ACMG"
-        ? `Preparing run ACMG… ${result.acmg_preparation?.attempted || 0} / ${result.acmg_preparation?.total || 0} variants`
+      workspace.loadingMessage = result.phase === "TABLES"
+        ? `Preparing sample tables… ${result.table_preparation?.attempted || 0} / ${result.table_preparation?.total || 0} samples`
+        : result.phase === "ACMG"
+        ? `Preparing run ACMG… ${result.acmg_preparation?.attempted || 0} / ${result.acmg_preparation?.total || 0} sample–variant pairs`
         : `Preparing run Priority evidence… ${result.attempted || 0} / ${result.total || 0} variants`;
       if (workspace.key === this.activeWorkspace) this.renderWorkspace();
       await this.waitForPriorityEvidence(controller.signal);
@@ -1000,7 +1090,7 @@ class VariantBrowser extends HTMLElement {
     try {
       await this.preparePriorityEvidence(workspace, controller);
       if (controller.signal.aborted || workspace.pageController !== controller) return;
-      workspace.loadingMessage = "Calculating Priority and loading all variants…";
+      workspace.loadingMessage = "Loading variants and Priority…";
       if (workspace.key === this.activeWorkspace) this.renderWorkspace();
       const payload = this.expandVariantTable(await this.request(
         `/runs/${encodeURIComponent(workspace.runId)}/samples/${workspace.sample.sample_id}/variants?${params}`,
@@ -3053,6 +3143,7 @@ class VariantBrowser extends HTMLElement {
       if (controller.signal.aborted || workspace.gnomadFrequencyController !== controller || workspace.detail?.variant_id !== variantId) return;
       workspace.detail.gnomadFrequency = frequency;
       workspace.detail.gnomadFrequencyLoading = false;
+      this.loadClassifications(workspace, variantId);
       if (frequency.cache === "miss" && frequency.priority_evidence_changed !== false && (frequency.retrieval_status === "NOT_FOUND"
           || ["observed", "not_observed_covered"].includes(frequency.status))) {
         this.refreshVariantPriorities(workspace);
@@ -3156,7 +3247,9 @@ class VariantBrowser extends HTMLElement {
     const detail = workspace.detail;
     if (!detail || detail.variant_id !== variantId) return;
     const {gnomad_enrichment, ...metadata} = detail.metadata || {};
-    const signature = JSON.stringify([detail.acmg_revision, detail.annotations, metadata]);
+    const frequency = detail.gnomadFrequency || detail.gnomad_frequency;
+    const signature = JSON.stringify([detail.acmg_revision, detail.annotations, metadata,
+      frequency?.release, frequency?.availability, frequency?.variant_flags, frequency?.datasets]);
     workspace.classificationCache ||= new Map();
     let cached = workspace.classificationCache.get(variantId);
     if (refresh || cached?.signature !== signature || Date.now() - cached.createdAt > 25 * 60 * 1000) cached = null;
@@ -3180,6 +3273,7 @@ class VariantBrowser extends HTMLElement {
       }
       detail.classificationsLoading = !cached.state;
       const payload = await cached.promise;
+      if (workspace.classificationCache.get(variantId) !== cached) return;
       delete detail.classificationsError;
       const state = cached.state;
       detail.classifications = state?.classifications || payload.items || [];
@@ -3312,7 +3406,7 @@ class VariantBrowser extends HTMLElement {
 
   acmgContent(workspace, associations) {
     const content = node("div", undefined, "detail-content acmg-content");
-    if (workspace.detail.classificationMains?.length) content.append(node("p", "Automatico sul trascritto main: PVS1. Criteri aggiuntivi nella scheda.", "detail-note"));
+    if (workspace.detail.classificationMains?.length) content.append(node("p", "Automatico sul trascritto main: PVS1; BA1, BS1 e PM2 con profilo delle frequenze validato e dati valutabili. Criteri aggiuntivi nella scheda.", "detail-note"));
     if (!associations.length) {
       content.append(node("p", workspace.detail.genePhenotypesError || (workspace.detail.genePhenotypesLoading
         ? "Caricamento associazioni gene–fenotipo…" : "Nessuna associazione gene–fenotipo disponibile."), "empty"));
@@ -3416,7 +3510,7 @@ class VariantBrowser extends HTMLElement {
       try {
         const cached = workspace.classificationCache?.get(workspace.detail.variant_id);
         if (cached && Date.now() - cached.createdAt > 25 * 60 * 1000) await this.loadClassifications(workspace, workspace.detail.variant_id);
-        const module = await import("./acmg-classification.js?v=20261112-acmg-cache-1");
+        const module = await import("./acmg-classification.js?v=20261130-pm2-blocking");
         module.openClassification(this, workspace, gene, association, saved);
       } catch (error) { button.title = error.message; button.textContent = "Classifica · ⚠"; }
       finally { button.disabled = false; }
@@ -3491,7 +3585,7 @@ class VariantBrowser extends HTMLElement {
     calculator.type = "button";
     calculator.disabled = Boolean(workspace.detail.loading || workspace.detail.error);
     calculator.addEventListener("click", async () => {
-      const {openAcmgCalculator} = await import("./acmg-calculator.js?v=20261112-acmg-cache-1");
+      const {openAcmgCalculator} = await import("./acmg-calculator.js?v=20261130-provisional-pvs1-1");
       openAcmgCalculator(this, workspace);
     });
     const inspect = node("button", "Inspect reads", "igv-open");
@@ -4568,29 +4662,31 @@ class VariantBrowser extends HTMLElement {
   }
 
   geneDiseaseMechanism(mechanism = {}, constraint = {}, dosage = {}) {
-    const details = node("details", undefined, "gene-disease-mechanisms");
+    const details = node("details", undefined, "detail-disclosure gene-disease-mechanisms");
     const summary = document.createElement("summary");
     const records = mechanism.records || [];
-    const availableSources = [
-      records.length ? "G2P" : "",
-      constraint.status === "ready" ? "gnomAD" : "",
-      dosage.status === "ready" ? "ClinGen" : "",
-    ].filter(Boolean);
-    summary.append(
-      node("span", "Disease mechanism", "gene-knowledge-label"),
-      node("small", availableSources.join(" · ") || (constraint.refreshing ? "Loading gnomAD…" : "No data")),
-    );
-    const content = node("div", undefined, "gene-mechanism-content");
-
-    const g2p = node("section", undefined, "gene-mechanism-source");
-    const g2pHeading = node("div", undefined, "gene-mechanism-source-heading");
-    g2pHeading.append(node("strong", "Gene2Phenotype"), node("small", "Disease-specific mechanism"));
     const status = String(mechanism.status || "unknown");
     const value = status === "conflicting"
       ? "Conflicting G2P records"
       : status === "supported"
         ? String(mechanism.value || "Unknown")
         : status === "uncertain" ? "Low-confidence evidence only" : "Not available";
+    const summaryValue = {
+      "loss of function": "LOF",
+      "gain of function": "GOF",
+      "dominant negative": "DN",
+    }[value.toLowerCase()] || value;
+    const result = node("span", summaryValue, `gene-mechanism-value ${status}`);
+    result.title = `Gene2Phenotype: ${value}`;
+    summary.append(
+      node("strong", "Disease mechanism", "gene-knowledge-label"),
+      result,
+    );
+    const content = node("div", undefined, "detail-content gene-mechanism-content");
+
+    const g2p = node("section", undefined, "gene-mechanism-source");
+    const g2pHeading = node("div", undefined, "gene-mechanism-source-heading");
+    g2pHeading.append(node("strong", "Gene2Phenotype"), node("small", "Disease-specific mechanism"));
     g2pHeading.append(node("span", value, `gene-mechanism-value ${status}`));
     g2p.append(g2pHeading);
     if (records.length) {
@@ -4665,7 +4761,12 @@ class VariantBrowser extends HTMLElement {
       body.append(row);
     });
     table.append(body);
-    section.append(table, node("small", "Statistical constraint supports interpretation; it does not establish LoF, GoF or DN disease mechanisms.", "gene-mechanism-note"));
+    const tableContainer = node("div", undefined, "gene-constraint-table-container");
+    tableContainer.tabIndex = 0;
+    tableContainer.setAttribute("role", "region");
+    tableContainer.setAttribute("aria-label", "gnomAD transcript constraint table");
+    tableContainer.append(table);
+    section.append(tableContainer, node("small", "Statistical constraint supports interpretation; it does not establish LoF, GoF or DN disease mechanisms.", "gene-mechanism-note"));
     return section;
   }
 
@@ -4708,7 +4809,9 @@ class VariantBrowser extends HTMLElement {
       const title = node("div", undefined, "gene-dosage-title");
       title.append(node("strong", label), node("span", `Score ${item.score || "—"}`, "gene-dosage-score"));
       row.append(title, node("small", item.description || "No assessment description."));
-      if (item.disease_id) row.append(this.geneDiseaseIdentifier(item.disease_id));
+      if (item.disease_id && !/^MONDO:/i.test(item.disease_id)) {
+        row.append(this.geneDiseaseIdentifier(item.disease_id));
+      }
       if ((item.pmids || []).length) {
         const publications = node("div", undefined, "gene-dosage-publications");
         item.pmids.forEach(rawPmid => {
@@ -4730,18 +4833,19 @@ class VariantBrowser extends HTMLElement {
 
   geneDiseasePhenotypicFeatures(association) {
     const features = association.phenotypic_features || [];
-    const details = node("details", undefined, "gene-phenotypic-features");
+    const details = node("details", undefined, "detail-disclosure gene-phenotypic-features");
     const summary = document.createElement("summary");
     summary.append(
-      node("span", "Phenotypic features", "gene-knowledge-label"),
+      node("strong", "Phenotypic features", "gene-knowledge-label"),
       node("small", `${features.length} HPO term${features.length === 1 ? "" : "s"}`),
     );
     details.append(summary);
+    const list = node("div", undefined, "detail-content gene-phenotypic-feature-list");
     if (!features.length) {
-      details.append(node("p", "No disease-specific HPO annotations matched.", "empty"));
+      list.append(node("p", "No disease-specific HPO annotations matched.", "empty"));
+      details.append(list);
       return details;
     }
-    const list = node("div", undefined, "gene-phenotypic-feature-list");
     features.forEach(feature => {
       const row = node("div", undefined, "gene-phenotypic-feature");
       const link = node("a", feature.name || feature.id);
@@ -4796,8 +4900,10 @@ class VariantBrowser extends HTMLElement {
       ...(association.original_disease_ids || []),
     ].filter(Boolean)));
     const container = node("div", undefined, "gene-disease-identifiers");
-    identifiers.forEach(identifier => container.append(this.geneDiseaseIdentifier(identifier)));
-    (association.icd_codes || []).forEach(code => container.append(this.geneDiseaseCode(code)));
+    const values = node("div", undefined, "gene-annotation-values");
+    identifiers.forEach(identifier => values.append(this.geneDiseaseIdentifier(identifier)));
+    (association.icd_codes || []).forEach(code => values.append(this.geneDiseaseCode(code)));
+    container.append(node("span", "Disease databases", "gene-disease-identifiers-label"), values);
     return container;
   }
 
@@ -4835,7 +4941,9 @@ class VariantBrowser extends HTMLElement {
   geneDiseaseInheritance(values = []) {
     const row = node("div", undefined, "gene-disease-inheritance");
     row.append(node("span", "Inheritance", "gene-inheritance-label"));
-    values.forEach(value => row.append(node("strong", value, "gene-inheritance-value")));
+    const annotations = node("div", undefined, "gene-annotation-values");
+    values.forEach(value => annotations.append(node("strong", value, "gene-inheritance-value")));
+    row.append(annotations);
     return row;
   }
 
@@ -4849,8 +4957,9 @@ class VariantBrowser extends HTMLElement {
       return container;
     }
     associations.forEach(association => {
-      const card = node("article", undefined, "gene-phenotype-association");
-      const heading = node("div", undefined, "gene-phenotype-association-heading");
+      const card = node("details", undefined, "detail-disclosure gene-phenotype-association");
+      card.dataset.disclosureKey = `gene-phenotype:${gene.symbol}:${association.disease_id || association.disease || "Unnamed phenotype"}`;
+      const heading = node("summary", undefined, "gene-phenotype-association-heading");
       const headingTools = node("div", undefined, "gene-association-heading-tools");
       headingTools.append(
         node("span", association.strongest_classification || "Unclassified", "gene-evidence-badge"),
@@ -4860,24 +4969,25 @@ class VariantBrowser extends HTMLElement {
         node("strong", association.disease || "Unnamed phenotype"),
         headingTools,
       );
+      const content = node("div", undefined, "detail-content gene-phenotype-association-content");
+      card.append(heading);
       const identifiers = [association.disease_id, ...(association.original_disease_ids || [])].filter(Boolean);
-      if (identifiers.length) card.append(heading, this.geneDiseaseIdentifiers(association));
-      else card.append(heading);
+      if (identifiers.length || (association.icd_codes || []).length) content.append(this.geneDiseaseIdentifiers(association));
       if ((association.inheritance || []).length) {
-        card.append(this.geneDiseaseInheritance(association.inheritance));
+        content.append(this.geneDiseaseInheritance(association.inheritance));
       }
-      card.append(
+      content.append(
         this.geneDiseaseMechanism(association.molecular_mechanism, constraint, dosage),
         this.geneDiseasePhenotypicFeatures(association),
       );
       const assertions = this.genePhenotypeEvidenceAssertions(association);
-      const sources = node("details", undefined, "gene-evidence-sources");
+      const sources = node("details", undefined, "detail-disclosure gene-evidence-sources");
       const sourceSummary = document.createElement("summary");
       sourceSummary.append(
-        node("span", "Supporting databases", "gene-knowledge-label"),
+        node("strong", "Supporting databases", "gene-knowledge-label"),
         node("small", `${assertions.length} source${assertions.length === 1 ? "" : "s"}`),
       );
-      const sourceList = node("div", undefined, "gene-evidence-source-list");
+      const sourceList = node("div", undefined, "detail-content gene-evidence-source-list");
       assertions.forEach(assertion => {
         const row = node("div", undefined, "gene-evidence-source-row");
         const source = node("a", undefined, "gene-evidence-source-link");
@@ -4897,7 +5007,11 @@ class VariantBrowser extends HTMLElement {
         sourceList.append(row);
       });
       sources.append(sourceSummary, sourceList);
-      card.append(sources);
+      content.append(sources);
+      card.append(content);
+      card.querySelectorAll("details").forEach(section => {
+        section.dataset.disclosureKey = `${card.dataset.disclosureKey}:${section.querySelector("summary strong")?.textContent}`;
+      });
       container.append(card);
     });
     return container;

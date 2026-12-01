@@ -1,0 +1,237 @@
+"""Prepared sample tables survive reopening and invalidate on biological edits."""
+from concurrent.futures import ThreadPoolExecutor
+import hashlib
+import json
+from pathlib import Path
+import sqlite3
+import subprocess
+import sys
+import threading
+
+import pytest
+
+from helper_next.api import variants as api
+from helper_next.core import acmg_work_queue, acmg_population_preferences, sample_table_cache as cache
+from helper_variants import store
+from test_clinvar_integration import install, at
+from test_variant_detail_optimization import local_entry
+
+
+@pytest.fixture
+def prepared(tmp_path, monkeypatch):
+    database, sample, other, record = local_entry(tmp_path, monkeypatch)
+    record['id'] = 'RUN'
+    install(tmp_path, monkeypatch, [at(1)])
+    with acmg_work_queue.connect(database) as queue:
+        queue.initialize('local-sources')
+        queue.build(lambda: False)
+    builds = []
+    original = api._build_sample_table
+    def build(*args, **kwargs):
+        builds.append(args[2])
+        return original(*args, **kwargs)
+    monkeypatch.setattr(api, '_build_sample_table', build)
+    def read(**kwargs):
+        return api.sample_variants('RUN', sample, limit=200, load_all=True, compact=True, **kwargs)
+    return database, sample, other, record, builds, read
+
+
+def test_cached_table_skips_priority_and_acmg_and_survives_a_new_process(prepared, monkeypatch):
+    database, sample, _, record, builds, read = prepared
+    first = read()
+    assert first.headers['X-Helper-Sample-Cache'] == 'miss'
+    second = read()
+    assert second.body == first.body and second.headers['X-Helper-Sample-Cache'] == 'hit'
+    assert builds == [sample]
+    script = '''import hashlib,json,sys
+from helper_next.core.sample_table_cache import get_or_build
+def forbidden():
+    raise AssertionError('Reopening must not rebuild Priority or ACMG')
+body,status=get_or_build(sys.argv[1],json.loads(sys.argv[2]),'RUN',int(sys.argv[3]),dict(limit=200,load_all=True),forbidden)
+print(status,hashlib.sha256(body).hexdigest())
+'''
+    result = subprocess.run([sys.executable, '-c', script, str(database), json.dumps(record), str(sample)],
+                            capture_output=True, text=True, timeout=20)
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.strip() == 'hit ' + hashlib.sha256(first.body).hexdigest()
+
+
+@pytest.mark.parametrize('change', ['annotation', 'call', 'gnomad', 'interpretation', 'threshold', 'reference', 'clinvar'])
+def test_changed_inputs_invalidate_saved_sample_table(prepared, tmp_path, monkeypatch, change):
+    database, sample, _, record, builds, read = prepared
+    assert read().headers['X-Helper-Sample-Cache'] == 'miss'
+    if change in ('annotation', 'call'):
+        with store.connect(database) as db:
+            db.execute("UPDATE annotations SET impact='HIGH' WHERE variant_id=1" if change == 'annotation'
+                       else 'UPDATE calls SET depth=depth+1')
+    elif change in ('gnomad', 'interpretation', 'threshold'):
+        filename = dict(gnomad=api.gnomad_frequency.cache_path(),
+                        interpretation=api.acmg_classification_store.path(record['run_dir']),
+                        threshold=acmg_population_preferences.path())[change]
+        filename.parent.mkdir(parents=True, exist_ok=True)
+        with sqlite3.connect(filename) as db:
+            db.execute('CREATE TABLE cache_test_update(value)')
+    elif change == 'reference':
+        fasta = Path(record['run_config']['reference_fasta'])
+        fasta.write_text(fasta.read_text().replace('AAAAAAAAAAAA', 'GAAAAAAAAAAA'))
+    else:
+        install(tmp_path, monkeypatch, [at(1, ClinicalSignificance='Benign')])
+    assert read().headers['X-Helper-Sample-Cache'] == 'miss'
+    assert read().headers['X-Helper-Sample-Cache'] == 'hit'
+    assert builds == [sample, sample]
+
+
+def test_preparation_progress_does_not_invalidate_prepared_tables(prepared):
+    database, sample, _, _, builds, read = prepared
+    body = read().body
+    with store.connect(database) as db:
+        db.execute("UPDATE runs SET metadata_json=json_set(metadata_json,'$.priority_preparation.status','complete')")
+    response = read()
+    assert response.body == body and response.headers['X-Helper-Sample-Cache'] == 'hit'
+    assert builds == [sample]
+
+
+def test_wal_source_edits_invalidate_without_a_main_file_change(prepared):
+    _, sample, _, _, builds, read = prepared
+    filename = api.gnomad_frequency.cache_path()
+    filename.parent.mkdir(parents=True, exist_ok=True)
+    writer = sqlite3.connect(filename)
+    try:
+        writer.execute('PRAGMA journal_mode=WAL')
+        writer.execute('CREATE TABLE cache_test_update(value)')
+        writer.commit()
+        read()
+        before = filename.stat().st_mtime_ns
+        writer.execute('INSERT INTO cache_test_update VALUES (1)')
+        writer.commit()
+        assert filename.stat().st_mtime_ns == before
+        assert read().headers['X-Helper-Sample-Cache'] == 'miss'
+        assert builds == [sample, sample]
+    finally:
+        writer.close()
+
+
+def test_changed_transcript_reference_invalidates_prepared_classifications(prepared, tmp_path):
+    from helper_next.core import acmg_classification, acmg_automatic_store, acmg_pvs1_store
+    database, sample, _, record, builds, read = prepared
+    reference = tmp_path / 'transcript.json'
+    reference.write_text('original transcript')
+    identity = dict(sample='RUN-Q:S1', assembly='GRCh38', chromosome='1', position=1, reference='A', alternate='G',
+                    gene='HGNC:1', disease='MONDO:1', transcript='TX.1', inheritance=['AUTOSOMAL_DOMINANT'])
+    acmg_automatic_store.save(record['run_dir'], identity, 'signature',
+        dict(identity=identity, assessment=acmg_classification.combine([])),
+        dict(reference_files=acmg_pvs1_store.file_states([str(reference)])),
+        acmg_automatic_store.source_revision('GRCh38', record, ['GENE1']),
+        acmg_automatic_store.input_revisions(database, [1])[1])
+    first = read()
+    assert json.loads(first.body)['table']['items'][0]['acmg_classifications'] or any(
+        item['acmg_classifications'] for item in json.loads(first.body)['table']['items'])
+    reference.write_text('changed transcript')
+    response = read()
+    assert response.headers['X-Helper-Sample-Cache'] == 'miss'
+    assert not any(item['acmg_classifications'] for item in json.loads(response.body)['table']['items'])
+    assert builds == [sample, sample]
+
+
+def test_sample_and_filter_requests_do_not_share_incorrect_rows(prepared):
+    _, sample, other, _, builds, read = prepared
+    read()
+    filtered = read(gene='GENE2')
+    assert filtered.headers['X-Helper-Sample-Cache'] == 'miss'
+    assert all(row['gene'] == 'GENE2' for row in json.loads(filtered.body)['table']['items'])
+    assert read().headers['X-Helper-Sample-Cache'] == 'miss'
+    other_response = api.sample_variants('RUN', other, limit=200, load_all=True, compact=True)
+    assert len(json.loads(other_response.body)['table']['items']) == 1
+    assert builds == [sample, sample, sample, other]
+
+
+def test_corrupt_and_unwritable_optional_tables_do_not_block_opening(prepared, tmp_path, monkeypatch):
+    database, sample, _, _, builds, read = prepared
+    expected = read().body
+    filename = cache.path(database, sample)
+    filename.write_bytes(filename.read_bytes() + b'corrupt body')
+    assert read().body == expected and builds == [sample, sample]
+    blocked = tmp_path / 'blocked'
+    blocked.write_text('not a directory')
+    monkeypatch.setattr(cache, 'path', lambda *args: blocked / 'table.json')
+    response = read()
+    assert response.body == expected and response.headers['X-Helper-Sample-Cache'] == 'bypass'
+
+
+def test_temporary_source_errors_are_retried_instead_of_cached(prepared, monkeypatch):
+    database, sample, _, _, builds, read = prepared
+    original = api._build_sample_table
+    def unavailable(*args, **kwargs):
+        result = original(*args, **kwargs)
+        result['clinvar_status'] = 'ERROR'
+        return result
+    monkeypatch.setattr(api, '_build_sample_table', unavailable)
+    assert read().headers['X-Helper-Sample-Cache'] == 'bypass'
+    assert not cache.path(database, sample).exists()
+    monkeypatch.setattr(api, '_build_sample_table', original)
+    assert read().headers['X-Helper-Sample-Cache'] == 'miss'
+    assert read().headers['X-Helper-Sample-Cache'] == 'hit'
+    assert builds == [sample, sample]
+
+
+def test_concurrent_opens_build_one_table(prepared, monkeypatch):
+    _, sample, _, _, builds, read = prepared
+    entered, release = threading.Event(), threading.Event()
+    original = api._build_sample_table
+    def blocked(*args, **kwargs):
+        entered.set()
+        assert release.wait(5)
+        return original(*args, **kwargs)
+    monkeypatch.setattr(api, '_build_sample_table', blocked)
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        jobs = [pool.submit(read) for _ in range(4)]
+        assert entered.wait(5)
+        release.set()
+        responses = [job.result(timeout=10) for job in jobs]
+    assert builds == [sample]
+    assert len({response.body for response in responses}) == 1
+    assert sorted(response.headers['X-Helper-Sample-Cache'] for response in responses) == ['hit', 'hit', 'hit', 'miss']
+
+
+def test_edit_during_computation_cannot_publish_an_obsolete_table(prepared, monkeypatch):
+    database, sample, _, _, builds, read = prepared
+    original = api._build_sample_table
+    def edit(*args, **kwargs):
+        result = original(*args, **kwargs)
+        with store.connect(database) as db:
+            db.execute('UPDATE calls SET depth=depth+1 WHERE variant_id=1')
+        return result
+    monkeypatch.setattr(api, '_build_sample_table', edit)
+    assert read().headers['X-Helper-Sample-Cache'] == 'bypass'
+    assert not cache.path(database, sample).exists()
+    monkeypatch.setattr(api, '_build_sample_table', original)
+    assert read().headers['X-Helper-Sample-Cache'] == 'miss'
+    assert read().headers['X-Helper-Sample-Cache'] == 'hit'
+    assert builds == [sample, sample]
+
+
+def test_run_preparation_warms_all_tables_before_readiness(prepared):
+    database, sample, other, record, builds, read = prepared
+    state, checkpoints = {}, []
+    api.prepare_run_sample_tables(database, record, state, lambda: checkpoints.append(dict(state['table_preparation'])), lambda: False)
+    assert state['phase'] == 'TABLES'
+    assert state['table_preparation'] == dict(status='complete', attempted=2, total=2, last_sample_id=other)
+    assert checkpoints[1]['last_sample_id'] == sample
+    assert checkpoints[-1]['status'] == 'complete'
+    assert builds == [sample, other]
+    assert read(sort_by='priority', sort_direction='desc').headers['X-Helper-Sample-Cache'] == 'hit'
+    assert read().headers['X-Helper-Sample-Cache'] == 'hit'
+    assert builds == [sample, other]
+    assert read(sort_by='priority', sort_direction='asc').headers['X-Helper-Sample-Cache'] == 'miss'
+
+
+def test_stopped_table_preparation_resumes_using_finished_tables(prepared):
+    database, sample, other, record, builds, read = prepared
+    state = {}
+    api.prepare_run_sample_tables(database, record, state, lambda: None, lambda: bool(builds))
+    assert state['table_preparation'] == dict(status='interrupted', attempted=1, total=2, last_sample_id=sample)
+    assert builds == [sample]
+    api.prepare_run_sample_tables(database, record, state, lambda: None, lambda: False)
+    assert state['table_preparation'] == dict(status='complete', attempted=2, total=2, last_sample_id=other)
+    assert builds == [sample, other]
+    assert read().headers['X-Helper-Sample-Cache'] == 'hit'

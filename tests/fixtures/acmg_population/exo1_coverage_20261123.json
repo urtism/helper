@@ -1,0 +1,4174 @@
+{
+  "description": "Public gnomAD 4.1.1 EXO1 allele; cached facts only, no patient metadata.",
+  "identity": {
+    "assembly": "GRCh38",
+    "chromosome": "1",
+    "position": 241881973,
+    "reference": "C",
+    "alternate": "T",
+    "gene": "HGNC:3511",
+    "disease": "MONDO:0005835",
+    "inheritance": [
+      "AUTOSOMAL_DOMINANT"
+    ]
+  },
+  "packet": {
+    "status": "AVAILABLE",
+    "data": {
+      "reference_build": "GRCh38",
+      "chromosome": "1",
+      "position": 241881973,
+      "reference": "C",
+      "alternate": "T",
+      "dataset": "gnomad_r4",
+      "release": "4.1.1",
+      "retrieval_status": "FOUND",
+      "retrieved_at": "2026-11-06T16:37:37.507623+00:00",
+      "source_url": "https://gnomad.broadinstitute.org/variant/1-241881973-C-T?dataset=gnomad_r4",
+      "parser_version": "gnomad-frequency-2",
+      "variant_flags": [],
+      "datasets": {
+        "exomes": {
+          "ac": 1385155,
+          "ac_hemi": 0,
+          "ac_hom": 671440,
+          "af": 0.9686859235264335,
+          "an": 1429932,
+          "coverage": {
+            "adequate": false,
+            "available": true,
+            "mean": 33.41654866905535,
+            "median": null,
+            "minimum_mean": 20.0,
+            "minimum_over_20": 0.8,
+            "over_20": 0.7398292899485188,
+            "scope": "site",
+            "dataset": "exomes",
+            "coverage_index": "gnomad_v4_exome_coverage",
+            "coverage_release": "4.0",
+            "frequency_release": "4.1.1",
+            "source": "https://github.com/broadinstitute/gnomad-browser/blob/main/graphql-api/src/queries/coverage-queries.ts",
+            "reference_build": "GRCh38",
+            "chromosome": "1",
+            "position": 241881973
+          },
+          "filter": "PASS",
+          "filters": [],
+          "flags": [],
+          "freq_comparison_stats": null,
+          "grpmax_faf95": 0.97530992,
+          "grpmax_faf95_population": "nfe",
+          "grpmax_faf99": null,
+          "grpmax_faf99_population": null,
+          "populations": [
+            {
+              "ac": 56890,
+              "ac_hemi": 0,
+              "ac_hom": 27337,
+              "af": 0.9602660184997637,
+              "an": 59244,
+              "faf95": null,
+              "faf99": null,
+              "id": "remaining",
+              "status": "observed"
+            },
+            {
+              "ac": 29832,
+              "ac_hemi": 0,
+              "ac_hom": 14318,
+              "af": 0.9588583183337619,
+              "an": 31112,
+              "faf95": null,
+              "faf99": null,
+              "id": "remaining_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 27058,
+              "ac_hemi": 0,
+              "ac_hom": 13019,
+              "af": 0.96182283520546,
+              "an": 28132,
+              "faf95": null,
+              "faf99": null,
+              "id": "remaining_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 43424,
+              "ac_hemi": 0,
+              "ac_hom": 21131,
+              "af": 0.9735886283126317,
+              "an": 44602,
+              "faf95": null,
+              "faf99": null,
+              "id": "amr",
+              "status": "observed"
+            },
+            {
+              "ac": 24903,
+              "ac_hemi": 0,
+              "ac_hom": 12105,
+              "af": 0.9724695407685099,
+              "an": 25608,
+              "faf95": null,
+              "faf99": null,
+              "id": "amr_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 18521,
+              "ac_hemi": 0,
+              "ac_hom": 9026,
+              "af": 0.975097399178688,
+              "an": 18994,
+              "faf95": null,
+              "faf99": null,
+              "id": "amr_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 52753,
+              "ac_hemi": 0,
+              "ac_hom": 26151,
+              "af": 0.9912996091401083,
+              "an": 53216,
+              "faf95": null,
+              "faf99": null,
+              "id": "fin",
+              "status": "observed"
+            },
+            {
+              "ac": 27273,
+              "ac_hemi": 0,
+              "ac_hom": 13517,
+              "af": 0.9910247093023256,
+              "an": 27520,
+              "faf95": null,
+              "faf99": null,
+              "id": "fin_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 25480,
+              "ac_hemi": 0,
+              "ac_hom": 12634,
+              "af": 0.9915940224159402,
+              "an": 25696,
+              "faf95": null,
+              "faf99": null,
+              "id": "fin_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 5292,
+              "ac_hemi": 0,
+              "ac_hom": 2461,
+              "af": 0.9277699859747546,
+              "an": 5704,
+              "faf95": null,
+              "faf99": null,
+              "id": "mid",
+              "status": "observed"
+            },
+            {
+              "ac": 2296,
+              "ac_hemi": 0,
+              "ac_hom": 1066,
+              "af": 0.9250604351329573,
+              "an": 2482,
+              "faf95": null,
+              "faf99": null,
+              "id": "mid_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 2996,
+              "ac_hemi": 0,
+              "ac_hom": 1395,
+              "af": 0.9298572315332092,
+              "an": 3222,
+              "faf95": null,
+              "faf99": null,
+              "id": "mid_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 1059731,
+              "ac_hemi": 0,
+              "ac_hom": 517645,
+              "af": 0.9768708599198762,
+              "an": 1084822,
+              "faf95": null,
+              "faf99": null,
+              "id": "nfe",
+              "status": "observed"
+            },
+            {
+              "ac": 544083,
+              "ac_hemi": 0,
+              "ac_hom": 265815,
+              "af": 0.9770622925855158,
+              "an": 556856,
+              "faf95": null,
+              "faf99": null,
+              "id": "nfe_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 515648,
+              "ac_hemi": 0,
+              "ac_hom": 251830,
+              "af": 0.9766689521673744,
+              "an": 527966,
+              "faf95": null,
+              "faf99": null,
+              "id": "nfe_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 79767,
+              "ac_hemi": 0,
+              "ac_hom": 37775,
+              "af": 0.946003320683112,
+              "an": 84320,
+              "faf95": null,
+              "faf99": null,
+              "id": "sas",
+              "status": "observed"
+            },
+            {
+              "ac": 20295,
+              "ac_hemi": 0,
+              "ac_hom": 9602,
+              "af": 0.94553671263511,
+              "an": 21464,
+              "faf95": null,
+              "faf99": null,
+              "id": "sas_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 59472,
+              "ac_hemi": 0,
+              "ac_hom": 28173,
+              "af": 0.9461626575028637,
+              "an": 62856,
+              "faf95": null,
+              "faf99": null,
+              "id": "sas_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 24141,
+              "ac_hemi": 0,
+              "ac_hom": 11290,
+              "af": 0.934249226006192,
+              "an": 25840,
+              "faf95": null,
+              "faf99": null,
+              "id": "asj",
+              "status": "observed"
+            },
+            {
+              "ac": 11663,
+              "ac_hemi": 0,
+              "ac_hom": 5460,
+              "af": 0.9351347017318794,
+              "an": 12472,
+              "faf95": null,
+              "faf99": null,
+              "id": "asj_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 12478,
+              "ac_hemi": 0,
+              "ac_hom": 5830,
+              "af": 0.9334230999401556,
+              "an": 13368,
+              "faf95": null,
+              "faf99": null,
+              "id": "asj_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 34237,
+              "ac_hemi": 0,
+              "ac_hom": 14890,
+              "af": 0.8700635324015248,
+              "an": 39350,
+              "faf95": null,
+              "faf99": null,
+              "id": "eas",
+              "status": "observed"
+            },
+            {
+              "ac": 17796,
+              "ac_hemi": 0,
+              "ac_hom": 7728,
+              "af": 0.8684364630099551,
+              "an": 20492,
+              "faf95": null,
+              "faf99": null,
+              "id": "eas_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 16441,
+              "ac_hemi": 0,
+              "ac_hom": 7162,
+              "af": 0.8718315834128751,
+              "an": 18858,
+              "faf95": null,
+              "faf99": null,
+              "id": "eas_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 28920,
+              "ac_hemi": 0,
+              "ac_hom": 12760,
+              "af": 0.880794298592922,
+              "an": 32834,
+              "faf95": null,
+              "faf99": null,
+              "id": "afr",
+              "status": "observed"
+            },
+            {
+              "ac": 16677,
+              "ac_hemi": 0,
+              "ac_hom": 7356,
+              "af": 0.8811687625488746,
+              "an": 18926,
+              "faf95": null,
+              "faf99": null,
+              "id": "afr_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 12243,
+              "ac_hemi": 0,
+              "ac_hom": 5404,
+              "af": 0.8802847282139775,
+              "an": 13908,
+              "faf95": null,
+              "faf99": null,
+              "id": "afr_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 694818,
+              "ac_hemi": 0,
+              "ac_hom": 336967,
+              "af": 0.9691546757572546,
+              "an": 716932,
+              "faf95": null,
+              "faf99": null,
+              "id": "XX",
+              "status": "observed"
+            },
+            {
+              "ac": 690337,
+              "ac_hemi": 0,
+              "ac_hom": 334473,
+              "af": 0.9682145862552595,
+              "an": 713000,
+              "faf95": null,
+              "faf99": null,
+              "id": "XY",
+              "status": "observed"
+            }
+          ],
+          "presence": "PRESENT",
+          "quality_metrics": {
+            "site_quality_metrics": [
+              {
+                "metric": "SiteQuality",
+                "value": 1013624398
+              },
+              {
+                "metric": "inbreeding_coeff",
+                "value": 0.03467387849944337
+              },
+              {
+                "metric": "AS_MQ",
+                "value": 59.99918279817209
+              },
+              {
+                "metric": "AS_FS",
+                "value": 0
+              },
+              {
+                "metric": "AS_MQRankSum",
+                "value": 0
+              },
+              {
+                "metric": "AS_pab_max",
+                "value": 1
+              },
+              {
+                "metric": "AS_QUALapprox",
+                "value": 1013624050
+              },
+              {
+                "metric": "AS_QD",
+                "value": 30.441885803651072
+              },
+              {
+                "metric": "AS_ReadPosRankSum",
+                "value": 0
+              },
+              {
+                "metric": "AS_SOR",
+                "value": 0.7131170250908531
+              },
+              {
+                "metric": "AS_VarDP",
+                "value": 33297019
+              },
+              {
+                "metric": "AS_VQSLOD",
+                "value": 5.6434
+              }
+            ]
+          }
+        },
+        "genomes": {
+          "ac": 143907,
+          "ac_hemi": 0,
+          "ac_hom": 68223,
+          "af": 0.9457859039406924,
+          "an": 152156,
+          "coverage": {
+            "adequate": true,
+            "available": true,
+            "mean": 31.53852054336002,
+            "median": null,
+            "minimum_mean": 20.0,
+            "minimum_over_20": 0.8,
+            "over_20": 0.9088868,
+            "scope": "site",
+            "dataset": "genomes",
+            "coverage_index": "gnomad_v3_genome_coverage",
+            "coverage_release": "3.0.1",
+            "frequency_release": "4.1.1",
+            "source": "https://github.com/broadinstitute/gnomad-browser/blob/main/graphql-api/src/queries/coverage-queries.ts",
+            "reference_build": "GRCh38",
+            "chromosome": "1",
+            "position": 241881973
+          },
+          "filter": "PASS",
+          "filters": [],
+          "flags": [],
+          "freq_comparison_stats": null,
+          "grpmax_faf95": 0.9702008200000002,
+          "grpmax_faf95_population": "nfe",
+          "grpmax_faf99": null,
+          "grpmax_faf99_population": null,
+          "populations": [
+            {
+              "ac": 1992,
+              "ac_hemi": 0,
+              "ac_hom": 939,
+              "af": 0.9440758293838862,
+              "an": 2110,
+              "faf95": null,
+              "faf99": null,
+              "id": "remaining",
+              "status": "observed"
+            },
+            {
+              "ac": 986,
+              "ac_hemi": 0,
+              "ac_hom": 462,
+              "af": 0.939047619047619,
+              "an": 1050,
+              "faf95": null,
+              "faf99": null,
+              "id": "remaining_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 1006,
+              "ac_hemi": 0,
+              "ac_hom": 477,
+              "af": 0.9490566037735849,
+              "an": 1060,
+              "faf95": null,
+              "faf99": null,
+              "id": "remaining_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 14867,
+              "ac_hemi": 0,
+              "ac_hom": 7236,
+              "af": 0.9729712041884817,
+              "an": 15280,
+              "faf95": null,
+              "faf99": null,
+              "id": "amr",
+              "status": "observed"
+            },
+            {
+              "ac": 6580,
+              "ac_hemi": 0,
+              "ac_hom": 3192,
+              "af": 0.9696433834364869,
+              "an": 6786,
+              "faf95": null,
+              "faf99": null,
+              "id": "amr_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 8287,
+              "ac_hemi": 0,
+              "ac_hom": 4044,
+              "af": 0.9756298563692017,
+              "an": 8494,
+              "faf95": null,
+              "faf99": null,
+              "id": "amr_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 10526,
+              "ac_hemi": 0,
+              "ac_hom": 5232,
+              "af": 0.9941443143180959,
+              "an": 10588,
+              "faf95": null,
+              "faf99": null,
+              "id": "fin",
+              "status": "observed"
+            },
+            {
+              "ac": 2538,
+              "ac_hemi": 0,
+              "ac_hom": 1262,
+              "af": 0.9945141065830722,
+              "an": 2552,
+              "faf95": null,
+              "faf99": null,
+              "id": "fin_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 7988,
+              "ac_hemi": 0,
+              "ac_hom": 3970,
+              "af": 0.9940268790443006,
+              "an": 8036,
+              "faf95": null,
+              "faf99": null,
+              "id": "fin_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 846,
+              "ac_hemi": 0,
+              "ac_hom": 393,
+              "af": 0.9276315789473685,
+              "an": 912,
+              "faf95": null,
+              "faf99": null,
+              "id": "ami",
+              "status": "observed"
+            },
+            {
+              "ac": 441,
+              "ac_hemi": 0,
+              "ac_hom": 207,
+              "af": 0.9382978723404255,
+              "an": 470,
+              "faf95": null,
+              "faf99": null,
+              "id": "ami_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 405,
+              "ac_hemi": 0,
+              "ac_hom": 186,
+              "af": 0.916289592760181,
+              "an": 442,
+              "faf95": null,
+              "faf99": null,
+              "id": "ami_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 4496,
+              "ac_hemi": 0,
+              "ac_hom": 1955,
+              "af": 0.8709802402169702,
+              "an": 5162,
+              "faf95": null,
+              "faf99": null,
+              "id": "eas",
+              "status": "observed"
+            },
+            {
+              "ac": 1973,
+              "ac_hemi": 0,
+              "ac_hom": 860,
+              "af": 0.8706972639011474,
+              "an": 2266,
+              "faf95": null,
+              "faf99": null,
+              "id": "eas_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 2523,
+              "ac_hemi": 0,
+              "ac_hom": 1095,
+              "af": 0.8712016574585635,
+              "an": 2896,
+              "faf95": null,
+              "faf99": null,
+              "id": "eas_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 274,
+              "ac_hemi": 0,
+              "ac_hom": 127,
+              "af": 0.9319727891156463,
+              "an": 294,
+              "faf95": null,
+              "faf99": null,
+              "id": "mid",
+              "status": "observed"
+            },
+            {
+              "ac": 135,
+              "ac_hemi": 0,
+              "ac_hom": 63,
+              "af": 0.9375,
+              "an": 144,
+              "faf95": null,
+              "faf99": null,
+              "id": "mid_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 139,
+              "ac_hemi": 0,
+              "ac_hom": 64,
+              "af": 0.9266666666666666,
+              "an": 150,
+              "faf95": null,
+              "faf99": null,
+              "id": "mid_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 4524,
+              "ac_hemi": 0,
+              "ac_hom": 2124,
+              "af": 0.9378109452736318,
+              "an": 4824,
+              "faf95": null,
+              "faf99": null,
+              "id": "sas",
+              "status": "observed"
+            },
+            {
+              "ac": 1078,
+              "ac_hemi": 0,
+              "ac_hom": 502,
+              "af": 0.9357638888888888,
+              "an": 1152,
+              "faf95": null,
+              "faf99": null,
+              "id": "sas_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 3446,
+              "ac_hemi": 0,
+              "ac_hom": 1622,
+              "af": 0.9384531590413944,
+              "an": 3672,
+              "faf95": null,
+              "faf99": null,
+              "id": "sas_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 3271,
+              "ac_hemi": 0,
+              "ac_hom": 1542,
+              "af": 0.9426512968299712,
+              "an": 3470,
+              "faf95": null,
+              "faf99": null,
+              "id": "asj",
+              "status": "observed"
+            },
+            {
+              "ac": 1767,
+              "ac_hemi": 0,
+              "ac_hom": 836,
+              "af": 0.94593147751606,
+              "an": 1868,
+              "faf95": null,
+              "faf99": null,
+              "id": "asj_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 1504,
+              "ac_hemi": 0,
+              "ac_hom": 706,
+              "af": 0.9388264669163545,
+              "an": 1602,
+              "faf95": null,
+              "faf99": null,
+              "id": "asj_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 36716,
+              "ac_hemi": 0,
+              "ac_hom": 16258,
+              "af": 0.8843393227034058,
+              "an": 41518,
+              "faf95": null,
+              "faf99": null,
+              "id": "afr",
+              "status": "observed"
+            },
+            {
+              "ac": 19677,
+              "ac_hemi": 0,
+              "ac_hom": 8743,
+              "af": 0.8886731099268359,
+              "an": 22142,
+              "faf95": null,
+              "faf99": null,
+              "id": "afr_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 17039,
+              "ac_hemi": 0,
+              "ac_hom": 7515,
+              "af": 0.8793868703550785,
+              "an": 19376,
+              "faf95": null,
+              "faf99": null,
+              "id": "afr_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 66395,
+              "ac_hemi": 0,
+              "ac_hom": 32417,
+              "af": 0.976425777228742,
+              "an": 67998,
+              "faf95": null,
+              "faf99": null,
+              "id": "nfe",
+              "status": "observed"
+            },
+            {
+              "ac": 38447,
+              "ac_hemi": 0,
+              "ac_hom": 18784,
+              "af": 0.97720109800732,
+              "an": 39344,
+              "faf95": null,
+              "faf99": null,
+              "id": "nfe_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 27948,
+              "ac_hemi": 0,
+              "ac_hom": 13633,
+              "af": 0.9753612061143296,
+              "an": 28654,
+              "faf95": null,
+              "faf99": null,
+              "id": "nfe_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 73622,
+              "ac_hemi": 0,
+              "ac_hom": 34911,
+              "af": 0.9466145498495642,
+              "an": 77774,
+              "faf95": null,
+              "faf99": null,
+              "id": "XX",
+              "status": "observed"
+            },
+            {
+              "ac": 70285,
+              "ac_hemi": 0,
+              "ac_hom": 33312,
+              "af": 0.9449194697641903,
+              "an": 74382,
+              "faf95": null,
+              "faf99": null,
+              "id": "XY",
+              "status": "observed"
+            },
+            {
+              "ac": 50,
+              "ac_hemi": 0,
+              "ac_hom": 22,
+              "af": 0.8928571428571429,
+              "an": 56,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:japanese",
+              "status": "observed"
+            },
+            {
+              "ac": 13,
+              "ac_hemi": 0,
+              "ac_hom": 5,
+              "af": 0.8125,
+              "an": 16,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:japanese_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 37,
+              "ac_hemi": 0,
+              "ac_hom": 17,
+              "af": 0.925,
+              "an": 40,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:japanese_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 32,
+              "ac_hemi": 0,
+              "ac_hom": 15,
+              "af": 0.9411764705882353,
+              "an": 34,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:adygei",
+              "status": "observed"
+            },
+            {
+              "ac": 19,
+              "ac_hemi": 0,
+              "ac_hom": 9,
+              "af": 0.95,
+              "an": 20,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:adygei_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 13,
+              "ac_hemi": 0,
+              "ac_hom": 6,
+              "af": 0.9285714285714286,
+              "an": 14,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:adygei_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 26,
+              "ac_hemi": 0,
+              "ac_hom": 12,
+              "af": 0.9285714285714286,
+              "an": 28,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:orcadian",
+              "status": "observed"
+            },
+            {
+              "ac": 15,
+              "ac_hemi": 0,
+              "ac_hom": 7,
+              "af": 0.9375,
+              "an": 16,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:orcadian_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 11,
+              "ac_hemi": 0,
+              "ac_hom": 5,
+              "af": 0.9166666666666666,
+              "an": 12,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:orcadian_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 12,
+              "ac_hemi": 0,
+              "ac_hom": 6,
+              "af": 0.75,
+              "an": 16,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:bantusouthafrica",
+              "status": "observed"
+            },
+            {
+              "ac": 0,
+              "ac_hemi": 0,
+              "ac_hom": 0,
+              "af": null,
+              "an": 0,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:bantusouthafrica_XX",
+              "status": "not_covered"
+            },
+            {
+              "ac": 12,
+              "ac_hemi": 0,
+              "ac_hom": 6,
+              "af": 0.75,
+              "an": 16,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:bantusouthafrica_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 45,
+              "ac_hemi": 0,
+              "ac_hom": 20,
+              "af": 0.9,
+              "an": 50,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:yakut",
+              "status": "observed"
+            },
+            {
+              "ac": 13,
+              "ac_hemi": 0,
+              "ac_hom": 6,
+              "af": 0.9285714285714286,
+              "an": 14,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:yakut_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 32,
+              "ac_hemi": 0,
+              "ac_hom": 14,
+              "af": 0.8888888888888888,
+              "an": 36,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:yakut_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 59,
+              "ac_hemi": 0,
+              "ac_hom": 26,
+              "af": 0.8939393939393939,
+              "an": 66,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:han",
+              "status": "observed"
+            },
+            {
+              "ac": 32,
+              "ac_hemi": 0,
+              "ac_hom": 14,
+              "af": 0.8888888888888888,
+              "an": 36,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:han_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 27,
+              "ac_hemi": 0,
+              "ac_hom": 12,
+              "af": 0.9,
+              "an": 30,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:han_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 12,
+              "ac_hemi": 0,
+              "ac_hom": 6,
+              "af": 1.0,
+              "an": 12,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:uygur",
+              "status": "observed"
+            },
+            {
+              "ac": 4,
+              "ac_hemi": 0,
+              "ac_hom": 2,
+              "af": 1.0,
+              "an": 4,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:uygur_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 8,
+              "ac_hemi": 0,
+              "ac_hom": 4,
+              "af": 1.0,
+              "an": 8,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:uygur_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 41,
+              "ac_hemi": 0,
+              "ac_hom": 19,
+              "af": 0.8913043478260869,
+              "an": 46,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:balochi",
+              "status": "observed"
+            },
+            {
+              "ac": 0,
+              "ac_hemi": 0,
+              "ac_hom": 0,
+              "af": null,
+              "an": 0,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:balochi_XX",
+              "status": "not_covered"
+            },
+            {
+              "ac": 41,
+              "ac_hemi": 0,
+              "ac_hom": 19,
+              "af": 0.8913043478260869,
+              "an": 46,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:balochi_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 76,
+              "ac_hemi": 0,
+              "ac_hom": 34,
+              "af": 0.9047619047619048,
+              "an": 84,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:bedouin",
+              "status": "observed"
+            },
+            {
+              "ac": 31,
+              "ac_hemi": 0,
+              "ac_hom": 14,
+              "af": 0.9117647058823529,
+              "an": 34,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:bedouin_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 45,
+              "ac_hemi": 0,
+              "ac_hom": 20,
+              "af": 0.9,
+              "an": 50,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:bedouin_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 48,
+              "ac_hemi": 0,
+              "ac_hom": 23,
+              "af": 0.96,
+              "an": 50,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:russian",
+              "status": "observed"
+            },
+            {
+              "ac": 17,
+              "ac_hemi": 0,
+              "ac_hom": 8,
+              "af": 0.9444444444444444,
+              "an": 18,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:russian_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 31,
+              "ac_hemi": 0,
+              "ac_hom": 15,
+              "af": 0.96875,
+              "an": 32,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:russian_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 18,
+              "ac_hemi": 0,
+              "ac_hom": 9,
+              "af": 1.0,
+              "an": 18,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:daur",
+              "status": "observed"
+            },
+            {
+              "ac": 4,
+              "ac_hemi": 0,
+              "ac_hom": 2,
+              "af": 1.0,
+              "an": 4,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:daur_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 14,
+              "ac_hemi": 0,
+              "ac_hom": 7,
+              "af": 1.0,
+              "an": 14,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:daur_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 22,
+              "ac_hemi": 0,
+              "ac_hom": 11,
+              "af": 1.0,
+              "an": 22,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:pima",
+              "status": "observed"
+            },
+            {
+              "ac": 10,
+              "ac_hemi": 0,
+              "ac_hom": 5,
+              "af": 1.0,
+              "an": 10,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:pima_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 12,
+              "ac_hemi": 0,
+              "ac_hom": 6,
+              "af": 1.0,
+              "an": 12,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:pima_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 13,
+              "ac_hemi": 0,
+              "ac_hom": 5,
+              "af": 0.8125,
+              "an": 16,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:hezhen",
+              "status": "observed"
+            },
+            {
+              "ac": 4,
+              "ac_hemi": 0,
+              "ac_hom": 2,
+              "af": 1.0,
+              "an": 4,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:hezhen_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 9,
+              "ac_hemi": 0,
+              "ac_hom": 3,
+              "af": 0.75,
+              "an": 12,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:hezhen_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 34,
+              "ac_hemi": 0,
+              "ac_hom": 13,
+              "af": 0.7727272727272727,
+              "an": 44,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:biaka",
+              "status": "observed"
+            },
+            {
+              "ac": 0,
+              "ac_hemi": 0,
+              "ac_hom": 0,
+              "af": null,
+              "an": 0,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:biaka_XX",
+              "status": "not_covered"
+            },
+            {
+              "ac": 34,
+              "ac_hemi": 0,
+              "ac_hom": 13,
+              "af": 0.7727272727272727,
+              "an": 44,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:biaka_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 16,
+              "ac_hemi": 0,
+              "ac_hom": 7,
+              "af": 0.8,
+              "an": 20,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:miao",
+              "status": "observed"
+            },
+            {
+              "ac": 4,
+              "ac_hemi": 0,
+              "ac_hom": 1,
+              "af": 0.6666666666666666,
+              "an": 6,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:miao_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 12,
+              "ac_hemi": 0,
+              "ac_hom": 6,
+              "af": 0.8571428571428571,
+              "an": 14,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:miao_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 43,
+              "ac_hemi": 0,
+              "ac_hom": 21,
+              "af": 0.9772727272727273,
+              "an": 44,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:sindhi",
+              "status": "observed"
+            },
+            {
+              "ac": 8,
+              "ac_hemi": 0,
+              "ac_hom": 4,
+              "af": 1.0,
+              "an": 8,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:sindhi_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 35,
+              "ac_hemi": 0,
+              "ac_hom": 17,
+              "af": 0.9722222222222222,
+              "an": 36,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:sindhi_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 17,
+              "ac_hemi": 0,
+              "ac_hom": 7,
+              "af": 0.85,
+              "an": 20,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:northernhan",
+              "status": "observed"
+            },
+            {
+              "ac": 3,
+              "ac_hemi": 0,
+              "ac_hom": 1,
+              "af": 0.75,
+              "an": 4,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:northernhan_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 14,
+              "ac_hemi": 0,
+              "ac_hom": 6,
+              "af": 0.875,
+              "an": 16,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:northernhan_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 15,
+              "ac_hemi": 0,
+              "ac_hom": 7,
+              "af": 0.9375,
+              "an": 16,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:oroqen",
+              "status": "observed"
+            },
+            {
+              "ac": 5,
+              "ac_hemi": 0,
+              "ac_hom": 2,
+              "af": 0.8333333333333334,
+              "an": 6,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:oroqen_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 10,
+              "ac_hemi": 0,
+              "ac_hom": 5,
+              "af": 1.0,
+              "an": 10,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:oroqen_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 7,
+              "ac_hemi": 0,
+              "ac_hom": 2,
+              "af": 0.5833333333333334,
+              "an": 12,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:san",
+              "status": "observed"
+            },
+            {
+              "ac": 0,
+              "ac_hemi": 0,
+              "ac_hom": 0,
+              "af": null,
+              "an": 0,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:san_XX",
+              "status": "not_covered"
+            },
+            {
+              "ac": 7,
+              "ac_hemi": 0,
+              "ac_hom": 2,
+              "af": 0.5833333333333334,
+              "an": 12,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:san_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 16,
+              "ac_hemi": 0,
+              "ac_hom": 7,
+              "af": 0.8,
+              "an": 20,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:tu",
+              "status": "observed"
+            },
+            {
+              "ac": 5,
+              "ac_hemi": 0,
+              "ac_hom": 2,
+              "af": 0.8333333333333334,
+              "an": 6,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:tu_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 11,
+              "ac_hemi": 0,
+              "ac_hom": 5,
+              "af": 0.7857142857142857,
+              "an": 14,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:tu_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 15,
+              "ac_hemi": 0,
+              "ac_hom": 7,
+              "af": 0.9375,
+              "an": 16,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:tuscan",
+              "status": "observed"
+            },
+            {
+              "ac": 4,
+              "ac_hemi": 0,
+              "ac_hom": 2,
+              "af": 1.0,
+              "an": 4,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:tuscan_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 11,
+              "ac_hemi": 0,
+              "ac_hom": 5,
+              "af": 0.9166666666666666,
+              "an": 12,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:tuscan_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 17,
+              "ac_hemi": 0,
+              "ac_hom": 6,
+              "af": 0.7083333333333334,
+              "an": 24,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:mbuti",
+              "status": "observed"
+            },
+            {
+              "ac": 3,
+              "ac_hemi": 0,
+              "ac_hom": 1,
+              "af": 0.75,
+              "an": 4,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:mbuti_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 14,
+              "ac_hemi": 0,
+              "ac_hom": 5,
+              "af": 0.7,
+              "an": 20,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:mbuti_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 72,
+              "ac_hemi": 0,
+              "ac_hom": 34,
+              "af": 0.9473684210526315,
+              "an": 76,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:palestinian",
+              "status": "observed"
+            },
+            {
+              "ac": 47,
+              "ac_hemi": 0,
+              "ac_hom": 22,
+              "af": 0.94,
+              "an": 50,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:palestinian_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 25,
+              "ac_hemi": 0,
+              "ac_hom": 12,
+              "af": 0.9615384615384616,
+              "an": 26,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:palestinian_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 17,
+              "ac_hemi": 0,
+              "ac_hom": 7,
+              "af": 0.85,
+              "an": 20,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:tujia",
+              "status": "observed"
+            },
+            {
+              "ac": 2,
+              "ac_hemi": 0,
+              "ac_hom": 1,
+              "af": 1.0,
+              "an": 2,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:tujia_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 15,
+              "ac_hemi": 0,
+              "ac_hom": 6,
+              "af": 0.8333333333333334,
+              "an": 18,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:tujia_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 67,
+              "ac_hemi": 0,
+              "ac_hom": 32,
+              "af": 0.9571428571428572,
+              "an": 70,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:druze",
+              "status": "observed"
+            },
+            {
+              "ac": 46,
+              "ac_hemi": 0,
+              "ac_hom": 22,
+              "af": 0.9583333333333334,
+              "an": 48,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:druze_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 21,
+              "ac_hemi": 0,
+              "ac_hom": 10,
+              "af": 0.9545454545454546,
+              "an": 22,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:druze_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 47,
+              "ac_hemi": 0,
+              "ac_hom": 23,
+              "af": 0.9791666666666666,
+              "an": 48,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:pathan",
+              "status": "observed"
+            },
+            {
+              "ac": 9,
+              "ac_hemi": 0,
+              "ac_hom": 4,
+              "af": 0.9,
+              "an": 10,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:pathan_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 38,
+              "ac_hemi": 0,
+              "ac_hom": 19,
+              "af": 1.0,
+              "an": 38,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:pathan_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 44,
+              "ac_hemi": 0,
+              "ac_hom": 22,
+              "af": 1.0,
+              "an": 44,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:basque",
+              "status": "observed"
+            },
+            {
+              "ac": 14,
+              "ac_hemi": 0,
+              "ac_hom": 7,
+              "af": 1.0,
+              "an": 14,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:basque_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 30,
+              "ac_hemi": 0,
+              "ac_hom": 15,
+              "af": 1.0,
+              "an": 30,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:basque_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 43,
+              "ac_hemi": 0,
+              "ac_hom": 21,
+              "af": 0.9772727272727273,
+              "an": 44,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:makrani",
+              "status": "observed"
+            },
+            {
+              "ac": 8,
+              "ac_hemi": 0,
+              "ac_hom": 4,
+              "af": 1.0,
+              "an": 8,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:makrani_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 35,
+              "ac_hemi": 0,
+              "ac_hom": 17,
+              "af": 0.9722222222222222,
+              "an": 36,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:makrani_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 47,
+              "ac_hemi": 0,
+              "ac_hom": 23,
+              "af": 0.9791666666666666,
+              "an": 48,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:burusho",
+              "status": "observed"
+            },
+            {
+              "ac": 8,
+              "ac_hemi": 0,
+              "ac_hom": 4,
+              "af": 1.0,
+              "an": 8,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:burusho_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 39,
+              "ac_hemi": 0,
+              "ac_hom": 19,
+              "af": 0.975,
+              "an": 40,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:burusho_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 19,
+              "ac_hemi": 0,
+              "ac_hom": 9,
+              "af": 0.95,
+              "an": 20,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:mongolian",
+              "status": "observed"
+            },
+            {
+              "ac": 6,
+              "ac_hemi": 0,
+              "ac_hom": 3,
+              "af": 1.0,
+              "an": 6,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:mongolian_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 13,
+              "ac_hemi": 0,
+              "ac_hom": 6,
+              "af": 0.9285714285714286,
+              "an": 14,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:mongolian_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 21,
+              "ac_hemi": 0,
+              "ac_hom": 10,
+              "af": 0.9545454545454546,
+              "an": 22,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:bougainville",
+              "status": "observed"
+            },
+            {
+              "ac": 13,
+              "ac_hemi": 0,
+              "ac_hom": 6,
+              "af": 0.9285714285714286,
+              "an": 14,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:bougainville_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 8,
+              "ac_hemi": 0,
+              "ac_hom": 4,
+              "af": 1.0,
+              "an": 8,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:bougainville_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 2,
+              "ac_hemi": 0,
+              "ac_hom": 1,
+              "af": 1.0,
+              "an": 2,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:papuansepik",
+              "status": "observed"
+            },
+            {
+              "ac": 2,
+              "ac_hemi": 0,
+              "ac_hom": 1,
+              "af": 1.0,
+              "an": 2,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:papuansepik_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 0,
+              "ac_hemi": 0,
+              "ac_hom": 0,
+              "af": null,
+              "an": 0,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:papuansepik_XY",
+              "status": "not_covered"
+            },
+            {
+              "ac": 18,
+              "ac_hemi": 0,
+              "ac_hom": 8,
+              "af": 0.9,
+              "an": 20,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:yi",
+              "status": "observed"
+            },
+            {
+              "ac": 1,
+              "ac_hemi": 0,
+              "ac_hom": 0,
+              "af": 0.5,
+              "an": 2,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:yi_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 17,
+              "ac_hemi": 0,
+              "ac_hom": 8,
+              "af": 0.9444444444444444,
+              "an": 18,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:yi_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 13,
+              "ac_hemi": 0,
+              "ac_hom": 6,
+              "af": 0.9285714285714286,
+              "an": 14,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:naxi",
+              "status": "observed"
+            },
+            {
+              "ac": 3,
+              "ac_hemi": 0,
+              "ac_hom": 1,
+              "af": 0.75,
+              "an": 4,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:naxi_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 10,
+              "ac_hemi": 0,
+              "ac_hom": 5,
+              "af": 1.0,
+              "an": 10,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:naxi_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 9,
+              "ac_hemi": 0,
+              "ac_hom": 4,
+              "af": 0.9,
+              "an": 10,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:lahu",
+              "status": "observed"
+            },
+            {
+              "ac": 1,
+              "ac_hemi": 0,
+              "ac_hom": 0,
+              "af": 0.5,
+              "an": 2,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:lahu_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 8,
+              "ac_hemi": 0,
+              "ac_hom": 4,
+              "af": 1.0,
+              "an": 8,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:lahu_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 50,
+              "ac_hemi": 0,
+              "ac_hom": 24,
+              "af": 0.9259259259259259,
+              "an": 54,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:sardinian",
+              "status": "observed"
+            },
+            {
+              "ac": 24,
+              "ac_hemi": 0,
+              "ac_hom": 12,
+              "af": 1.0,
+              "an": 24,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:sardinian_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 26,
+              "ac_hemi": 0,
+              "ac_hom": 12,
+              "af": 0.8666666666666667,
+              "an": 30,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:sardinian_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 20,
+              "ac_hemi": 0,
+              "ac_hom": 10,
+              "af": 1.0,
+              "an": 20,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:karitiana",
+              "status": "observed"
+            },
+            {
+              "ac": 12,
+              "ac_hemi": 0,
+              "ac_hom": 6,
+              "af": 1.0,
+              "an": 12,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:karitiana_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 8,
+              "ac_hemi": 0,
+              "ac_hom": 4,
+              "af": 1.0,
+              "an": 8,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:karitiana_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 47,
+              "ac_hemi": 0,
+              "ac_hom": 22,
+              "af": 0.94,
+              "an": 50,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:mozabite",
+              "status": "observed"
+            },
+            {
+              "ac": 12,
+              "ac_hemi": 0,
+              "ac_hom": 5,
+              "af": 0.8571428571428571,
+              "an": 14,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:mozabite_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 35,
+              "ac_hemi": 0,
+              "ac_hom": 17,
+              "af": 0.9722222222222222,
+              "an": 36,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:mozabite_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 36,
+              "ac_hemi": 0,
+              "ac_hom": 15,
+              "af": 0.8571428571428571,
+              "an": 42,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:yoruba",
+              "status": "observed"
+            },
+            {
+              "ac": 19,
+              "ac_hemi": 0,
+              "ac_hom": 9,
+              "af": 0.95,
+              "an": 20,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:yoruba_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 17,
+              "ac_hemi": 0,
+              "ac_hom": 6,
+              "af": 0.7727272727272727,
+              "an": 22,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:yoruba_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 14,
+              "ac_hemi": 0,
+              "ac_hom": 5,
+              "af": 0.7777777777777778,
+              "an": 18,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:dai",
+              "status": "observed"
+            },
+            {
+              "ac": 5,
+              "ac_hemi": 0,
+              "ac_hom": 2,
+              "af": 0.8333333333333334,
+              "an": 6,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:dai_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 9,
+              "ac_hemi": 0,
+              "ac_hom": 3,
+              "af": 0.75,
+              "an": 12,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:dai_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 21,
+              "ac_hemi": 0,
+              "ac_hom": 10,
+              "af": 0.9545454545454546,
+              "an": 22,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:bergamoitalian",
+              "status": "observed"
+            },
+            {
+              "ac": 8,
+              "ac_hemi": 0,
+              "ac_hom": 4,
+              "af": 1.0,
+              "an": 8,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:bergamoitalian_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 13,
+              "ac_hemi": 0,
+              "ac_hom": 6,
+              "af": 0.9285714285714286,
+              "an": 14,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:bergamoitalian_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 16,
+              "ac_hemi": 0,
+              "ac_hom": 6,
+              "af": 0.8,
+              "an": 20,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:cambodian",
+              "status": "observed"
+            },
+            {
+              "ac": 6,
+              "ac_hemi": 0,
+              "ac_hom": 2,
+              "af": 0.75,
+              "an": 8,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:cambodian_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 10,
+              "ac_hemi": 0,
+              "ac_hom": 4,
+              "af": 0.8333333333333334,
+              "an": 12,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:cambodian_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 52,
+              "ac_hemi": 0,
+              "ac_hom": 25,
+              "af": 0.9629629629629629,
+              "an": 54,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:french",
+              "status": "observed"
+            },
+            {
+              "ac": 31,
+              "ac_hemi": 0,
+              "ac_hom": 15,
+              "af": 0.96875,
+              "an": 32,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:french_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 21,
+              "ac_hemi": 0,
+              "ac_hom": 10,
+              "af": 0.9545454545454546,
+              "an": 22,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:french_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 32,
+              "ac_hemi": 0,
+              "ac_hom": 13,
+              "af": 0.8,
+              "an": 40,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:mandenka",
+              "status": "observed"
+            },
+            {
+              "ac": 12,
+              "ac_hemi": 0,
+              "ac_hom": 5,
+              "af": 0.8571428571428571,
+              "an": 14,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:mandenka_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 20,
+              "ac_hemi": 0,
+              "ac_hom": 8,
+              "af": 0.7692307692307693,
+              "an": 26,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:mandenka_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 14,
+              "ac_hemi": 0,
+              "ac_hom": 7,
+              "af": 1.0,
+              "an": 14,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:surui",
+              "status": "observed"
+            },
+            {
+              "ac": 8,
+              "ac_hemi": 0,
+              "ac_hom": 4,
+              "af": 1.0,
+              "an": 8,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:surui_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 6,
+              "ac_hemi": 0,
+              "ac_hom": 3,
+              "af": 1.0,
+              "an": 6,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:surui_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 43,
+              "ac_hemi": 0,
+              "ac_hom": 20,
+              "af": 0.9347826086956522,
+              "an": 46,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:brahui",
+              "status": "observed"
+            },
+            {
+              "ac": 0,
+              "ac_hemi": 0,
+              "ac_hom": 0,
+              "af": null,
+              "an": 0,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:brahui_XX",
+              "status": "not_covered"
+            },
+            {
+              "ac": 43,
+              "ac_hemi": 0,
+              "ac_hom": 20,
+              "af": 0.9347826086956522,
+              "an": 46,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:brahui_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 30,
+              "ac_hemi": 0,
+              "ac_hom": 14,
+              "af": 0.9375,
+              "an": 32,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:hazara",
+              "status": "observed"
+            },
+            {
+              "ac": 0,
+              "ac_hemi": 0,
+              "ac_hom": 0,
+              "af": null,
+              "an": 0,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:hazara_XX",
+              "status": "not_covered"
+            },
+            {
+              "ac": 30,
+              "ac_hemi": 0,
+              "ac_hom": 14,
+              "af": 0.9375,
+              "an": 32,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:hazara_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 41,
+              "ac_hemi": 0,
+              "ac_hom": 20,
+              "af": 0.9761904761904762,
+              "an": 42,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:kalash",
+              "status": "observed"
+            },
+            {
+              "ac": 8,
+              "ac_hemi": 0,
+              "ac_hom": 4,
+              "af": 1.0,
+              "an": 8,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:kalash_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 33,
+              "ac_hemi": 0,
+              "ac_hom": 16,
+              "af": 0.9705882352941176,
+              "an": 34,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:kalash_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 4,
+              "ac_hemi": 0,
+              "ac_hom": 2,
+              "af": 1.0,
+              "an": 4,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:papuanhighlands",
+              "status": "observed"
+            },
+            {
+              "ac": 2,
+              "ac_hemi": 0,
+              "ac_hom": 1,
+              "af": 1.0,
+              "an": 2,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:papuanhighlands_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 2,
+              "ac_hemi": 0,
+              "ac_hom": 1,
+              "af": 1.0,
+              "an": 2,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:papuanhighlands_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 17,
+              "ac_hemi": 0,
+              "ac_hom": 8,
+              "af": 0.9444444444444444,
+              "an": 18,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:xibo",
+              "status": "observed"
+            },
+            {
+              "ac": 2,
+              "ac_hemi": 0,
+              "ac_hom": 1,
+              "af": 1.0,
+              "an": 2,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:xibo_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 15,
+              "ac_hemi": 0,
+              "ac_hom": 7,
+              "af": 0.9375,
+              "an": 16,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:xibo_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 6,
+              "ac_hemi": 0,
+              "ac_hom": 3,
+              "af": 1.0,
+              "an": 6,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:colombian",
+              "status": "observed"
+            },
+            {
+              "ac": 4,
+              "ac_hemi": 0,
+              "ac_hom": 2,
+              "af": 1.0,
+              "an": 4,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:colombian_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 2,
+              "ac_hemi": 0,
+              "ac_hom": 1,
+              "af": 1.0,
+              "an": 2,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:colombian_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 20,
+              "ac_hemi": 0,
+              "ac_hom": 10,
+              "af": 1.0,
+              "an": 20,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:bantukenya",
+              "status": "observed"
+            },
+            {
+              "ac": 2,
+              "ac_hemi": 0,
+              "ac_hom": 1,
+              "af": 1.0,
+              "an": 2,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:bantukenya_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 18,
+              "ac_hemi": 0,
+              "ac_hom": 9,
+              "af": 1.0,
+              "an": 18,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:bantukenya_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 15,
+              "ac_hemi": 0,
+              "ac_hom": 7,
+              "af": 0.8333333333333334,
+              "an": 18,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:she",
+              "status": "observed"
+            },
+            {
+              "ac": 3,
+              "ac_hemi": 0,
+              "ac_hom": 1,
+              "af": 0.5,
+              "an": 6,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:she_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 12,
+              "ac_hemi": 0,
+              "ac_hom": 6,
+              "af": 1.0,
+              "an": 12,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:she_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 38,
+              "ac_hemi": 0,
+              "ac_hom": 19,
+              "af": 1.0,
+              "an": 38,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:maya",
+              "status": "observed"
+            },
+            {
+              "ac": 34,
+              "ac_hemi": 0,
+              "ac_hom": 17,
+              "af": 1.0,
+              "an": 34,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:maya_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 4,
+              "ac_hemi": 0,
+              "ac_hom": 2,
+              "af": 1.0,
+              "an": 4,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:maya_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 546,
+              "ac_hemi": 0,
+              "ac_hom": 253,
+              "af": 0.9285714285714286,
+              "an": 588,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:XX",
+              "status": "observed"
+            },
+            {
+              "ac": 1023,
+              "ac_hemi": 0,
+              "ac_hom": 472,
+              "af": 0.9117647058823529,
+              "an": 1122,
+              "faf95": null,
+              "faf99": null,
+              "id": "hgdp:XY",
+              "status": "observed"
+            },
+            {
+              "ac": 178,
+              "ac_hemi": 0,
+              "ac_hom": 77,
+              "af": 0.8640776699029126,
+              "an": 206,
+              "faf95": null,
+              "faf99": null,
+              "id": "1kg:esn",
+              "status": "observed"
+            },
+            {
+              "ac": 85,
+              "ac_hemi": 0,
+              "ac_hom": 38,
+              "af": 0.9042553191489362,
+              "an": 94,
+              "faf95": null,
+              "faf99": null,
+              "id": "1kg:esn_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 93,
+              "ac_hemi": 0,
+              "ac_hom": 39,
+              "af": 0.8303571428571429,
+              "an": 112,
+              "faf95": null,
+              "faf99": null,
+              "id": "1kg:esn_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 196,
+              "ac_hemi": 0,
+              "ac_hom": 97,
+              "af": 0.98989898989899,
+              "an": 198,
+              "faf95": null,
+              "faf99": null,
+              "id": "1kg:pur",
+              "status": "observed"
+            },
+            {
+              "ac": 92,
+              "ac_hemi": 0,
+              "ac_hom": 45,
+              "af": 0.9787234042553191,
+              "an": 94,
+              "faf95": null,
+              "faf99": null,
+              "id": "1kg:pur_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 104,
+              "ac_hemi": 0,
+              "ac_hom": 52,
+              "af": 1.0,
+              "an": 104,
+              "faf95": null,
+              "faf99": null,
+              "id": "1kg:pur_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 179,
+              "ac_hemi": 0,
+              "ac_hom": 83,
+              "af": 0.9322916666666666,
+              "an": 192,
+              "faf95": null,
+              "faf99": null,
+              "id": "1kg:pjl",
+              "status": "observed"
+            },
+            {
+              "ac": 84,
+              "ac_hemi": 0,
+              "ac_hom": 38,
+              "af": 0.9130434782608695,
+              "an": 92,
+              "faf95": null,
+              "faf99": null,
+              "id": "1kg:pjl_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 95,
+              "ac_hemi": 0,
+              "ac_hom": 45,
+              "af": 0.95,
+              "an": 100,
+              "faf95": null,
+              "faf99": null,
+              "id": "1kg:pjl_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 184,
+              "ac_hemi": 0,
+              "ac_hom": 90,
+              "af": 0.9787234042553191,
+              "an": 188,
+              "faf95": null,
+              "faf99": null,
+              "id": "1kg:clm",
+              "status": "observed"
+            },
+            {
+              "ac": 100,
+              "ac_hemi": 0,
+              "ac_hom": 49,
+              "af": 0.9803921568627451,
+              "an": 102,
+              "faf95": null,
+              "faf99": null,
+              "id": "1kg:clm_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 84,
+              "ac_hemi": 0,
+              "ac_hom": 41,
+              "af": 0.9767441860465116,
+              "an": 86,
+              "faf95": null,
+              "faf99": null,
+              "id": "1kg:clm_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 173,
+              "ac_hemi": 0,
+              "ac_hom": 73,
+              "af": 0.8480392156862745,
+              "an": 204,
+              "faf95": null,
+              "faf99": null,
+              "id": "1kg:jpt",
+              "status": "observed"
+            },
+            {
+              "ac": 79,
+              "ac_hemi": 0,
+              "ac_hom": 34,
+              "af": 0.8586956521739131,
+              "an": 92,
+              "faf95": null,
+              "faf99": null,
+              "id": "1kg:jpt_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 94,
+              "ac_hemi": 0,
+              "ac_hom": 39,
+              "af": 0.8392857142857143,
+              "an": 112,
+              "faf95": null,
+              "faf99": null,
+              "id": "1kg:jpt_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 172,
+              "ac_hemi": 0,
+              "ac_hom": 72,
+              "af": 0.8431372549019608,
+              "an": 204,
+              "faf95": null,
+              "faf99": null,
+              "id": "1kg:chb",
+              "status": "observed"
+            },
+            {
+              "ac": 95,
+              "ac_hemi": 0,
+              "ac_hom": 39,
+              "af": 0.8333333333333334,
+              "an": 114,
+              "faf95": null,
+              "faf99": null,
+              "id": "1kg:chb_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 77,
+              "ac_hemi": 0,
+              "ac_hom": 33,
+              "af": 0.8555555555555555,
+              "an": 90,
+              "faf95": null,
+              "faf99": null,
+              "id": "1kg:chb_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 182,
+              "ac_hemi": 0,
+              "ac_hom": 84,
+              "af": 0.9285714285714286,
+              "an": 196,
+              "faf95": null,
+              "faf99": null,
+              "id": "1kg:stu",
+              "status": "observed"
+            },
+            {
+              "ac": 78,
+              "ac_hemi": 0,
+              "ac_hom": 36,
+              "af": 0.9285714285714286,
+              "an": 84,
+              "faf95": null,
+              "faf99": null,
+              "id": "1kg:stu_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 104,
+              "ac_hemi": 0,
+              "ac_hom": 48,
+              "af": 0.9285714285714286,
+              "an": 112,
+              "faf95": null,
+              "faf99": null,
+              "id": "1kg:stu_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 188,
+              "ac_hemi": 0,
+              "ac_hom": 87,
+              "af": 0.9215686274509803,
+              "an": 204,
+              "faf95": null,
+              "faf99": null,
+              "id": "1kg:itu",
+              "status": "observed"
+            },
+            {
+              "ac": 78,
+              "ac_hemi": 0,
+              "ac_hom": 36,
+              "af": 0.9285714285714286,
+              "an": 84,
+              "faf95": null,
+              "faf99": null,
+              "id": "1kg:itu_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 110,
+              "ac_hemi": 0,
+              "ac_hom": 51,
+              "af": 0.9166666666666666,
+              "an": 120,
+              "faf95": null,
+              "faf99": null,
+              "id": "1kg:itu_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 201,
+              "ac_hemi": 0,
+              "ac_hom": 99,
+              "af": 0.9757281553398058,
+              "an": 206,
+              "faf95": null,
+              "faf99": null,
+              "id": "1kg:tsi",
+              "status": "observed"
+            },
+            {
+              "ac": 100,
+              "ac_hemi": 0,
+              "ac_hom": 50,
+              "af": 1.0,
+              "an": 100,
+              "faf95": null,
+              "faf99": null,
+              "id": "1kg:tsi_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 101,
+              "ac_hemi": 0,
+              "ac_hom": 49,
+              "af": 0.9528301886792453,
+              "an": 106,
+              "faf95": null,
+              "faf99": null,
+              "id": "1kg:tsi_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 119,
+              "ac_hemi": 0,
+              "ac_hom": 57,
+              "af": 0.9596774193548387,
+              "an": 124,
+              "faf95": null,
+              "faf99": null,
+              "id": "1kg:mxl",
+              "status": "observed"
+            },
+            {
+              "ac": 59,
+              "ac_hemi": 0,
+              "ac_hom": 29,
+              "af": 0.9833333333333333,
+              "an": 60,
+              "faf95": null,
+              "faf99": null,
+              "id": "1kg:mxl_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 60,
+              "ac_hemi": 0,
+              "ac_hom": 28,
+              "af": 0.9375,
+              "an": 64,
+              "faf95": null,
+              "faf99": null,
+              "id": "1kg:mxl_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 231,
+              "ac_hemi": 0,
+              "ac_hom": 112,
+              "af": 0.9705882352941176,
+              "an": 238,
+              "faf95": null,
+              "faf99": null,
+              "id": "1kg:ceu",
+              "status": "observed"
+            },
+            {
+              "ac": 114,
+              "ac_hemi": 0,
+              "ac_hom": 55,
+              "af": 0.9661016949152542,
+              "an": 118,
+              "faf95": null,
+              "faf99": null,
+              "id": "1kg:ceu_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 117,
+              "ac_hemi": 0,
+              "ac_hom": 57,
+              "af": 0.975,
+              "an": 120,
+              "faf95": null,
+              "faf99": null,
+              "id": "1kg:ceu_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 142,
+              "ac_hemi": 0,
+              "ac_hom": 62,
+              "af": 0.8875,
+              "an": 160,
+              "faf95": null,
+              "faf99": null,
+              "id": "1kg:msl",
+              "status": "observed"
+            },
+            {
+              "ac": 69,
+              "ac_hemi": 0,
+              "ac_hom": 29,
+              "af": 0.8625,
+              "an": 80,
+              "faf95": null,
+              "faf99": null,
+              "id": "1kg:msl_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 73,
+              "ac_hemi": 0,
+              "ac_hom": 33,
+              "af": 0.9125,
+              "an": 80,
+              "faf95": null,
+              "faf99": null,
+              "id": "1kg:msl_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 187,
+              "ac_hemi": 0,
+              "ac_hom": 88,
+              "af": 0.9444444444444444,
+              "an": 198,
+              "faf95": null,
+              "faf99": null,
+              "id": "1kg:beb",
+              "status": "observed"
+            },
+            {
+              "ac": 96,
+              "ac_hemi": 0,
+              "ac_hom": 45,
+              "af": 0.9411764705882353,
+              "an": 102,
+              "faf95": null,
+              "faf99": null,
+              "id": "1kg:beb_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 91,
+              "ac_hemi": 0,
+              "ac_hom": 43,
+              "af": 0.9479166666666666,
+              "an": 96,
+              "faf95": null,
+              "faf99": null,
+              "id": "1kg:beb_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 203,
+              "ac_hemi": 0,
+              "ac_hom": 89,
+              "af": 0.875,
+              "an": 232,
+              "faf95": null,
+              "faf99": null,
+              "id": "1kg:yri",
+              "status": "observed"
+            },
+            {
+              "ac": 102,
+              "ac_hemi": 0,
+              "ac_hom": 45,
+              "af": 0.8947368421052632,
+              "an": 114,
+              "faf95": null,
+              "faf99": null,
+              "id": "1kg:yri_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 101,
+              "ac_hemi": 0,
+              "ac_hom": 44,
+              "af": 0.8559322033898306,
+              "an": 118,
+              "faf95": null,
+              "faf99": null,
+              "id": "1kg:yri_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 195,
+              "ac_hemi": 0,
+              "ac_hom": 97,
+              "af": 0.9948979591836735,
+              "an": 196,
+              "faf95": null,
+              "faf99": null,
+              "id": "1kg:fin",
+              "status": "observed"
+            },
+            {
+              "ac": 119,
+              "ac_hemi": 0,
+              "ac_hom": 59,
+              "af": 0.9916666666666667,
+              "an": 120,
+              "faf95": null,
+              "faf99": null,
+              "id": "1kg:fin_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 76,
+              "ac_hemi": 0,
+              "ac_hom": 38,
+              "af": 1.0,
+              "an": 76,
+              "faf95": null,
+              "faf99": null,
+              "id": "1kg:fin_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 179,
+              "ac_hemi": 0,
+              "ac_hom": 78,
+              "af": 0.8861386138613861,
+              "an": 202,
+              "faf95": null,
+              "faf99": null,
+              "id": "1kg:khv",
+              "status": "observed"
+            },
+            {
+              "ac": 96,
+              "ac_hemi": 0,
+              "ac_hom": 42,
+              "af": 0.8888888888888888,
+              "an": 108,
+              "faf95": null,
+              "faf99": null,
+              "id": "1kg:khv_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 83,
+              "ac_hemi": 0,
+              "ac_hom": 36,
+              "af": 0.8829787234042553,
+              "an": 94,
+              "faf95": null,
+              "faf99": null,
+              "id": "1kg:khv_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 166,
+              "ac_hemi": 0,
+              "ac_hom": 78,
+              "af": 0.9431818181818182,
+              "an": 176,
+              "faf95": null,
+              "faf99": null,
+              "id": "1kg:cdx",
+              "status": "observed"
+            },
+            {
+              "ac": 89,
+              "ac_hemi": 0,
+              "ac_hom": 43,
+              "af": 0.967391304347826,
+              "an": 92,
+              "faf95": null,
+              "faf99": null,
+              "id": "1kg:cdx_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 77,
+              "ac_hemi": 0,
+              "ac_hom": 35,
+              "af": 0.9166666666666666,
+              "an": 84,
+              "faf95": null,
+              "faf99": null,
+              "id": "1kg:cdx_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 156,
+              "ac_hemi": 0,
+              "ac_hom": 70,
+              "af": 0.9069767441860465,
+              "an": 172,
+              "faf95": null,
+              "faf99": null,
+              "id": "1kg:lwk",
+              "status": "observed"
+            },
+            {
+              "ac": 84,
+              "ac_hemi": 0,
+              "ac_hom": 38,
+              "af": 0.9130434782608695,
+              "an": 92,
+              "faf95": null,
+              "faf99": null,
+              "id": "1kg:lwk_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 72,
+              "ac_hemi": 0,
+              "ac_hom": 32,
+              "af": 0.9,
+              "an": 80,
+              "faf95": null,
+              "faf99": null,
+              "id": "1kg:lwk_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 160,
+              "ac_hemi": 0,
+              "ac_hom": 70,
+              "af": 0.8695652173913043,
+              "an": 184,
+              "faf95": null,
+              "faf99": null,
+              "id": "1kg:acb",
+              "status": "observed"
+            },
+            {
+              "ac": 86,
+              "ac_hemi": 0,
+              "ac_hom": 39,
+              "af": 0.9148936170212766,
+              "an": 94,
+              "faf95": null,
+              "faf99": null,
+              "id": "1kg:acb_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 74,
+              "ac_hemi": 0,
+              "ac_hom": 31,
+              "af": 0.8222222222222222,
+              "an": 90,
+              "faf95": null,
+              "faf99": null,
+              "id": "1kg:acb_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 87,
+              "ac_hemi": 0,
+              "ac_hom": 37,
+              "af": 0.8529411764705882,
+              "an": 102,
+              "faf95": null,
+              "faf99": null,
+              "id": "1kg:asw",
+              "status": "observed"
+            },
+            {
+              "ac": 46,
+              "ac_hemi": 0,
+              "ac_hom": 19,
+              "af": 0.8214285714285714,
+              "an": 56,
+              "faf95": null,
+              "faf99": null,
+              "id": "1kg:asw_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 41,
+              "ac_hemi": 0,
+              "ac_hom": 18,
+              "af": 0.8913043478260869,
+              "an": 46,
+              "faf95": null,
+              "faf99": null,
+              "id": "1kg:asw_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 197,
+              "ac_hemi": 0,
+              "ac_hom": 93,
+              "af": 0.9471153846153846,
+              "an": 208,
+              "faf95": null,
+              "faf99": null,
+              "id": "1kg:ibs",
+              "status": "observed"
+            },
+            {
+              "ac": 97,
+              "ac_hemi": 0,
+              "ac_hom": 45,
+              "af": 0.9326923076923077,
+              "an": 104,
+              "faf95": null,
+              "faf99": null,
+              "id": "1kg:ibs_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 100,
+              "ac_hemi": 0,
+              "ac_hom": 48,
+              "af": 0.9615384615384616,
+              "an": 104,
+              "faf95": null,
+              "faf99": null,
+              "id": "1kg:ibs_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 165,
+              "ac_hemi": 0,
+              "ac_hom": 78,
+              "af": 0.9482758620689655,
+              "an": 174,
+              "faf95": null,
+              "faf99": null,
+              "id": "1kg:gbr",
+              "status": "observed"
+            },
+            {
+              "ac": 79,
+              "ac_hemi": 0,
+              "ac_hom": 37,
+              "af": 0.9404761904761905,
+              "an": 84,
+              "faf95": null,
+              "faf99": null,
+              "id": "1kg:gbr_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 86,
+              "ac_hemi": 0,
+              "ac_hom": 41,
+              "af": 0.9555555555555556,
+              "an": 90,
+              "faf95": null,
+              "faf99": null,
+              "id": "1kg:gbr_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 167,
+              "ac_hemi": 0,
+              "ac_hom": 82,
+              "af": 0.9823529411764705,
+              "an": 170,
+              "faf95": null,
+              "faf99": null,
+              "id": "1kg:pel",
+              "status": "observed"
+            },
+            {
+              "ac": 84,
+              "ac_hemi": 0,
+              "ac_hom": 41,
+              "af": 0.9767441860465116,
+              "an": 86,
+              "faf95": null,
+              "faf99": null,
+              "id": "1kg:pel_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 83,
+              "ac_hemi": 0,
+              "ac_hom": 41,
+              "af": 0.9880952380952381,
+              "an": 84,
+              "faf95": null,
+              "faf99": null,
+              "id": "1kg:pel_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 182,
+              "ac_hemi": 0,
+              "ac_hom": 83,
+              "af": 0.91,
+              "an": 200,
+              "faf95": null,
+              "faf99": null,
+              "id": "1kg:gih",
+              "status": "observed"
+            },
+            {
+              "ac": 82,
+              "ac_hemi": 0,
+              "ac_hom": 36,
+              "af": 0.8913043478260869,
+              "an": 92,
+              "faf95": null,
+              "faf99": null,
+              "id": "1kg:gih_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 100,
+              "ac_hemi": 0,
+              "ac_hom": 47,
+              "af": 0.9259259259259259,
+              "an": 108,
+              "faf95": null,
+              "faf99": null,
+              "id": "1kg:gih_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 169,
+              "ac_hemi": 0,
+              "ac_hom": 69,
+              "af": 0.8284313725490197,
+              "an": 204,
+              "faf95": null,
+              "faf99": null,
+              "id": "1kg:chs",
+              "status": "observed"
+            },
+            {
+              "ac": 82,
+              "ac_hemi": 0,
+              "ac_hom": 32,
+              "af": 0.803921568627451,
+              "an": 102,
+              "faf95": null,
+              "faf99": null,
+              "id": "1kg:chs_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 87,
+              "ac_hemi": 0,
+              "ac_hom": 37,
+              "af": 0.8529411764705882,
+              "an": 102,
+              "faf95": null,
+              "faf99": null,
+              "id": "1kg:chs_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 198,
+              "ac_hemi": 0,
+              "ac_hom": 84,
+              "af": 0.8608695652173913,
+              "an": 230,
+              "faf95": null,
+              "faf99": null,
+              "id": "1kg:gwd",
+              "status": "observed"
+            },
+            {
+              "ac": 97,
+              "ac_hemi": 0,
+              "ac_hom": 40,
+              "af": 0.8362068965517241,
+              "an": 116,
+              "faf95": null,
+              "faf99": null,
+              "id": "1kg:gwd_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 101,
+              "ac_hemi": 0,
+              "ac_hom": 44,
+              "af": 0.8859649122807017,
+              "an": 114,
+              "faf95": null,
+              "faf99": null,
+              "id": "1kg:gwd_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 2272,
+              "ac_hemi": 0,
+              "ac_hom": 1039,
+              "af": 0.9176090468497576,
+              "an": 2476,
+              "faf95": null,
+              "faf99": null,
+              "id": "1kg:XX",
+              "status": "observed"
+            },
+            {
+              "ac": 2284,
+              "ac_hemi": 0,
+              "ac_hom": 1050,
+              "af": 0.9165329052969502,
+              "an": 2492,
+              "faf95": null,
+              "faf99": null,
+              "id": "1kg:XY",
+              "status": "observed"
+            }
+          ],
+          "presence": "PRESENT",
+          "quality_metrics": {
+            "site_quality_metrics": [
+              {
+                "metric": "SiteQuality",
+                "value": 159122009
+              },
+              {
+                "metric": "inbreeding_coeff",
+                "value": 0.04391163589228397
+              },
+              {
+                "metric": "AS_MQ",
+                "value": 59.99579599291073
+              },
+              {
+                "metric": "AS_FS",
+                "value": 0
+              },
+              {
+                "metric": "AS_MQRankSum",
+                "value": -0.017
+              },
+              {
+                "metric": "AS_pab_max",
+                "value": 1
+              },
+              {
+                "metric": "AS_QUALapprox",
+                "value": 159121531
+              },
+              {
+                "metric": "AS_QD",
+                "value": 31.635116577148438
+              },
+              {
+                "metric": "AS_ReadPosRankSum",
+                "value": 0.317
+              },
+              {
+                "metric": "AS_SOR",
+                "value": 0.6780276327344684
+              },
+              {
+                "metric": "AS_VarDP",
+                "value": 5029902
+              },
+              {
+                "metric": "AS_VQSLOD",
+                "value": 19.9321
+              }
+            ]
+          }
+        },
+        "joint": {
+          "ac": 1529062,
+          "ac_hemi": 0,
+          "ac_hom": 739663,
+          "af": 0.9664835331536552,
+          "an": 1582088,
+          "coverage": {
+            "available": true,
+            "adequate": false,
+            "scope": "site",
+            "method": "ALL_COMPONENTS",
+            "mean": null,
+            "components": {
+              "exomes": {
+                "adequate": false,
+                "available": true,
+                "mean": 33.41654866905535,
+                "median": null,
+                "minimum_mean": 20.0,
+                "minimum_over_20": 0.8,
+                "over_20": 0.7398292899485188,
+                "scope": "site",
+                "dataset": "exomes",
+                "coverage_index": "gnomad_v4_exome_coverage",
+                "coverage_release": "4.0",
+                "frequency_release": "4.1.1",
+                "source": "https://github.com/broadinstitute/gnomad-browser/blob/main/graphql-api/src/queries/coverage-queries.ts",
+                "reference_build": "GRCh38",
+                "chromosome": "1",
+                "position": 241881973
+              },
+              "genomes": {
+                "adequate": true,
+                "available": true,
+                "mean": 31.53852054336002,
+                "median": null,
+                "minimum_mean": 20.0,
+                "minimum_over_20": 0.8,
+                "over_20": 0.9088868,
+                "scope": "site",
+                "dataset": "genomes",
+                "coverage_index": "gnomad_v3_genome_coverage",
+                "coverage_release": "3.0.1",
+                "frequency_release": "4.1.1",
+                "source": "https://github.com/broadinstitute/gnomad-browser/blob/main/graphql-api/src/queries/coverage-queries.ts",
+                "reference_build": "GRCh38",
+                "chromosome": "1",
+                "position": 241881973
+              }
+            },
+            "source": "https://github.com/broadinstitute/gnomad-browser/blob/main/graphql-api/src/queries/coverage-queries.ts",
+            "reference_build": "GRCh38",
+            "chromosome": "1",
+            "position": 241881973,
+            "frequency_release": "4.1.1"
+          },
+          "filter": "PASS",
+          "filters": [],
+          "flags": [],
+          "freq_comparison_stats": {
+            "cochran_mantel_haenszel_test": {
+              "chisq": 0.0013955161836558835,
+              "p_value": 0.9702006700627327
+            },
+            "contingency_table_test": [
+              {
+                "odds_ratio": "0.5639456291989651",
+                "p_value": 0
+              },
+              {
+                "odds_ratio": "0.5656155427852672",
+                "p_value": 0
+              },
+              {
+                "odds_ratio": "0.9806729234273546",
+                "p_value": 0.45409976167626825
+              },
+              {
+                "odds_ratio": "1.4900531170825346",
+                "p_value": 0.002607235704429533
+              },
+              {
+                "odds_ratio": "1.066584724208898",
+                "p_value": 0.9078220816241429
+              },
+              {
+                "odds_ratio": "0.698518401553995",
+                "p_value": 0.0002020896700801964
+              },
+              {
+                "odds_ratio": null,
+                "p_value": null
+              },
+              {
+                "odds_ratio": "1.1568194728665906",
+                "p_value": 0.05897648173664126
+              },
+              {
+                "odds_ratio": "1.0347983752735577",
+                "p_value": 0.13565669035335315
+              },
+              {
+                "odds_ratio": "1.0081662700759",
+                "p_value": 0.8538251756062628
+              },
+              {
+                "odds_ratio": "0.8607474268807903",
+                "p_value": 0.014724008119533743
+              },
+              {
+                "odds_ratio": "0.9765371154144683",
+                "p_value": 0.682116836879857
+              },
+              {
+                "odds_ratio": "0.5643473770104036",
+                "p_value": 1.4909542983641553e-244
+              },
+              {
+                "odds_ratio": "0.563187404126096",
+                "p_value": 4.2188361840775554e-244
+              },
+              {
+                "odds_ratio": "1.0062311792627237",
+                "p_value": 0.8588999932913381
+              },
+              {
+                "odds_ratio": "1.6417670670454698",
+                "p_value": 0.0736179445637859
+              },
+              {
+                "odds_ratio": "1.215031929942438",
+                "p_value": 0.7430535962514153
+              },
+              {
+                "odds_ratio": "0.661052866388818",
+                "p_value": 0.00277343352777841
+              },
+              {
+                "odds_ratio": null,
+                "p_value": null
+              },
+              {
+                "odds_ratio": "1.2135381162226657",
+                "p_value": 0.07424250314587348
+              },
+              {
+                "odds_ratio": "1.0764986479173988",
+                "p_value": 0.017401706930884102
+              },
+              {
+                "odds_ratio": "1.0201333735310385",
+                "p_value": 0.7623925852856401
+              },
+              {
+                "odds_ratio": "0.8391052634852457",
+                "p_value": 0.16305021314568732
+              },
+              {
+                "odds_ratio": "0.9042658329853813",
+                "p_value": 0.21054695322315123
+              },
+              {
+                "odds_ratio": "0.9456553755975924",
+                "p_value": 0.15380334602235557
+              },
+              {
+                "odds_ratio": "1.410719066605746",
+                "p_value": 0.029614353849149948
+              },
+              {
+                "odds_ratio": "0.953211068074269",
+                "p_value": 0.8697686461363444
+              },
+              {
+                "odds_ratio": "0.7394707420383917",
+                "p_value": 0.04182221998969727
+              },
+              {
+                "odds_ratio": null,
+                "p_value": null
+              },
+              {
+                "odds_ratio": "1.0946489501655492",
+                "p_value": 0.45582720528932025
+              },
+              {
+                "odds_ratio": "0.9915435159458702",
+                "p_value": 0.8038252667221937
+              },
+              {
+                "odds_ratio": "0.9943902096586168",
+                "p_value": 0.9247970978643268
+              },
+              {
+                "odds_ratio": "0.8676101909190255",
+                "p_value": 0.04501358803859817
+              },
+              {
+                "odds_ratio": "1.0224067366277267",
+                "p_value": 0.7928406156991659
+              }
+            ],
+            "stat_union": {
+              "gen_ancs": [
+                "amr",
+                "mid",
+                "nfe",
+                "sas",
+                "eas",
+                "afr"
+              ],
+              "p_value": 0.9702006700627327,
+              "stat_test_name": "cochran_mantel_haenszel_test"
+            }
+          },
+          "grpmax_faf95": 0.97533098,
+          "grpmax_faf95_population": "nfe",
+          "grpmax_faf99": null,
+          "grpmax_faf99_population": null,
+          "populations": [
+            {
+              "ac": 58882,
+              "ac_hemi": 0,
+              "ac_hom": 28276,
+              "af": 0.9597092284121654,
+              "an": 61354,
+              "faf95": null,
+              "faf99": null,
+              "id": "remaining",
+              "status": "observed"
+            },
+            {
+              "ac": 30818,
+              "ac_hemi": 0,
+              "ac_hom": 14780,
+              "af": 0.9582115540078353,
+              "an": 32162,
+              "faf95": null,
+              "faf99": null,
+              "id": "remaining_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 28064,
+              "ac_hemi": 0,
+              "ac_hom": 13496,
+              "af": 0.9613592765141135,
+              "an": 29192,
+              "faf95": null,
+              "faf99": null,
+              "id": "remaining_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 58291,
+              "ac_hemi": 0,
+              "ac_hom": 28367,
+              "af": 0.9734310811262149,
+              "an": 59882,
+              "faf95": null,
+              "faf99": null,
+              "id": "amr",
+              "status": "observed"
+            },
+            {
+              "ac": 31483,
+              "ac_hemi": 0,
+              "ac_hom": 15297,
+              "af": 0.9718775081805272,
+              "an": 32394,
+              "faf95": null,
+              "faf99": null,
+              "id": "amr_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 26808,
+              "ac_hemi": 0,
+              "ac_hom": 13070,
+              "af": 0.9752619324796274,
+              "an": 27488,
+              "faf95": null,
+              "faf99": null,
+              "id": "amr_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 63279,
+              "ac_hemi": 0,
+              "ac_hom": 31383,
+              "af": 0.9917716757570059,
+              "an": 63804,
+              "faf95": null,
+              "faf99": null,
+              "id": "fin",
+              "status": "observed"
+            },
+            {
+              "ac": 29811,
+              "ac_hemi": 0,
+              "ac_hom": 14779,
+              "af": 0.9913208300079809,
+              "an": 30072,
+              "faf95": null,
+              "faf99": null,
+              "id": "fin_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 33468,
+              "ac_hemi": 0,
+              "ac_hom": 16604,
+              "af": 0.9921736036997509,
+              "an": 33732,
+              "faf95": null,
+              "faf99": null,
+              "id": "fin_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 846,
+              "ac_hemi": 0,
+              "ac_hom": 393,
+              "af": 0.9276315789473685,
+              "an": 912,
+              "faf95": null,
+              "faf99": null,
+              "id": "ami",
+              "status": "observed"
+            },
+            {
+              "ac": 441,
+              "ac_hemi": 0,
+              "ac_hom": 207,
+              "af": 0.9382978723404255,
+              "an": 470,
+              "faf95": null,
+              "faf99": null,
+              "id": "ami_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 405,
+              "ac_hemi": 0,
+              "ac_hom": 186,
+              "af": 0.916289592760181,
+              "an": 442,
+              "faf95": null,
+              "faf99": null,
+              "id": "ami_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 38733,
+              "ac_hemi": 0,
+              "ac_hom": 16845,
+              "af": 0.8701698418404026,
+              "an": 44512,
+              "faf95": null,
+              "faf99": null,
+              "id": "eas",
+              "status": "observed"
+            },
+            {
+              "ac": 19769,
+              "ac_hemi": 0,
+              "ac_hom": 8588,
+              "af": 0.8686615695579576,
+              "an": 22758,
+              "faf95": null,
+              "faf99": null,
+              "id": "eas_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 18964,
+              "ac_hemi": 0,
+              "ac_hom": 8257,
+              "af": 0.8717477245564034,
+              "an": 21754,
+              "faf95": null,
+              "faf99": null,
+              "id": "eas_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 5566,
+              "ac_hemi": 0,
+              "ac_hom": 2588,
+              "af": 0.9279759919973325,
+              "an": 5998,
+              "faf95": null,
+              "faf99": null,
+              "id": "mid",
+              "status": "observed"
+            },
+            {
+              "ac": 2431,
+              "ac_hemi": 0,
+              "ac_hom": 1129,
+              "af": 0.9257425742574258,
+              "an": 2626,
+              "faf95": null,
+              "faf99": null,
+              "id": "mid_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 3135,
+              "ac_hemi": 0,
+              "ac_hom": 1459,
+              "af": 0.9297153024911032,
+              "an": 3372,
+              "faf95": null,
+              "faf99": null,
+              "id": "mid_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 84291,
+              "ac_hemi": 0,
+              "ac_hom": 39899,
+              "af": 0.9455599928206049,
+              "an": 89144,
+              "faf95": null,
+              "faf99": null,
+              "id": "sas",
+              "status": "observed"
+            },
+            {
+              "ac": 21373,
+              "ac_hemi": 0,
+              "ac_hom": 10104,
+              "af": 0.9450389105058365,
+              "an": 22616,
+              "faf95": null,
+              "faf99": null,
+              "id": "sas_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 62918,
+              "ac_hemi": 0,
+              "ac_hom": 29795,
+              "af": 0.9457371332371333,
+              "an": 66528,
+              "faf95": null,
+              "faf99": null,
+              "id": "sas_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 27412,
+              "ac_hemi": 0,
+              "ac_hom": 12832,
+              "af": 0.9352439440464005,
+              "an": 29310,
+              "faf95": null,
+              "faf99": null,
+              "id": "asj",
+              "status": "observed"
+            },
+            {
+              "ac": 13430,
+              "ac_hemi": 0,
+              "ac_hom": 6296,
+              "af": 0.9365411436541143,
+              "an": 14340,
+              "faf95": null,
+              "faf99": null,
+              "id": "asj_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 13982,
+              "ac_hemi": 0,
+              "ac_hom": 6536,
+              "af": 0.9340013360053441,
+              "an": 14970,
+              "faf95": null,
+              "faf99": null,
+              "id": "asj_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 65636,
+              "ac_hemi": 0,
+              "ac_hom": 29018,
+              "af": 0.8827738325801593,
+              "an": 74352,
+              "faf95": null,
+              "faf99": null,
+              "id": "afr",
+              "status": "observed"
+            },
+            {
+              "ac": 36354,
+              "ac_hemi": 0,
+              "ac_hom": 16099,
+              "af": 0.8852147657543586,
+              "an": 41068,
+              "faf95": null,
+              "faf99": null,
+              "id": "afr_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 29282,
+              "ac_hemi": 0,
+              "ac_hom": 12919,
+              "af": 0.8797620478307896,
+              "an": 33284,
+              "faf95": null,
+              "faf99": null,
+              "id": "afr_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 1126126,
+              "ac_hemi": 0,
+              "ac_hom": 550062,
+              "af": 0.9768446071372807,
+              "an": 1152820,
+              "faf95": null,
+              "faf99": null,
+              "id": "nfe",
+              "status": "observed"
+            },
+            {
+              "ac": 582530,
+              "ac_hemi": 0,
+              "ac_hom": 284599,
+              "af": 0.9770714525327071,
+              "an": 596200,
+              "faf95": null,
+              "faf99": null,
+              "id": "nfe_XX",
+              "status": "observed"
+            },
+            {
+              "ac": 543596,
+              "ac_hemi": 0,
+              "ac_hom": 265463,
+              "af": 0.9766016312744781,
+              "an": 556620,
+              "faf95": null,
+              "faf99": null,
+              "id": "nfe_XY",
+              "status": "observed"
+            },
+            {
+              "ac": 1529062,
+              "ac_hemi": 0,
+              "ac_hom": 739663,
+              "af": 0.9664835331536552,
+              "an": 1582088,
+              "faf95": null,
+              "faf99": null,
+              "id": "",
+              "status": "observed"
+            },
+            {
+              "ac": 768440,
+              "ac_hemi": 0,
+              "ac_hom": 371878,
+              "af": 0.9669487835753096,
+              "an": 794706,
+              "faf95": null,
+              "faf99": null,
+              "id": "XX",
+              "status": "observed"
+            },
+            {
+              "ac": 760622,
+              "ac_hemi": 0,
+              "ac_hom": 367785,
+              "af": 0.966013955106924,
+              "an": 787382,
+              "faf95": null,
+              "faf99": null,
+              "id": "XY",
+              "status": "observed"
+            },
+            {
+              "ac": 768440,
+              "ac_hemi": 0,
+              "ac_hom": 371878,
+              "af": 0.9669487835753096,
+              "an": 794706,
+              "faf95": null,
+              "faf99": null,
+              "id": "XX",
+              "status": "observed"
+            },
+            {
+              "ac": 760622,
+              "ac_hemi": 0,
+              "ac_hom": 367785,
+              "af": 0.966013955106924,
+              "an": 787382,
+              "faf95": null,
+              "faf99": null,
+              "id": "XY",
+              "status": "observed"
+            }
+          ],
+          "presence": "PRESENT",
+          "quality_metrics": null
+        }
+      }
+    }
+  }
+}

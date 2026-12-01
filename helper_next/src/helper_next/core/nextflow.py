@@ -76,7 +76,7 @@ ENTRY_STEP_REQUIRED_COLUMNS = {
     "variant_annotation": [],
     "cnv_annotation": [],
     "annotation": ["merged_vcf"],
-    "postannotation": [],
+    "postannotation": ["merged_vcf"],
 }
 
 SUPPORTED_ALIGNMENT_TOOL_PREFIXES = ("BWA", "BOWTIE2", "NOVOALIGN")
@@ -456,7 +456,7 @@ def _validate_step_operations(step, step_config, errors):
         if operation_config and not isinstance(operation_config, dict):
             errors.append("pipeline.{}.{}: expected a JSON object".format(step, operation))
             continue
-        if operation in ("vcf_filter", "vcf_to_tsv", "ann_vcf_to_tsv"):
+        if operation in ("vcf_filter", "vcf_to_tsv", "ann_vcf_to_tsv", "filter_by_trs_list"):
             continue
         if operation_config and "tool" in operation_config and not operation_config.get("tool"):
             errors.append("pipeline.{}.{}: missing selected tool".format(step, operation))
@@ -493,6 +493,8 @@ def _validate_tools_and_reference(pipeline_config, tools_config, workflow, error
             errors.append("tools.{}.fasta: missing reference FASTA".format(reference_version))
 
     for step in workflow:
+        if step == "postannotation":
+            continue
         step_config = pipeline_config.get(step, {})
         for tool_name in _selected_tools_for_step(step_config):
             if tool_name and tool_name not in tools_config:

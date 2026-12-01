@@ -1,4 +1,5 @@
-"""Run indexing owns population acquisition; sample opening only reads prepared data."""
+"""Run indexing owns population acquisition and readiness."""
+import io
 from pathlib import Path
 import sqlite3
 import subprocess
@@ -9,6 +10,7 @@ import pytest
 from helper_next.api import variants as api
 from helper_variants import gene_phenotype, gnomad_enrichment, gnomad_frequency as g, query, run_evidence as jobs, store
 from test_gnomad_frequency import provider
+from test_gene_phenotype import HEADER
 from test_variant_query import query_store
 from test_variants_api import archived_run, CapturingBackgroundTasks
 
@@ -107,7 +109,7 @@ def test_failed_evidence_is_reported_and_explicit_retry_preserves_successes(tmp_
     with sqlite3.connect(g.cache_path()) as db:
         db.execute("UPDATE frequencies SET retrieved_at='2000-01-01T00:00:00+00:00'")
     calls = provider(monkeypatch)
-    retry = jobs.prepare_run(database, force=True)
+    retry = jobs.prepare_run(database, retry=True)
     assert retry['status'] == 'complete' and retry['unavailable'] == 0
     assert retry['outcomes'] == {'FOUND': 5} and len(calls) == 1
 
@@ -139,6 +141,8 @@ def test_first_cache_creation_does_not_publish_active_job_as_stale(tmp_path, mon
 
 
 def test_indexing_prepares_run_automatically_and_readiness_checks_do_not_acquire(tmp_path, monkeypatch):
+    from test_clinvar_integration import install, at
+    install(tmp_path, monkeypatch, [at(10)])
     monkeypatch.setattr(jobs, 'launch', lambda function, *args: function(*args))
     record = archived_run(tmp_path)
     calls = provider(monkeypatch)
@@ -157,6 +161,9 @@ def test_indexing_prepares_run_automatically_and_readiness_checks_do_not_acquire
     repeat = CapturingBackgroundTasks()
     assert api.start_run_priority_evidence(record['id'], repeat)['status'] == 'complete'
     assert repeat.task is None
+    monkeypatch.setattr(query, 'list_variants', lambda *a, **kw: pytest.fail('A ready run must already have its sample tables'))
+    response = api.sample_variants(record['id'], 1, limit=200, load_all=True, compact=True)
+    assert response.headers['X-Helper-Sample-Cache'] == 'hit'
 
 
 def test_polling_resumes_an_abandoned_preparation(tmp_path, monkeypatch):
@@ -195,7 +202,7 @@ def test_http_index_pipeline_and_read_only_readiness_after_completion(tmp_path, 
             for _ in range(2):
                 state = (await client.get(base + '/priority-evidence')).json()
                 assert state['status'] == 'complete' and state['attempted'] == state['total'] == 1
-            prepared = await client.post(base + '/priority-evidence')
+            prepared = await client.post(base + '/priority-evidence?retry=true')
             assert prepared.status_code == 202 and prepared.json()['status'] == 'complete'
     asyncio.run(exercise())
     assert len(calls) == 1
@@ -312,3 +319,157 @@ def test_application_lifecycle_recovers_jobs_and_requests_cooperative_stop(monke
         asyncio.run(exercise())
     finally:
         jobs.resume()
+
+
+def test_acmg_queue_reopens_changed_inputs_global_sources_and_explicit_retry(tmp_path, monkeypatch):
+    from helper_next.api import acmg_calculator
+    record = archived_run(tmp_path)
+    database = Path(api.variant_indexer.index_run(record)['database'])
+    with store.connect(database) as db:
+        release = store.register_annotation_release(db, 'queue-test', 'VEP', 'GRCh38', '116')
+        store.record_annotation(db, 1, release, gene='GENE1', transcript='TX.1', impact='MODERATE')
+    provider(monkeypatch)
+    evaluated = []
+    def evaluate(payload, entry):
+        evaluated.append((payload['sample_id'], payload['variant_id']))
+        return {'automatic': []}
+    monkeypatch.setattr(acmg_calculator, 'prepare_automatic_classification', evaluate)
+    assert jobs.prepare_run(database, record)['status'] == 'complete'
+    assert len(evaluated) == 1
+    assert jobs.prepare_run(database, record)['status'] == 'complete'
+    assert len(evaluated) == 1
+    with store.connect(database) as db:
+        db.execute("UPDATE annotations SET impact='HIGH'")
+    assert jobs.status(database, record)['status'] == 'stale'
+    assert jobs.prepare_run(database, record)['status'] == 'complete'
+    assert len(evaluated) == 2
+    record['run_config'] = dict(reference_version='changed-reference-version')
+    assert jobs.status(database, record)['status'] == 'stale'
+    assert jobs.prepare_run(database, record)['status'] == 'complete'
+    assert len(evaluated) == 3
+    assert jobs.prepare_run(database, record, force=True)['status'] == 'complete'
+    assert len(evaluated) == 4
+
+
+def test_retry_only_reopens_failed_acmg_jobs_and_reuses_ready_frequencies(tmp_path, monkeypatch):
+    from helper_next.api import acmg_calculator
+    database, first, second = query_store(tmp_path)
+    record = dict(id='RUN', run_dir=str(tmp_path))
+    provider(monkeypatch)
+    evaluated = []
+    def evaluate(payload, entry):
+        key = (payload['sample_id'], payload['variant_id'])
+        evaluated.append(key)
+        return {'automatic': [{'error': 'Reference unavailable'}] if key == (first, 2) else []}
+    monkeypatch.setattr(acmg_calculator, 'prepare_automatic_classification', evaluate)
+    result = jobs.prepare_run(database, record)
+    assert result['status'] == 'partial' and result['unavailable'] == 0
+    assert result['acmg_preparation']['errors'] == 1
+    assert sorted(evaluated) == [(first, i) for i in range(1, 6)] + [(second, 1)]
+    evaluated.clear()
+    def restored(payload, entry):
+        evaluated.append((payload['sample_id'], payload['variant_id']))
+        return {'automatic': []}
+    monkeypatch.setattr(acmg_calculator, 'prepare_automatic_classification', restored)
+    monkeypatch.setattr(gnomad_enrichment, 'prepare_batch', lambda *a, **k: pytest.fail('Reuse ready frequencies'))
+    result = jobs.prepare_run(database, record, retry=True)
+    assert result['status'] == 'complete' and result['attempted'] == result['total'] == 5
+    assert result['acmg_preparation']['attempted'] == result['acmg_preparation']['total'] == 6
+    assert result['acmg_preparation']['errors'] == 0
+    assert evaluated == [(first, 2)]
+    assert jobs.prepare_run(database, record, retry=True) == result
+    assert evaluated == [(first, 2)]
+    refreshed = []
+    def refresh():
+        refreshed.append(True)
+        return {'status': 'ready', 'stale': False}
+    cache_status = gene_phenotype.cache_status
+    monkeypatch.setattr(gene_phenotype, 'cache_status', lambda database=None: dict(cache_status(database), stale=True))
+    monkeypatch.setattr(gene_phenotype, 'prepare_priority_contexts', refresh)
+    result = jobs.prepare_run(database, record, retry=True)
+    assert result['status'] == 'complete', result.get('error')
+    assert refreshed == [True] and evaluated == [(first, 2)]
+
+
+def test_running_table_preparation_exposes_progress_only_for_current_inputs(tmp_path, monkeypatch):
+    from helper_next.api import acmg_calculator
+    database, first, second = query_store(tmp_path)
+    record = dict(id='RUN', run_dir=str(tmp_path))
+    provider(monkeypatch)
+    monkeypatch.setattr(acmg_calculator, 'prepare_automatic_classification', lambda *a: {'automatic': []})
+    visible = []
+    def build(entry, identifier, sample_id, options):
+        if sample_id == second:
+            visible.append(jobs.status(database, record)['table_preparation']['last_sample_id'])
+            with store.connect(database) as db:
+                db.execute("UPDATE annotations SET impact='HIGH' WHERE variant_id=1")
+            visible.append(jobs.status(database, record)['table_preparation']['last_sample_id'])
+    monkeypatch.setattr(api, '_prepared_sample_table', build)
+    jobs.prepare_run(database, record)
+    assert visible == [first, None]
+    assert jobs.status(database, record)['status'] == 'stale'
+
+
+@pytest.mark.parametrize('legacy_queue', [False, True])
+def test_legacy_constraint_refresh_during_tables_keeps_samples_openable(tmp_path, monkeypatch, legacy_queue):
+    from helper_next.api import acmg_calculator
+    from helper_next.core import acmg_automatic_store as automatic
+    database, first, second = query_store(tmp_path)
+    record = dict(id='RUN', run_dir=str(tmp_path))
+    catalog = gene_phenotype.cache_path()
+    gene_phenotype.build_cache(io.StringIO(HEADER), catalog)
+    acquisitions = provider(monkeypatch)
+    monkeypatch.setattr(acmg_calculator, 'prepare_automatic_classification', lambda *a: {'automatic': []})
+    checked = []
+    def build(entry, identifier, sample_id, options):
+        if sample_id == second and not checked:
+            with sqlite3.connect(catalog) as db:
+                db.execute(gene_phenotype._INSERT_GNOMAD_CONSTRAINT,
+                           ('GENE1', 'ENSG1', 'ENST1', 1, .99, .3, .1, 1, 10, 2, 2, .1, 1, 10,
+                            '2026-01-01T00:00:00Z', 'https://example.test'))
+            checked.append(jobs.status(database, record)['table_preparation']['last_sample_id'])
+    monkeypatch.setattr(api, '_prepared_sample_table', build)
+    with monkeypatch.context() as patch:
+        if legacy_queue:
+            revision = automatic.queue_revision
+            patch.setattr(automatic, 'queue_revision', lambda *args, **kwargs: revision(*args, legacy=True))
+        result = jobs.prepare_run(database, record)
+    assert result['status'] == 'complete'
+    assert checked == ([None] if legacy_queue else [first])
+
+    monkeypatch.setattr(api, '_entry', lambda identifier: {'database': database, 'record': record})
+    monkeypatch.setattr(jobs, 'launch', lambda function, *args: function(*args))
+    tasks = CapturingBackgroundTasks()
+    opening = api.run_priority_evidence_status('RUN', tasks)
+    if legacy_queue:
+        assert opening['status'] == 'queued'
+        tasks.task(*tasks.args)
+    else:
+        assert opening['status'] == 'complete' and tasks.task is None
+    assert jobs.status(database, record)['status'] == 'complete'
+    assert len(acquisitions) == 1  # Upgrading a queue reuses the cached allele frequencies.
+
+    with sqlite3.connect(catalog) as db:
+        db.execute("INSERT INTO metadata VALUES ('gnomad_constraint_manifest', ?)",
+                   ('{"release":"4.1.2","sha256":"new-input"}',))
+    tasks = CapturingBackgroundTasks()
+    assert api.run_priority_evidence_status('RUN', tasks)['status'] == 'stale'
+    assert tasks.task is None
+
+
+def test_interrupted_acmg_queue_stays_resumable_in_status_endpoint(tmp_path, monkeypatch):
+    from helper_next.api import acmg_calculator
+    record = archived_run(tmp_path)
+    database = Path(api.variant_indexer.index_run(record)['database'])
+    provider(monkeypatch)
+    def evaluate(payload, entry):
+        jobs.stop()
+        return {'automatic': []}
+    monkeypatch.setattr(acmg_calculator, 'prepare_automatic_classification', evaluate)
+    try:
+        assert jobs.prepare_run(database, record)['status'] == 'interrupted'
+        assert jobs.status(database, record)['status'] == 'interrupted'
+        assert api.run_priority_evidence_status(record['id'])['status'] == 'interrupted'
+    finally:
+        jobs.resume()
+    assert jobs.prepare_run(database, record)['status'] == 'complete'

@@ -1,0 +1,313 @@
+{
+  "schema_version": 1,
+  "imported_on": "2026-11-17",
+  "sources": [
+    {
+      "id": "GN115",
+      "version": "2.0",
+      "source": "https://cspec.genome.network/cspec/ui/svi/doc/GN115?version=2.0",
+      "doi": "10.5281/zenodo.21434431",
+      "released_on": "2026-03-05",
+      "history_url": "https://cspec.genome.network/cspec/ui/svi/doc/GN115/versions",
+      "html_sha256": "ce6d1ff6c209160f4f177dd49331d28f69d1f595ce6aea6ca7aeec555da83349",
+      "history_sha256": "ea44bd624289b9873d0e1ad93fc04a15f066aa01e5ae6d2b3aa98b3bb4d0cc2a",
+      "gene": "HGNC:7127",
+      "symbol": "MLH1",
+      "disease": "MONDO:0012249",
+      "inheritance": "AUTOSOMAL_DOMINANT",
+      "excerpts": {
+        "BA1": "GnomAD v4 Grpmax filtering allele frequency ≥ 0.001 (0.1%) and variant is excluded as founder pathogenic variant.",
+        "BS1": "GnomAD v4 Grpmax filtering allele frequency ≥ 0.0001 and < 0.001 (0.01-0.1%) and variant is excluded as founder pathogenic variant.",
+        "PM2": "Absent/extremely rare allele frequency <0.00002 (<1 in 50,000 alleles ) in gnomAD v4 dataset"
+      },
+      "population_digest": "8eef249339489190919aa036223fc3831e9517edca8e0b3ed33dd4d1fa49dcbb"
+    },
+    {
+      "id": "GN137",
+      "version": "2.0",
+      "source": "https://cspec.genome.network/cspec/ui/svi/doc/GN137?version=2.0",
+      "doi": "10.5281/zenodo.21434717",
+      "released_on": "2026-03-05",
+      "history_url": "https://cspec.genome.network/cspec/ui/svi/doc/GN137/versions",
+      "html_sha256": "33d9ed424f029da53f5bdf621db6537fc263a062d271d2a46f8e78d6810004cf",
+      "history_sha256": "d6d834d2536020921701a92bd22f0d7badbe29cfc84dc296e08fb53d404d8e15",
+      "gene": "HGNC:7325",
+      "symbol": "MSH2",
+      "disease": "MONDO:0007356",
+      "inheritance": "AUTOSOMAL_DOMINANT",
+      "excerpts": {
+        "BA1": "GnomAD v4 Grpmax filtering allele frequency ≥ 0.001 (0.1%) and variant is excluded as founder pathogenic variant.",
+        "BS1": "GnomAD v4 Grpmax filtering allele frequency ≥ 0.0001 and < 0.001 (0.01-0.1%) and variant is excluded as founder pathogenic variant.",
+        "PM2": "Absent/extremely rare allele frequency <0.00002 (<1 in 50,000 alleles ) in gnomAD v4 dataset"
+      },
+      "population_digest": "e3c0d5772c6d0775d9e5e353b3f0d777c65474c0e003c0dd9cb6e262c2407ce3"
+    },
+    {
+      "id": "GN138",
+      "version": "2.0",
+      "source": "https://cspec.genome.network/cspec/ui/svi/doc/GN138?version=2.0",
+      "doi": "10.5281/zenodo.21434726",
+      "released_on": "2026-03-05",
+      "history_url": "https://cspec.genome.network/cspec/ui/svi/doc/GN138/versions",
+      "html_sha256": "71e6ff8a5a1526c270a1aee2ac2c47c8a2347eeb6375f1032f9216a41197fffa",
+      "history_sha256": "7715f0c19c1f9743deaf9e4b47c381814b6cd93b543d27ef2cb72e5ff224d51a",
+      "gene": "HGNC:7329",
+      "symbol": "MSH6",
+      "disease": "MONDO:0005835",
+      "inheritance": "AUTOSOMAL_DOMINANT",
+      "excerpts": {
+        "BA1": "GnomAD v4 Grpmax filtering allele frequency ≥ 0.0022 (0.22%) and variant is excluded as founder pathogenic variant.",
+        "BS1": "GnomAD v4 Grpmax filtering allele frequency ≥ 0.00022 and < 0.0022 (0.022-0.22%) and variant is excluded as founder pathogenic variant.",
+        "PM2": "Absent/extremely rare allele frequency <0.00002 (<1 in 50,000 alleles ) in gnomAD v4 dataset"
+      },
+      "population_digest": "72a72c3dadb96abfd0be83a6067ccc80033acb727d854aec20f0a757d04ca7a5"
+    },
+    {
+      "id": "GN139",
+      "version": "2.0",
+      "source": "https://cspec.genome.network/cspec/ui/svi/doc/GN139?version=2.0",
+      "doi": "10.5281/zenodo.21434731",
+      "released_on": "2026-03-05",
+      "history_url": "https://cspec.genome.network/cspec/ui/svi/doc/GN139/versions",
+      "html_sha256": "0abb77e67613432b045e749d398254f41b1c46d1f17daf36e95ffb45f9576156",
+      "history_sha256": "dc17bfa68cb61e312a4a6ef009268446e99774732693d97f785e12965b433440",
+      "gene": "HGNC:9122",
+      "symbol": "PMS2",
+      "disease": "MONDO:0013699",
+      "inheritance": "AUTOSOMAL_DOMINANT",
+      "excerpts": {
+        "BA1": "GnomAD v4 Grpmax filtering allele frequency ≥ 0.0028 (0.28%) and variant is excluded as founder pathogenic variant.",
+        "BS1": "GnomAD v4 Grpmax filtering allele frequency ≥ 0.00028 and < 0.0028 (0.028-0.28%) and variant is excluded as founder pathogenic variant.",
+        "PM2": "Absent/extremely rare allele frequency <0.00002 (<1 in 50,000 alleles ) in gnomAD v4 dataset"
+      },
+      "population_digest": "1ec9a4069d151bf98c9843f7e01dff7392367345bfb08e84e694aaa69e84916f"
+    }
+  ],
+  "sources_digest": "dccf079a57dfccf86af414ac3410f7aac9bb671b77daf9407cc623d3658e4622",
+  "profiles": [
+    {
+      "id": "cspec-GN115-published-2.0-lynch",
+      "label": "MLH1 · Lynch",
+      "gene": "HGNC:7127",
+      "disease": "MONDO:0012249",
+      "inheritance": "AUTOSOMAL_DOMINANT",
+      "validated": true,
+      "policy_type": "VCEP",
+      "version": "2.0",
+      "source": "https://cspec.genome.network/cspec/ui/svi/doc/GN115?version=2.0",
+      "gnomad_releases": [
+        "4.1.1"
+      ],
+      "criteria": {
+        "BA1": {
+          "threshold": 0.001,
+          "operator": ">=",
+          "metric": "FAF95",
+          "minimum_an": 1,
+          "strength": "STAND_ALONE",
+          "exceptions_reviewed": true,
+          "requires_founder_exclusion": true
+        },
+        "BS1": {
+          "threshold": 0.0001,
+          "operator": ">=",
+          "maximum_threshold": 0.001,
+          "maximum_operator": "<",
+          "metric": "FAF95",
+          "minimum_an": 1,
+          "strength": "STRONG",
+          "requires_founder_exclusion": true
+        },
+        "PM2": {
+          "threshold": 2e-05,
+          "operator": "<",
+          "metric": "AF_GLOBAL",
+          "minimum_an": 1,
+          "strength": "SUPPORTING",
+          "population_selection": "HIGHEST_DATASET_TOTAL_AF",
+          "covered_absence_policy": "helper-covered-absence-v1"
+        }
+      },
+      "parameters": {
+        "cspec_id": "GN115",
+        "doi": "10.5281/zenodo.21434431",
+        "source_digest": "8eef249339489190919aa036223fc3831e9517edca8e0b3ed33dd4d1fa49dcbb",
+        "source_basis": "PUBLISHED_VERSION_HTML",
+        "released_on": "2026-03-05",
+        "imported_on": "2026-11-17",
+        "minimum_an_policy": "No additional HELPER minimum AN: require valid positive AN, coherent AC/AN/AF and passing source quality. InSiGHT does not specify a numerical minimum AN.",
+        "pm2_population_policy": "Local HELPER policy: highest evaluable total AF across exomes, genomes and Joint; ancestry exceedances are warnings. The published InSiGHT PM2 text does not explicitly select global AF or ancestry maximum.",
+        "pm2_absence_policy": "InSiGHT permits absence in gnomAD v4. HELPER verifies the exact allele and locus coverage in an independent cohort.",
+        "transcription_review": "Published v2.0, absence or exact AF <1/50000 for PM2; Joint Grpmax FAF95 with gene-specific BA1/BS1 band; founder exclusion requires an explicit allele/context review. CMMRD AR and EPCAM are not inferred."
+      }
+    },
+    {
+      "id": "cspec-GN137-published-2.0-lynch",
+      "label": "MSH2 · Lynch",
+      "gene": "HGNC:7325",
+      "disease": "MONDO:0007356",
+      "inheritance": "AUTOSOMAL_DOMINANT",
+      "validated": true,
+      "policy_type": "VCEP",
+      "version": "2.0",
+      "source": "https://cspec.genome.network/cspec/ui/svi/doc/GN137?version=2.0",
+      "gnomad_releases": [
+        "4.1.1"
+      ],
+      "criteria": {
+        "BA1": {
+          "threshold": 0.001,
+          "operator": ">=",
+          "metric": "FAF95",
+          "minimum_an": 1,
+          "strength": "STAND_ALONE",
+          "exceptions_reviewed": true,
+          "requires_founder_exclusion": true
+        },
+        "BS1": {
+          "threshold": 0.0001,
+          "operator": ">=",
+          "maximum_threshold": 0.001,
+          "maximum_operator": "<",
+          "metric": "FAF95",
+          "minimum_an": 1,
+          "strength": "STRONG",
+          "requires_founder_exclusion": true
+        },
+        "PM2": {
+          "threshold": 2e-05,
+          "operator": "<",
+          "metric": "AF_GLOBAL",
+          "minimum_an": 1,
+          "strength": "SUPPORTING",
+          "population_selection": "HIGHEST_DATASET_TOTAL_AF",
+          "covered_absence_policy": "helper-covered-absence-v1"
+        }
+      },
+      "parameters": {
+        "cspec_id": "GN137",
+        "doi": "10.5281/zenodo.21434717",
+        "source_digest": "e3c0d5772c6d0775d9e5e353b3f0d777c65474c0e003c0dd9cb6e262c2407ce3",
+        "source_basis": "PUBLISHED_VERSION_HTML",
+        "released_on": "2026-03-05",
+        "imported_on": "2026-11-17",
+        "minimum_an_policy": "No additional HELPER minimum AN: require valid positive AN, coherent AC/AN/AF and passing source quality. InSiGHT does not specify a numerical minimum AN.",
+        "pm2_population_policy": "Local HELPER policy: highest evaluable total AF across exomes, genomes and Joint; ancestry exceedances are warnings. The published InSiGHT PM2 text does not explicitly select global AF or ancestry maximum.",
+        "pm2_absence_policy": "InSiGHT permits absence in gnomAD v4. HELPER verifies the exact allele and locus coverage in an independent cohort.",
+        "transcription_review": "Published v2.0, absence or exact AF <1/50000 for PM2; Joint Grpmax FAF95 with gene-specific BA1/BS1 band; founder exclusion requires an explicit allele/context review. CMMRD AR and EPCAM are not inferred."
+      }
+    },
+    {
+      "id": "cspec-GN138-published-2.0-lynch",
+      "label": "MSH6 · Lynch",
+      "gene": "HGNC:7329",
+      "disease": "MONDO:0005835",
+      "inheritance": "AUTOSOMAL_DOMINANT",
+      "validated": true,
+      "policy_type": "VCEP",
+      "version": "2.0",
+      "source": "https://cspec.genome.network/cspec/ui/svi/doc/GN138?version=2.0",
+      "gnomad_releases": [
+        "4.1.1"
+      ],
+      "criteria": {
+        "BA1": {
+          "threshold": 0.0022,
+          "operator": ">=",
+          "metric": "FAF95",
+          "minimum_an": 1,
+          "strength": "STAND_ALONE",
+          "exceptions_reviewed": true,
+          "requires_founder_exclusion": true
+        },
+        "BS1": {
+          "threshold": 0.00022,
+          "operator": ">=",
+          "maximum_threshold": 0.0022,
+          "maximum_operator": "<",
+          "metric": "FAF95",
+          "minimum_an": 1,
+          "strength": "STRONG",
+          "requires_founder_exclusion": true
+        },
+        "PM2": {
+          "threshold": 2e-05,
+          "operator": "<",
+          "metric": "AF_GLOBAL",
+          "minimum_an": 1,
+          "strength": "SUPPORTING",
+          "population_selection": "HIGHEST_DATASET_TOTAL_AF",
+          "covered_absence_policy": "helper-covered-absence-v1"
+        }
+      },
+      "parameters": {
+        "cspec_id": "GN138",
+        "doi": "10.5281/zenodo.21434726",
+        "source_digest": "72a72c3dadb96abfd0be83a6067ccc80033acb727d854aec20f0a757d04ca7a5",
+        "source_basis": "PUBLISHED_VERSION_HTML",
+        "released_on": "2026-03-05",
+        "imported_on": "2026-11-17",
+        "minimum_an_policy": "No additional HELPER minimum AN: require valid positive AN, coherent AC/AN/AF and passing source quality. InSiGHT does not specify a numerical minimum AN.",
+        "pm2_population_policy": "Local HELPER policy: highest evaluable total AF across exomes, genomes and Joint; ancestry exceedances are warnings. The published InSiGHT PM2 text does not explicitly select global AF or ancestry maximum.",
+        "pm2_absence_policy": "InSiGHT permits absence in gnomAD v4. HELPER verifies the exact allele and locus coverage in an independent cohort.",
+        "transcription_review": "Published v2.0, absence or exact AF <1/50000 for PM2; Joint Grpmax FAF95 with gene-specific BA1/BS1 band; founder exclusion requires an explicit allele/context review. CMMRD AR and EPCAM are not inferred."
+      }
+    },
+    {
+      "id": "cspec-GN139-published-2.0-lynch",
+      "label": "PMS2 · Lynch",
+      "gene": "HGNC:9122",
+      "disease": "MONDO:0013699",
+      "inheritance": "AUTOSOMAL_DOMINANT",
+      "validated": true,
+      "policy_type": "VCEP",
+      "version": "2.0",
+      "source": "https://cspec.genome.network/cspec/ui/svi/doc/GN139?version=2.0",
+      "gnomad_releases": [
+        "4.1.1"
+      ],
+      "criteria": {
+        "BA1": {
+          "threshold": 0.0028,
+          "operator": ">=",
+          "metric": "FAF95",
+          "minimum_an": 1,
+          "strength": "STAND_ALONE",
+          "exceptions_reviewed": true,
+          "requires_founder_exclusion": true
+        },
+        "BS1": {
+          "threshold": 0.00028,
+          "operator": ">=",
+          "maximum_threshold": 0.0028,
+          "maximum_operator": "<",
+          "metric": "FAF95",
+          "minimum_an": 1,
+          "strength": "STRONG",
+          "requires_founder_exclusion": true
+        },
+        "PM2": {
+          "threshold": 2e-05,
+          "operator": "<",
+          "metric": "AF_GLOBAL",
+          "minimum_an": 1,
+          "strength": "SUPPORTING",
+          "population_selection": "HIGHEST_DATASET_TOTAL_AF",
+          "covered_absence_policy": "helper-covered-absence-v1"
+        }
+      },
+      "parameters": {
+        "cspec_id": "GN139",
+        "doi": "10.5281/zenodo.21434731",
+        "source_digest": "1ec9a4069d151bf98c9843f7e01dff7392367345bfb08e84e694aaa69e84916f",
+        "source_basis": "PUBLISHED_VERSION_HTML",
+        "released_on": "2026-03-05",
+        "imported_on": "2026-11-17",
+        "minimum_an_policy": "No additional HELPER minimum AN: require valid positive AN, coherent AC/AN/AF and passing source quality. InSiGHT does not specify a numerical minimum AN.",
+        "pm2_population_policy": "Local HELPER policy: highest evaluable total AF across exomes, genomes and Joint; ancestry exceedances are warnings. The published InSiGHT PM2 text does not explicitly select global AF or ancestry maximum.",
+        "pm2_absence_policy": "InSiGHT permits absence in gnomAD v4. HELPER verifies the exact allele and locus coverage in an independent cohort.",
+        "transcription_review": "Published v2.0, absence or exact AF <1/50000 for PM2; Joint Grpmax FAF95 with gene-specific BA1/BS1 band; founder exclusion requires an explicit allele/context review. CMMRD AR and EPCAM are not inferred."
+      }
+    }
+  ]
+}

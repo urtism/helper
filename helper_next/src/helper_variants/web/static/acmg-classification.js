@@ -1,4 +1,5 @@
 // Manual worksheet: scoring selected assertions never runs molecular analysis.
+import {renderPopulationPolicy} from "./acmg-policy.js?v=20261120-vcep-coverage-1";
 const el = (tag, text, className = "") => {
   const item = document.createElement(tag);
   if (text !== undefined) item.textContent = text;
@@ -7,14 +8,31 @@ const el = (tag, text, className = "") => {
 };
 const weights = {SUPPORTING: 1, MODERATE: 2, STRONG: 4, VERY_STRONG: 8};
 const strengths = {SUPPORTING: "Supporting", MODERATE: "Moderate", STRONG: "Strong", VERY_STRONG: "Very Strong"};
-const modes = {AUTOSOMAL_DOMINANT: "Dominante (AD)", AUTOSOMAL_RECESSIVE: "Recessiva (AR)",
-  X_LINKED: "Legata all'X", Y_LINKED: "Legata all'Y", MITOCHONDRIAL: "Mitocondriale"};
+const populationCodes = ["BA1", "BS1", "PM2"];
+function updatePopulationBlocker(icon, result) {
+  const reason = result?.code === "PM2" && result.status === "NOT_EVALUABLE" && !result.missing_profile_data
+    && ["source", "dataset", "evidence"].includes(result.evaluation_stage || "evidence")
+    ? (result.reason || "").split("; avviso: ")[0] : "";
+  icon.hidden = !reason;
+  icon.title = reason;
+  icon.setAttribute("aria-label", `PM2 bloccato: ${reason}`);
+}
+const modes = {AUTOSOMAL_DOMINANT: "Dominante (AD)", AUTOSOMAL_RECESSIVE: "Recessiva (AR)", SEMIDOMINANT: "Semidominante",
+  X_LINKED: "Legata all'X", X_LINKED_DOMINANT: "Legata all'X dominante", X_LINKED_RECESSIVE: "Legata all'X recessiva",
+  Y_LINKED: "Legata all'Y", MITOCHONDRIAL: "Mitocondriale"};
 
 // Informative subdivision only; the clinical class and persisted code stay VUS.
 export function vusSubcategory(result) {
   if (result.classification !== "VUS" || result.requires_review || !result.criteria?.length
       || !Number.isInteger(result.total_points) || result.total_points < 0 || result.total_points > 5) return null;
   return result.total_points >= 4 ? "high" : result.total_points >= 2 ? "mid" : "low";
+}
+
+function shortReason(reason) {
+  const line = reason.trim().split(/(?<=[.!?])\s|;\s/, 1)[0];
+  if (line.length <= 120) return line;
+  const lastSpace = line.lastIndexOf(" ", 119);
+  return `${line.slice(0, lastSpace > 0 ? lastSpace : 119)}…`;
 }
 
 export function openClassification(host, workspace, gene, association, summaries = []) {
@@ -35,6 +53,7 @@ export function openClassification(host, workspace, gene, association, summaries
   const identity = el("div", undefined, "detail-identity-row pvs1-identity");
   identity.append(el("strong", gene.symbol), el("span", association.disease || association.disease_id),
     el("small", `${detail.chromosome}:${detail.position} ${detail.reference}>${detail.alternate}`));
+  const populationPolicy = el("div"); populationPolicy.hidden = true;
   const controls = el("div", undefined, "classification-controls");
   const transcriptLabel = el("label", "Trascritto"), transcript = el("select");
   transcript.id = "classification-transcript";
@@ -51,7 +70,7 @@ export function openClassification(host, workspace, gene, association, summaries
   mainTab.setAttribute("role", "tab"); mainTab.setAttribute("aria-controls", body.id);
   body.className = "classification-tabpanel"; body.setAttribute("role", "tabpanel"); body.setAttribute("aria-labelledby", mainTab.id);
   const panels = el("div"); panels.append(body); tablist.append(mainTab);
-  dialog.append(heading, identity, tablist, controls, panels); backdrop.append(dialog);
+  dialog.append(heading, identity, populationPolicy, tablist, controls, panels); backdrop.append(dialog);
   layer.replaceChildren(backdrop);
   let closed = false, request, previewRequest, timer, selectedKey = "", state = null;
   const drafts = new Map();
@@ -123,6 +142,8 @@ export function openClassification(host, workspace, gene, association, summaries
 
   const openCriterion = binding => {
     const {definition} = binding, code = definition.code;
+    const populationCriterion = populationCodes.includes(code);
+    let populationResult = null;
     if (criterionTabs.has(code)) { activateTab(code, true); return; }
     const tab = el("div", undefined, "classification-tab");
     const button = el("button", code); button.type = "button"; button.id = `classification-tab-${code}`;
@@ -135,7 +156,21 @@ export function openClassification(host, workspace, gene, association, summaries
     tab.append(button, closeTabButton); tablist.append(tab); panels.append(panel);
     button.addEventListener("click", () => activateTab(code)); closeTabButton.addEventListener("click", () => closeTab(code));
     const sheet = el("section", undefined, "classification-criterion-sheet");
-    sheet.append(el("h5", `${code} · ${definition.label}`));
+    const sheetHeading = el("h5", `${code} · ${definition.label}`);
+    sheetHeading.dataset.criterionSheetTitle = code;
+    const populationOutcome = el("span");
+    if (populationCriterion) sheetHeading.append(populationOutcome);
+    const sheetWarning = el("span", "⚠", "metric-warning-icon");
+    sheetWarning.hidden = true; sheetWarning.setAttribute("role", "img");
+    if (populationCriterion) sheetWarning.dataset.populationWarning = code;
+    sheetHeading.append(sheetWarning);
+    const sheetBlocker = el("span", "⛔", "metric-blocking-icon");
+    sheetBlocker.hidden = true; sheetBlocker.setAttribute("role", "img");
+    if (code === "PM2") {
+      sheetBlocker.dataset.populationBlocker = code;
+      sheetHeading.append(sheetBlocker);
+    }
+    sheet.append(sheetHeading);
     const fields = el("div", undefined, "classification-criterion-fields");
     const activeLabel = el("div", undefined, "classification-criterion-sheet-activation"), activeSwitch = el("label", undefined, "classification-criterion-switch");
     const active = el("input"); active.type = "checkbox"; active.setAttribute("role", "switch");
@@ -146,15 +181,33 @@ export function openClassification(host, workspace, gene, association, summaries
     strengthLabel.append(strength); const points = el("strong", undefined, "classification-criterion-sheet-points");
     fields.append(activeLabel, strengthLabel, points); sheet.append(fields);
     const metadata = new Map();
+    const metadataContainer = populationCriterion ? el("details", undefined, "gene-evidence-sources") : sheet;
+    if (populationCriterion) {
+      metadataContainer.dataset.criterionSheetMetadata = code;
+      metadataContainer.append(el("summary", "Fonte e note")); sheet.append(metadataContainer);
+    }
     for (const [key, title] of [["source", "Fonte"], ["note", "Nota"]]) {
       const label = el("label", title), input = el(key === "note" ? "textarea" : "input"); input.maxLength = 1000;
-      input.setAttribute("aria-label", `${title} ${code} nella scheda`); label.append(input); sheet.append(label); metadata.set(key, input);
+      input.setAttribute("aria-label", `${title} ${code} nella scheda`); label.append(input); metadataContainer.append(label); metadata.set(key, input);
       input.addEventListener("input", () => binding.setField(key, input.value));
     }
     active.addEventListener("change", () => binding.setActive(active.checked));
     strength.addEventListener("change", () => binding.setStrength(strength.value));
     const update = () => {
       const row = binding.value(), enabled = binding.isActive();
+      const warning = populationResult ? (populationResult.warnings || []).join("\n")
+        : populationCriterion && enabled && row.origin === "POPULATION_EVALUATED"
+          ? (row.note || "").split("; avviso: ").slice(1).join("; ") : "";
+      sheetWarning.hidden = !warning;
+      sheetWarning.title = warning; sheetWarning.setAttribute("aria-label", `Avvisi ${code}: ${warning}`);
+      updatePopulationBlocker(sheetBlocker, populationResult);
+      const status = {MET: "Soddisfatto", NOT_MET: "Non soddisfatto", NOT_EVALUABLE: "Non valutabile",
+        EXCLUDED: "Escluso dal profilo", SUPERSEDED: "Già coperto da BA1"};
+      const populationLabel = populationResult?.applicability === "NOT_APPLICABLE" ? "Non applicabile"
+        : populationResult?.applicability === "REVIEW" || populationResult?.evaluation_stage === "review"
+        ? "Da verificare" : status[populationResult?.status];
+      populationOutcome.textContent = populationResult
+        ? ` · ${populationLabel || populationResult.status}${populationResult.strength ? ` · ${strengths[populationResult.strength] || (populationResult.strength === "STAND_ALONE" ? "Stand alone" : populationResult.strength)}` : ""}` : "";
       active.checked = enabled; active.setAttribute("aria-checked", String(enabled)); strength.value = row.strength; strength.disabled = !enabled;
       points.textContent = !enabled ? "Non attivo" : code === "BA1" ? "Criterio autonomo" : `${code.startsWith("P") ? "+" : "−"}${weights[row.strength]} punti`;
       metadata.forEach((input, key) => { if (input.value !== (row[key] || "")) input.value = row[key] || ""; input.disabled = !enabled; });
@@ -164,7 +217,7 @@ export function openClassification(host, workspace, gene, association, summaries
       sheet.append(el("p", "Usa nella classificazione trasferisce la strength del valutatore al punteggio.", "detail-note"));
       const evaluator = el("div", undefined, "classification-pvs1-evaluator"); evaluator.append(el("p", "Caricamento PVS1…", "loading")); panel.append(evaluator);
       const selected = selection();
-      import("./acmg-calculator.js?v=20261112-acmg-cache-1").then(module => {
+      import("./acmg-calculator.js?v=20261130-provisional-pvs1-1").then(module => {
         if (closed || criterionTabs.get(code) !== entry) return;
         const annotation = detail.annotations.find(item => item.id === selected.annotation_id);
         const context = contexts.find(item => item.annotation.annotation_id === selected.annotation_id && item.choice.id === selected.context_id);
@@ -172,8 +225,29 @@ export function openClassification(host, workspace, gene, association, summaries
           detail: {...detail, annotations: [annotation], interpretation_context: {annotations: [{...context.annotation,
             contexts: [{...context.choice, context: selected.interpretation_context}]}]}}};
         const controller = module.openAcmgCalculator(host, embeddedWorkspace, {container: evaluator,
-          inheritance: selected.interpretation_context.inheritance_modes[0], onApply: payload => { binding.applyPvs1(payload); activateTab("main", true); }});
+          inheritance: selected.interpretation_context.inheritance_modes[0],
+          onEvaluation: payload => binding.recordEvaluations([{code, ...payload.result, evaluation_id: payload.evaluation_id,
+            manual: Boolean(payload.strength_override)}]),
+          onApply: payload => { binding.applyPvs1(payload); activateTab("main", true); }});
         entry.dispose = controller?.close;
+      }).catch(error => { if (!closed && criterionTabs.get(code) === entry) evaluator.replaceChildren(el("p", error.message, "inline-error")); });
+    }
+    if (populationCriterion) {
+      const evaluator = el("div"); sheet.append(evaluator);
+      const selected = selection();
+      import("./acmg-population.js?v=20261130-pm2-blocking").then(module => {
+        if (closed || criterionTabs.get(code) !== entry) return;
+        const controller = module.mountPopulationEvaluator(evaluator, {code, selection: selected, call, embedded: true,
+          onUpdate: payload => {
+            if (closed || criterionTabs.get(code) !== entry || !state) return;
+            const result = payload.results?.find(row => row.code === code);
+            populationResult = result ? {...result, applicability: payload.evaluability?.[code]?.status} : null;
+            binding.recordEvaluations(payload.results || []);
+            state.data.population_policy = payload.population_policy;
+            renderPopulationPolicy(populationPolicy, payload.population_policy);
+          },
+          onApply: payload => { binding.applyPopulation(payload); activateTab("main", true); }});
+        entry.dispose = controller.close;
       }).catch(error => { if (!closed && criterionTabs.get(code) === entry) evaluator.replaceChildren(el("p", error.message, "inline-error")); });
     }
     const back = el("button", "Torna alla classificazione"); back.type = "button";
@@ -183,6 +257,7 @@ export function openClassification(host, workspace, gene, association, summaries
 
   const render = () => {
     const current = state, data = current.data;
+    renderPopulationPolicy(populationPolicy, data.population_policy);
     body.replaceChildren();
     const score = el("div", undefined, "classification-score");
     const badge = el("strong", "Calcolo…", "variant-classification-button"); badge.id = "classification-result";
@@ -195,8 +270,36 @@ export function openClassification(host, workspace, gene, association, summaries
     if (data.needs_review) status.textContent = "⚠ Dati aggiornati: controlla i criteri e salva una nuova revisione";
     const rows = el("div", undefined, "classification-criteria");
     const inactive = current.inactiveCriteria ||= new Map();
+    const evaluations = current.evaluations ||= new Map();
     const pvs1 = data.pvs1;
+    const population = data.automatic?.population;
+    const populationResults = population?.results || data.saved?.assessment.population_evidence?.results || [];
     const automaticPvs1 = data.automatic?.assessment.criteria.find(item => item.code === "PVS1");
+    const pvs1Review = row => {
+      if (row.code !== "PVS1") return null;
+      const latest = evaluations.get("PVS1");
+      const result = row.origin === "PVS1_SAVED" && row.pvs1_revision === pvs1?.revision ? pvs1
+        : row.origin === "PVS1_AUTO" ? (
+          latest?.evaluation_id === row.pvs1_evaluation_id ? latest
+            : automaticPvs1?.pvs1_evaluation_id === row.pvs1_evaluation_id ? data.automatic?.pvs1
+              : data.saved?.assessment.automatic_pvs1?.result
+        ) : null;
+      return result?.requires_review ? result.reason || "Forza provvisoria da verificare." : null;
+    };
+    const inactiveReason = code => {
+      const isPvs1 = code === "PVS1", isPopulation = populationCodes.includes(code);
+      const result = evaluations.get(code) || (isPvs1
+        ? data.automatic?.pvs1 || pvs1 || data.saved?.assessment.automatic_pvs1?.result
+        : populationResults.find(row => row.code === code));
+      if (result?.manual && !result.applied_strength && !result.strength) return "Escluso manualmente nella valutazione.";
+      if (["ACTIVE", "MET"].includes(result?.status)) {
+        return inactive.has(code) ? "Disattivato nella scheda." : "Criterio soddisfatto, da applicare nella scheda.";
+      }
+      const reason = result?.reason || (isPvs1 ? data.automatic?.error : isPopulation ? population?.error : "");
+      if (reason) return reason;
+      if (inactive.has(code)) return "Disattivato nella scheda.";
+      return isPvs1 || isPopulation ? "Valutazione automatica non disponibile per questo contesto." : "Da valutare manualmente.";
+    };
     const importPvs1 = el("button", automaticPvs1 ? "Usa PVS1 automatico" : "Usa PVS1 salvato"); importPvs1.id = "classification-import-pvs1";
     const updateImport = () => {
       importPvs1.disabled = automaticPvs1 ? current.criteria.some(item => item.code === "PVS1" && item.origin === "PVS1_AUTO" &&
@@ -222,8 +325,13 @@ export function openClassification(host, workspace, gene, association, summaries
     const vusPolicy = el("p", "Sottolivello VUS informativo sul punteggio disponibile: low 0–1, mid 2–3, high 4–5. La classe rimane VUS; non misura la completezza della valutazione.", "detail-note");
     const vusSource = el("a", "Sottolivelli VUS · studio 2024");
     vusSource.href = "https://www.gimjournal.org/article/S1098-3600(24)00210-7/fulltext"; vusSource.target = "_blank"; vusSource.rel = "noopener noreferrer";
-    advanced.append(noteLabel, legend, model, vus, vusPolicy, vusSource, source, pm2, el("small", "PP5 e BP6 esclusi. Il totale usa i criteri presenti nella scheda; PVS1 può essere proposto automaticamente sul main."));
+    advanced.append(noteLabel, legend, model, vus, vusPolicy, vusSource, source, pm2, el("small", "PP5 e BP6 esclusi. Il totale usa i criteri presenti nella scheda; PVS1, BA1, BS1 e PM2 possono essere proposti automaticamente sul main."));
     if (data.automatic) advanced.append(el("p", `PVS1 automatico: ${data.automatic.error || data.automatic.pvs1?.reason || "Non determinato"}`, "detail-note"));
+    if (data.automatic?.population) {
+      const population = data.automatic.population;
+      advanced.append(el("p", population.error ? `Frequenze: ${population.error}`
+        : `Frequenze: ${population.policy_type === "GENERAL_ACMG" ? "BA1 generale ACMG/ClinGen" : population.profile_id ? `profilo ${population.profile_label || population.profile_id}` : population.coverage_reason || "profilo validato non disponibile"}${population.release ? ` · ${population.release}` : ""}. Dettagli nelle schede BA1, BS1 e PM2.`, "detail-note"));
+    }
     body.append(score, warnings, rows, actions, status, advanced);
 
     const dirty = () => { current.dirty = true; status.textContent = "Modifiche non salvate"; };
@@ -233,7 +341,7 @@ export function openClassification(host, workspace, gene, association, summaries
       const controller = previewRequest = new AbortController();
       save.disabled = true;
       try {
-        const result = await call("preview", {criteria: current.criteria, splice: data.splice}, controller.signal);
+        const result = await call("preview", {...selection(), criteria: current.criteria, splice: data.splice}, controller.signal);
         if (closed || state !== current || controller.signal.aborted) return;
         badge.textContent = result.label; badge.dataset.classification = result.classification;
         const tier = data.needs_review || data.automatic?.assessment.requires_review ? null : vusSubcategory(result);
@@ -274,6 +382,16 @@ export function openClassification(host, workspace, gene, association, summaries
         const name = el("button", undefined, "classification-criterion-name"); name.type = "button";
         name.setAttribute("aria-label", `Apri scheda ${code} · ${definition.label}`);
         name.append(el("strong", code), el("small", definition.label)); name.title = definition.label;
+        const warningIcon = el("span", "⚠", "metric-warning-icon");
+        warningIcon.hidden = true; warningIcon.setAttribute("role", "img");
+        warningIcon.dataset.criterionWarning = code;
+        name.querySelector("strong").append(warningIcon);
+        const blockingIcon = el("span", "⛔", "metric-blocking-icon");
+        blockingIcon.hidden = true; blockingIcon.setAttribute("role", "img");
+        if (code === "PM2") {
+          blockingIcon.dataset.criterionBlocker = code;
+          name.querySelector("strong").append(blockingIcon);
+        }
         const setActive = enabled => {
           const row = value();
           if (enabled && !activeRow()) current.criteria.push(row);
@@ -282,18 +400,28 @@ export function openClassification(host, workspace, gene, association, summaries
         };
         const setStrength = selected => {
           const row = activeRow(); if (!row) return;
-          row.strength = selected; row.origin = "MANUAL"; delete row.pvs1_revision; delete row.pvs1_evaluation_id;
+          row.strength = selected; row.origin = "MANUAL"; delete row.pvs1_revision; delete row.pvs1_evaluation_id; delete row.population_evidence_id;
           updateRows(); changed();
         };
         const setField = (key, text) => { const row = activeRow(); if (row) { row[key] = text; updateRows(); dirty(); } };
         name.addEventListener("click", () => openCriterion({definition, value, isActive: () => Boolean(activeRow()), setActive, setStrength, setField,
+          recordEvaluations: results => {
+            results.forEach(result => evaluations.set(result.code, result));
+            updateRows();
+          },
+          applyPopulation: payload => {
+            for (const row of current.criteria.filter(item => populationCodes.includes(item.code))) inactive.set(row.code, row);
+            current.criteria = current.criteria.filter(item => !populationCodes.includes(item.code));
+            current.criteria.push(...structuredClone(payload.criteria));
+            updateRows(); changed();
+          },
           applyPvs1: payload => {
             const previous = value(), applied = payload.result.applied_strength;
             inactive.set(code, previous); current.criteria = current.criteria.filter(item => item.code !== code);
             if (applied) {
               const row = {...previous, strength: applied, origin: "MANUAL", source: "HELPER PVS1 · strength manuale"};
               delete row.pvs1_revision; delete row.pvs1_evaluation_id;
-              if (!payload.strength_override && payload.result.status === "ACTIVE" && payload.evaluation_id) {
+              if (!payload.strength_override && payload.evaluation_id) {
                 row.origin = "PVS1_AUTO"; row.pvs1_evaluation_id = payload.evaluation_id; row.source = "HELPER PVS1 · valutatore";
               }
               current.criteria.push(row);
@@ -308,6 +436,8 @@ export function openClassification(host, workspace, gene, association, summaries
         toggle.dataset.criterionSwitch = code; toggle.setAttribute("aria-label", `Attiva ${code} · ${definition.label}`);
         const track = el("span"); track.setAttribute("aria-hidden", "true"); switchLabel.append(toggle, track);
         line.append(name, strength, points, switchLabel);
+        const reason = el("p", undefined, "classification-criterion-reason");
+        reason.id = `classification-reason-${code}`;
         const metadata = el("details"), summary = el("summary"); metadata.append(summary);
         const inputs = new Map();
         for (const [key, label] of [["source", "Fonte"], ["note", "Nota"]]) {
@@ -317,20 +447,36 @@ export function openClassification(host, workspace, gene, association, summaries
         }
         rowViews.set(code, () => {
           const row = value(), active = Boolean(activeRow());
+          const review = active ? pvs1Review(row) : null;
+          const evaluation = code === "PM2" ? evaluations.get(code) || populationResults.find(row => row.code === code) : null;
+          const warning = review || (populationCodes.includes(code) && row.origin === "POPULATION_EVALUATED"
+            ? (row.note || "").split("; avviso: ").slice(1).join("; ") : "")
+            || (evaluation?.warnings || []).join("\n");
+          warningIcon.hidden = (!active && !evaluation) || !warning;
+          warningIcon.title = warning; warningIcon.setAttribute("aria-label", `Avvisi ${code}: ${warning}`);
+          updatePopulationBlocker(blockingIcon, evaluation);
           wrapper.dataset.active = String(active);
+          wrapper.dataset.review = String(Boolean(review));
           toggle.checked = active; toggle.setAttribute("aria-checked", String(active));
           switchLabel.title = `${code}: ${active ? "attivo" : "non attivo"}`;
           strength.value = row.strength; strength.disabled = !active;
           points.textContent = !active ? "—" : code === "BA1" ? "SA" : `${code.startsWith("P") ? "+" : "−"}${weights[row.strength]}`;
           points.title = code === "BA1" ? "Criterio benigno autonomo" : active ? "Punti applicati" : "Criterio non attivo";
+          const explanation = review || (active ? "" : inactiveReason(code));
+          reason.hidden = !explanation;
+          reason.title = explanation;
+          reason.textContent = (review ? "Da rivalutare · " : "") + shortReason(explanation);
+          if (reason.hidden) toggle.removeAttribute("aria-describedby");
+          else toggle.setAttribute("aria-describedby", reason.id);
           metadata.hidden = !active;
           summary.textContent = row.origin === "PVS1_SAVED" ? `Fonte e nota · PVS1 rev. ${row.pvs1_revision}`
-            : row.origin === "PVS1_AUTO" ? "Fonte e nota · PVS1 automatico" : "Fonte e nota";
+            : row.origin === "PVS1_AUTO" ? "Fonte e nota · PVS1 automatico"
+              : row.origin === "POPULATION_EVALUATED" ? "Fonte e nota · frequenze valutate" : "Fonte e nota";
           inputs.forEach((input, key) => { if (input.value !== (row[key] || "")) input.value = row[key] || ""; input.disabled = !active; });
         });
         toggle.addEventListener("change", () => setActive(toggle.checked));
         strength.addEventListener("change", () => setStrength(strength.value));
-        wrapper.append(line, metadata); columns.get(definition.direction).append(wrapper);
+        wrapper.append(line, reason, metadata); columns.get(definition.direction).append(wrapper);
       });
       updateRows();
     };
@@ -351,7 +497,7 @@ export function openClassification(host, workspace, gene, association, summaries
       fields.forEach(item => { item.dataset.wasDisabled = String(item.disabled); item.disabled = true; });
       try {
         const payload = await call("save", {...pendingSelection, criteria: current.criteria, note: current.note,
-          signature: data.signature, expected_revision: data.saved?.revision || 0});
+          signature: data.signature, expected_revision: data.saved?.revision || 0, include_evidence: false});
         data.saved = payload.saved; data.needs_review = false; current.dirty = false;
         const record = payload.saved;
         const summary = {identity: record.identity, revision: record.revision, saved_at: record.saved_at,
@@ -378,17 +524,19 @@ export function openClassification(host, workspace, gene, association, summaries
   const load = async () => {
     clearTabs();
     capture(); clearTimeout(timer); previewRequest?.abort(); request?.abort(); state = null;
+    renderPopulationPolicy(populationPolicy, null);
     const payload = selection(); selectedKey = payload ? JSON.stringify([payload.annotation_id, inheritance.value]) : "";
     body.replaceChildren(el("p", payload ? "Caricamento classificazione…" : "Seleziona trascritto ed ereditarietà.", "empty"));
     if (!payload) return;
     const controller = request = new AbortController();
     try {
-      const data = await call("load", payload, controller.signal);
+      const data = await call("load", {...payload, include_evidence: false}, controller.signal);
       if (closed || controller.signal.aborted) return;
       data.automatic = automaticFor(payload);
       const draft = drafts.get(selectedKey);
       state = {data, criteria: structuredClone(draft?.criteria || data.saved?.assessment.criteria || data.automatic?.assessment.criteria || []),
-        inactiveCriteria: draft?.inactiveCriteria || new Map(), note: draft?.note ?? data.saved?.note ?? "", dirty: draft?.dirty || false};
+        inactiveCriteria: draft?.inactiveCriteria || new Map(), evaluations: draft?.evaluations || new Map(),
+        note: draft?.note ?? data.saved?.note ?? "", dirty: draft?.dirty || false};
       render();
     } catch (error) {
       if (error.name !== "AbortError" && !closed) body.replaceChildren(el("p", error.message, "inline-error"));

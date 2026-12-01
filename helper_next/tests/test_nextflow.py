@@ -602,6 +602,19 @@ def test_restart_token_is_applied_only_to_forced_step_roots():
     assert "ANNOTATE_VARIANTS" in modules["annotation"] and "transcripts_list, restart_token)" in modules["annotation"]
 
 
+def test_annotation_tsv_uses_shared_extractor_and_replaces_export_on_restart():
+    root = Path(__file__).resolve().parents[2] / "workflows/nextflow/modules"
+    annotation = (root / "annotation.nf").read_text()
+    extraction = (root / "postannotation.nf").read_text()
+
+    assert "EXTRACT_ANNOTATION_FEATURES as EXTRACT_ANNOTATION_TSV" in annotation
+    assert "if (operations.contains('ann_vcf_to_tsv'))" in annotation
+    assert "transcripts, 'annotation', restart_token)" in annotation
+    assert "status_files = statuses.map" in annotation
+    assert "overwrite: true, saveAs:" in extraction
+    assert "filename.endsWith('.annotated.tsv')" in extraction
+
+
 def test_restart_from_step_uses_published_upstream_results_without_running_upstream_modules():
     main = (Path(__file__).resolve().parents[2] / "workflows/nextflow/main.nf").read_text()
 
@@ -926,6 +939,28 @@ def test_validate_nextflow_inputs_accepts_annotation_from_vcf():
     assert validate_nextflow_inputs(samplesheet, pipeline, tools, entry_step="annotation") is True
     rows = manifest_rows(samplesheet, "annotation")
     assert rows[0]["merged_vcf"] == "/data/S1.vcf"
+
+
+def test_validate_postannotation_requires_an_annotated_vcf_and_no_tsv():
+    sample = {"sample_name": "S1", "merged_vcf": "/data/S1.annotated.vcf.gz"}
+    samplesheet = {
+        "sample_list": ["S1"],
+        "sample_organization": "only cases",
+        "postannotation": {"S1": {"case": sample}},
+    }
+    pipeline = {
+        "workflow": ["postannotation"],
+        "postannotation": {
+            "workflow": ["ann_vcf_to_tsv", "filter_by_trs_list"],
+            "ann_vcf_to_tsv": {"tool": "/legacy/scripts/vcf_to_tsv.py"},
+            "filter_by_trs_list": {"tool": ""},
+        },
+    }
+    assert validate_nextflow_inputs(samplesheet, pipeline, {}) is True
+
+    del sample["merged_vcf"]
+    with pytest.raises(ValidationError, match="missing merged_vcf"):
+        validate_nextflow_inputs(samplesheet, pipeline, {})
 
 
 def test_validate_nextflow_inputs_reports_missing_entry_files():
