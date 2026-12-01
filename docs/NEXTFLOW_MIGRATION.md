@@ -543,6 +543,24 @@ results/LOGS/POSTPROCESSING/samples/<sample>.postprocessing.status.tsv
 results/LOGS/POSTPROCESSING/postprocessing.step.log
 ```
 
+## Variant quality filtering
+
+When Postprocessing selects `vcf_filter` with an empty tool setting, Helper
+applies the built-in quality filter to the final GATK germline VCF. It keeps
+all records and preserves existing filter labels. Site flags appear in
+`FILTER` and sample flags in `FORMAT/FT`. For autosomal biallelic
+heterozygotes, an ALT fraction below 25% sets `QC_LOW_AF` in `FT`. A fraction
+above 75% sets `QC_ALLELE_BALANCE_OUTLIER` in `FORMAT/QC_REVIEW`.
+The per-sample `POSTPROCESSING/quality/*.quality.tsv`
+reports missing metrics and the evidence used for each call. Pipelines with
+an external filter tool use its configured arguments.
+
+Site rules are evaluated for biallelic SNVs and indels. The exploratory
+`QC_LOW_BASEQ_RANK_SUM` flag defaults to `BaseQRankSum < -3.0` and can be
+adjusted with `postprocessing.vcf_filter.baseq_rank_sum_min`. Missing values
+remain visible in the report. Records from unsupported callers or calling
+profiles are reported as `NOT_APPLICABLE`.
+
 ## Annotation
 
 The implemented annotation slice supports:

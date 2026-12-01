@@ -447,6 +447,28 @@ def test_variant_carriers_are_returned_for_the_exact_run_allele(tmp_path):
     assert [carrier["display_name"] for carrier in private] == ["S1"]
 
 
+def test_vaf_is_derived_from_allelic_reads_in_the_table_and_detail(tmp_path):
+    path, sample_id, _ = query_store(tmp_path)
+    with store.connect(path) as db:
+        db.execute(
+            "UPDATE calls SET allele_fraction=NULL, reference_depth=10, alternate_depth=4, "
+            "metadata_json=? WHERE variant_id=1 AND analysis_id IN "
+            "(SELECT id FROM analyses WHERE sample_id=?)",
+            (json.dumps({"allele_number": 2, "format": {"AD": "10,6,4"}}), sample_id),
+        )
+        db.execute("UPDATE calls SET allele_fraction=0 WHERE variant_id=2")
+        db.execute(
+            "UPDATE calls SET allele_fraction=NULL, reference_depth=6, alternate_depth=4 "
+            "WHERE variant_id=3"
+        )
+    items = {item["variant_id"]: item for item in query.list_variants(path, sample_id)["items"]}
+    assert items[1]["allele_fraction"] == 0.2
+    assert items[2]["allele_fraction"] == 0
+    assert items[3]["allele_fraction"] == 0.4
+    assert query.variant_detail(path, sample_id, 1)["calls"][0]["allele_fraction"] == 0.2
+    assert [item["variant_id"] for item in query.list_variants(path, sample_id, min_vaf=0.3)["items"]] == [3, 4, 5]
+
+
 def test_variant_can_be_loaded_directly_for_carrier_table_focus(tmp_path):
     path, sample_id, _ = query_store(tmp_path)
     all_variants = query.list_variants(path, sample_id)["items"]

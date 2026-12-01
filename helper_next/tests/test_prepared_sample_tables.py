@@ -81,6 +81,32 @@ def test_changed_inputs_invalidate_saved_sample_table(prepared, tmp_path, monkey
     assert builds == [sample, sample]
 
 
+def test_quality_report_arrival_and_replacement_refresh_table_warning(prepared, tmp_path):
+    _, sample, _, _, builds, read = prepared
+    before = read()
+    assert before.headers['X-Helper-Sample-Cache'] == 'miss'
+    assert read().headers['X-Helper-Sample-Cache'] == 'hit'
+    report = tmp_path / 'results/POSTPROCESSING/quality/S1.quality.tsv'
+    report.parent.mkdir(parents=True)
+    header = 'CHROM\tPOS\tID\tREF\tALT\tFILTER\tFT\n'
+    report.write_text(header + '1\t1\tS1\tA\tG\tPASS\tQC_LOW_AF\n')
+    updated = read()
+    assert updated.headers['X-Helper-Sample-Cache'] == 'miss'
+    rows = json.loads(updated.body)['table']['items']
+    assert next(item for item in rows if item['variant_id'] == 1)['quality_flags'] == {
+        'site': [], 'genotype': ['QC_LOW_AF'],
+    }
+    assert read().headers['X-Helper-Sample-Cache'] == 'hit'
+    report.write_text(header + '1\t1\tS1\tA\tG\tPASS\tPASS\n')
+    passing = read()
+    assert passing.headers['X-Helper-Sample-Cache'] == 'miss'
+    rows = json.loads(passing.body)['table']['items']
+    assert next(item for item in rows if item['variant_id'] == 1)['quality_flags'] == {
+        'site': [], 'genotype': [],
+    }
+    assert builds == [sample, sample, sample]
+
+
 def test_preparation_progress_does_not_invalidate_prepared_tables(prepared):
     database, sample, _, _, builds, read = prepared
     body = read().body

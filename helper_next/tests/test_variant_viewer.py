@@ -500,8 +500,8 @@ def test_variant_detail_uses_collapsible_interpretation_sections():
     ):
         assert title in source
     assert 'node("details", undefined, `detail-disclosure' in source
-    assert '["Reference reads", call.reference_depth]' in source
-    assert '["Genotype quality (GQ)", call.genotype_quality]' in source
+    assert '["Reference reads (RD)", referenceDepth]' in source
+    assert '["Genotype quality (GQ)", call.genotype_quality, warning("QC_LOW_GQ")]' in source
     assert 'annotation.metadata?.fields' in source
     assert 'disabled: onlyCase' in source
     assert "minmax(580px, 46%)" in stylesheet
@@ -616,15 +616,15 @@ def test_variant_detail_uses_collapsible_interpretation_sections():
     assert ".gene-evidence-source-link" in stylesheet
     assert ".gene-phenotype-association" in stylesheet
     assert '["Caller", call.caller]' not in source
-    assert '["Genotype", call.genotype], ["Genotype quality (GQ)", call.genotype_quality]' in source
-    assert '["Variant allele fraction (VAF)", call.allele_fraction]' in source
+    assert '["Genotype", call.genotype]' in source
+    assert '["Variant allele fraction (VAF)", Number.isFinite(vaf)' in source
     assert 'PL: "Genotype likelihoods (PL)"' in source
-    assert 'new Set(["GT", "DP", "AD", "ADF", "ADR", "AF", "GQ", "FS", "SOR"])' in source
+    assert '"GT", "DP", "AD", "RD", "AF", "GQ", "FT", "QC_REVIEW"' in source
     assert 'parts.join(" · ")' in source
-    assert "const thresholds = {FS: isIndel ? 200 : 60, SOR: isIndel ? 10 : 3}" in source
+    assert '["BaseQRankSum", "Base quality rank sum", "QC_LOW_BASEQ_RANK_SUM"]' in source
     assert "metric-pass" not in stylesheet
     assert 'node("span", "▲", "metric-warning-icon")' in source
-    assert "numericValue > threshold" in source
+    assert "activeFilters.has(filter)" in source
     assert "`${label} · max ${threshold}`" not in source
     assert "this.transcriptCards(annotations)" in source
     assert '["Gene", annotation.gene]' in source
@@ -638,7 +638,7 @@ def test_variant_detail_uses_collapsible_interpretation_sections():
     assert ".transcript-card dd:last-of-type" not in stylesheet
     assert "grid-template-columns: 145px minmax(0, 1fr)" in stylesheet
     assert 'const order = ["VEP summary", "gnomAD", "1000 Genomes", "ExAC", "ESP", "TOPMed", "ALFA", "Other"]' in source
-    assert 'node("h6", "Additional FORMAT info", "additional-format-heading")' in source
+    assert 'node("h6", "Additional info", "additional-format-heading")' in source
     assert 'node("section", undefined, "frequency-group frequency-summary")' in source
     assert 'normalized === "AF_MAX" ? "Max AF" : "Population"' in source
     assert ".frequency-summary { grid-column: 1 / -1; }" in stylesheet

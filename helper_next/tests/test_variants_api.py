@@ -14,6 +14,7 @@ from helper_variants import gene_phenotype
 from helper_variants import gnomad_frequency
 from helper_variants import indexer as variant_indexer
 from helper_variants import liftover
+from helper_variants import store
 from helper_prioritization import RULESET_VERSION
 
 
@@ -519,6 +520,49 @@ def test_variant_carriers_include_other_indexed_runs(tmp_path):
         ("RUN-CARRIER-B", "S1")
     ]
     assert carriers["historical"][0]["variant_id"]
+
+
+def test_batched_carrier_counts_group_samples_and_deduplicate_restarted_runs(tmp_path):
+    current = archived_run(tmp_path, "RUN-CURRENT", 42)
+    previous = archived_run(tmp_path, "RUN-PREVIOUS", 42)
+    different = archived_run(tmp_path, "RUN-DIFFERENT-ALLELE", 42)
+    history.create(dict(current, status="failed"))
+    history.create(dict(previous, status="failed"))
+    for record in (current, previous, different):
+        variant_indexer.index_run(record)
+
+    sample_id = variants.variant_samples(current["id"])["samples"][0]["sample_id"]
+    database = variant_indexer.index_path(current["run_dir"])
+    with store.connect(database) as db:
+        run_id = db.execute("SELECT id FROM runs").fetchone()[0]
+        first_analysis = db.execute("SELECT id FROM analyses WHERE sample_id=?", (sample_id,)).fetchone()[0]
+        store.record_call(db, first_analysis, 1, "Second caller", "0/1")
+        for name, genotype in (("hom", "1|1"), ("hemi", "1"), ("ref", "0/0")):
+            sample = store.register_sample(db, name, name)
+            analysis = store.register_analysis(db, name, run_id, sample, "sample")
+            store.record_call(db, analysis, 1, "GATK", genotype)
+        private_id = store.get_or_create_variant(db, "GRCh38", "1", 43, "A", "G", "SNV")
+        store.record_call(db, first_analysis, private_id, "GATK", "0/1")
+    with store.connect(variant_indexer.index_path(previous["run_dir"])) as db:
+        db.execute("UPDATE calls SET genotype='1/1'")
+    with store.connect(variant_indexer.index_path(different["run_dir"])) as db:
+        db.execute("UPDATE variants SET alternate='T'")
+
+    request = variants.CarrierCountsRequest(variant_ids=[1, private_id, 999])
+    response = variants.sample_carrier_counts(current["id"], sample_id, request)
+    assert response == {"counts": {
+        1: {
+            "same_run": {"total": 3, "heterozygous": 1, "homozygous": 1, "other": 1},
+            "historical": {"total": 1, "heterozygous": 0, "homozygous": 1, "other": 0},
+        },
+        private_id: {
+            "same_run": {"total": 1, "heterozygous": 1, "homozygous": 0, "other": 0},
+            "historical": {"total": 0, "heterozygous": 0, "homozygous": 0, "other": 0},
+        },
+    }, "skipped": 0}
+    detail = variants.sample_variant_carriers(current["id"], sample_id, 1)
+    assert {carrier["display_name"] for carrier in detail["same_run"]} == {"S1", "hom", "hemi"}
+    assert len(detail["historical"]) == 1
 
 
 def test_history_attempts_sharing_a_run_directory_are_deduplicated(tmp_path):

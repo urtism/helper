@@ -192,6 +192,8 @@ def test_reads_csq_layout_declared_by_the_vcf_header(tmp_path):
         assert fields["CADD_PHRED"] == "24.1"
         variant_metadata = json.loads(db.execute("SELECT metadata_json FROM variants").fetchone()[0])
         assert variant_metadata["quality_metrics"] == {"FS": "12.5", "SOR": "1.2"}
+        call_metadata = json.loads(db.execute("SELECT metadata_json FROM calls").fetchone()[0])
+        assert call_metadata["site_metrics"] == variant_metadata["quality_metrics"]
         assert variant_metadata["clinvar"] == {
             "CLNSIG": "Pathogenic", "CLNREVSTAT": "reviewed_by_expert_panel",
             "CLNDN": "Gene_3_disorder", "CLNVID": "789",

@@ -3,7 +3,7 @@ import {installVariantTooltips} from "./variant-tooltips.js?v=20261125-local-cha
 const ROW_HEIGHT = 36;
 const PAGE_SIZE = 200;
 const OVERSCAN = 8;
-const STYLESHEET_URL = new URL("./variant-browser.css?v=20261130-pm2-blocking", import.meta.url).href;
+const STYLESHEET_URL = new URL("./variant-browser.css?v=20261201-fixed-panel-headers", import.meta.url).href;
 const IGV_THEME_URL = new URL("./igv-theme.css?v=20261008-2", import.meta.url).href;
 const IGV_MODULE_URL = "https://cdn.jsdelivr.net/npm/igv@3.8.5/dist/igv.esm.min.js";
 const CLINICAL_BROWSER_URL = new URL("./clinical-browser.html?v=20261009-1", import.meta.url);
@@ -23,6 +23,7 @@ const VARIANT_COLUMNS = [
   {key: "exon_intron", label: "Exon / intron", width: 105},
   {key: "depth", label: "DP", width: 65},
   {key: "allele_fraction", label: "VAF", width: 75},
+  {key: "carrier_counts", label: "Carriers", width: 100},
   {key: "transcript", label: "Transcript", width: 150},
 ];
 const VARIANT_COLUMNS_BY_KEY = new Map(VARIANT_COLUMNS.map(column => [column.key, column]));
@@ -39,16 +40,67 @@ const FORMAT_FIELD_LABELS = {
   GL: "Log genotype likelihoods (GL)", GP: "Genotype probabilities (GP)",
   SB: "Strand-bias counts (SB)", SAC: "Strand allele counts (SAC)",
   F1R2: "F1R2 allele counts", F2R1: "F2R1 allele counts",
+  ADF: "Forward allele depths (ADF)", ADR: "Reverse allele depths (ADR)",
   RO: "Reference observations (RO)", AO: "Alternate observations (AO)",
   QR: "Reference quality sum (QR)", QA: "Alternate quality sum (QA)",
   MQ: "Mapping quality (MQ)", TLOD: "Tumor log odds (TLOD)",
   NLOD: "Normal log odds (NLOD)", FDP: "Filtered depth (FDP)",
-  FS: "Fisher strand bias (FS)", SOR: "Strand odds ratio (SOR)",
+  FS: "Fisher strand bias (FORMAT/FS)", SOR: "Strand odds ratio (FORMAT/SOR)",
 };
 const FORMAT_FIELD_ORDER = [
   "PS", "PID", "PGT", "MIN_DP", "FDP", "RO", "AO", "RGQ", "PL", "GL", "GP",
   "MQ", "FS", "SOR", "SB", "SAC", "F1R2", "F2R1", "QR", "QA", "TLOD", "NLOD", "FT",
 ];
+const SITE_QUALITY_FIELDS = [
+  ["QD", "Quality by depth (QD)", "QC_LOW_QD"],
+  ["FS", "Fisher strand bias (FS)", "QC_HIGH_FS"],
+  ["SOR", "Strand odds ratio (SOR)", "QC_HIGH_SOR"],
+  ["MQ", "RMS mapping quality (MQ)", "QC_LOW_MQ"],
+  ["MQRankSum", "Mapping quality rank sum", "QC_LOW_MQ_RANK_SUM"],
+  ["ReadPosRankSum", "Read position rank sum", "QC_READ_END_BIAS"],
+  ["BaseQRankSum", "Base quality rank sum", "QC_LOW_BASEQ_RANK_SUM"],
+  ["DP", "Site depth (INFO/DP)"], ["AC", "Alternate allele count (AC)"], ["AN", "Called allele count (AN)"],
+  ["ExcessHet", "Excess heterozygosity"], ["TLOD", "Tumor log odds (TLOD)"], ["NLOD", "Normal log odds (NLOD)"],
+];
+const QUALITY_FILTER_LABELS = {
+  QC_LOW_DP: "Sample read depth (DP) is below 20.",
+  QC_LOW_ALT_DEPTH: "The called alternate allele has fewer than 5 supporting reads.",
+  QC_LOW_GQ: "Genotype confidence (GQ) is below 20.",
+  QC_LOW_AF: "The alternate read fraction is below 25% in a biallelic autosomal heterozygote.",
+  QC_LOW_QD: "Site quality relative to depth (QD) is below 2.",
+  QC_HIGH_FS: "Fisher strand bias (FS) exceeds 60 for SNVs or 200 for indels.",
+  QC_HIGH_SOR: "Strand odds ratio (SOR) exceeds 3 for this SNV.",
+  QC_LOW_MQ: "Root-mean-square mapping quality (MQ) is below 40 for this SNV.",
+  QC_LOW_MQ_RANK_SUM: "ALT-supporting reads map less confidently than REF reads. MQRankSum is below −12.5 for this SNV.",
+  QC_READ_END_BIAS: "ALT tends to occur near read ends. ReadPosRankSum is below −8 for SNVs or −20 for indels.",
+  QC_LOW_BASEQ_RANK_SUM: "ALT-supporting bases have lower quality than REF bases. BaseQRankSum is below the configured cutoff.",
+  QC_ALLELE_BALANCE_OUTLIER: "The alternate read fraction is above 75% in a biallelic autosomal heterozygote.",
+  LOW_DEPTH: "Read depth is below the configured threshold.",
+  LOW_VAF: "The alternate read fraction is below the configured threshold.",
+  LOW_ALTERNATE_DEPTH: "Too few reads support the alternate allele.",
+  LOW_QUAL: "Variant calling confidence (QUAL) is below the configured threshold.",
+  LOW_MAPQ: "Mapping quality is below the configured threshold.",
+  LOW_BASEQUAL: "The quality of bases supporting the variant is below the configured threshold.",
+  LOW_GQ: "Genotype confidence is below the configured threshold.",
+  LOW_QD: "Site quality relative to depth is below the configured threshold.",
+  LOW_CALLER_SUPPORT: "Fewer callers passed than required for the consensus call.",
+  GT_CONFLICT: "Passing callers reported conflicting genotypes.",
+  CALLER_FILTER_DISCORDANCE: "Some callers passed the variant and others flagged it.",
+  STRAND_BIAS: "Alternate observations are imbalanced between sequencing strands.",
+  HIGH_FS: "Fisher strand bias exceeds the configured threshold.",
+  HIGH_SOR: "Strand odds ratio exceeds the configured threshold.",
+  READ_POSITION_BIAS: "ALT-supporting reads show a bias in the position of the variant within the read.",
+  MISSING_DP: "Read depth is unavailable.",
+  MISSING_ALT_DEPTH: "Alternate read depth is unavailable.",
+  MISSING_AF: "The alternate read fraction is unavailable.",
+  MISSING_GQ: "Genotype confidence is unavailable.",
+};
+const QUALITY_FILTER_ALIASES = {
+  LOW_DP: "LOW_DEPTH", LOW_AF: "LOW_VAF", LOW_FREQ: "LOW_VAF",
+  LOW_AD: "LOW_ALTERNATE_DEPTH", LOW_ALT_DEPTH: "LOW_ALTERNATE_DEPTH",
+  LOWQUAL: "LOW_QUAL", LOW_MAPQUAL: "LOW_MAPQ",
+  LOW_CALLER_SUPP: "LOW_CALLER_SUPPORT", ALT_STRAND_BIAS: "STRAND_BIAS",
+};
 const POPULATION_LABELS = {
   AF: "Overall", AFR: "African", AMR: "Admixed American", AMI: "Amish",
   ASJ: "Ashkenazi Jewish", EAS: "East Asian", FIN: "Finnish", MID: "Middle Eastern",
@@ -65,6 +117,45 @@ function node(tag, text, className) {
 
 function value(value, fallback = "—") {
   return value === null || value === undefined || value === "" ? fallback : String(value);
+}
+
+function firstEvidence(...values) {
+  return values.find(item => item !== undefined && item !== null && item !== "" && item !== ".");
+}
+
+function formatVaf(raw) {
+  const fraction = Number(firstEvidence(raw));
+  return Number.isFinite(fraction)
+    ? fraction.toLocaleString(undefined, {style: "percent", maximumFractionDigits: 2})
+    : undefined;
+}
+
+function filterCodes(status) {
+  return [...new Set(String(status ?? "").split(/[;,]/).map(code => code.trim())
+    .filter(code => code && code !== "." && code.toUpperCase() !== "PASS"))];
+}
+
+function filterTooltip(trigger, label, groups, message) {
+  const wrapper = node("span", undefined, "detail-filter-control");
+  trigger.tabIndex = 0;
+  const tooltip = node("span");
+  tooltip.setAttribute("role", "tooltip");
+  tooltip.append(node("strong", label));
+  for (const [heading, codes] of groups) {
+    if (!codes.length) continue;
+    if (heading) tooltip.append(node("strong", heading));
+    const list = node("ul");
+    for (const code of codes) {
+      const key = code.toUpperCase().replaceAll("-", "_");
+      const explanation = QUALITY_FILTER_LABELS[QUALITY_FILTER_ALIASES[key] || key]
+        || "Filter reported by the caller. No description is available.";
+      list.append(node("li", `${code} · ${explanation}`));
+    }
+    tooltip.append(list);
+  }
+  if (message) tooltip.append(node("span", message));
+  wrapper.append(trigger, tooltip);
+  return wrapper;
 }
 
 class VariantBrowser extends HTMLElement {
@@ -186,6 +277,7 @@ class VariantBrowser extends HTMLElement {
       workspace.liftoverController?.abort();
       workspace.gnomadFrequencyController?.abort();
       workspace.carrierController?.abort();
+      workspace.carrierCountsController?.abort();
       workspace.genePhenotypeController?.abort();
       workspace.classificationController?.abort();
       window.clearTimeout(workspace.genePhenotypeTimer);
@@ -903,6 +995,7 @@ class VariantBrowser extends HTMLElement {
     workspace?.liftoverController?.abort();
     workspace?.gnomadFrequencyController?.abort();
     workspace?.carrierController?.abort();
+    workspace?.carrierCountsController?.abort();
     workspace?.genePhenotypeController?.abort();
     workspace?.classificationController?.abort();
     window.clearTimeout(workspace?.genePhenotypeTimer);
@@ -1076,6 +1169,9 @@ class VariantBrowser extends HTMLElement {
     workspace.pageController = controller;
     workspace.items = [];
     workspace.allItems = null;
+    workspace.carrierCountsController?.abort();
+    workspace.carrierCountsController = null;
+    workspace.carrierCounts?.clear();
     workspace.detailCache?.clear();
     workspace.initialized = false;
     workspace.cursor = null;
@@ -2108,26 +2204,99 @@ class VariantBrowser extends HTMLElement {
     if (key === "filter_alert" || key === "priority") return "";
     if (key === "hgvsc") return this.compactHgvs(item[key], "c.");
     if (key === "hgvsp") return this.compactHgvs(item[key], "p.");
-    if (key === "allele_fraction" && item[key] !== null && item[key] !== undefined) {
-      return Number(item[key]).toPrecision(3);
-    }
+    if (key === "allele_fraction") return formatVaf(item[key]);
     return item[key];
   }
 
-  hasFilterAlert(item) {
-    const filters = Array.isArray(item.filter_status) ? item.filter_status : [item.filter_status];
-    return filters.some(filter => {
-      const normalized = String(filter || "").trim().toUpperCase();
-      return normalized && normalized !== "PASS" && normalized !== ".";
+  variantSectionButton(workspace, item, section, className) {
+    const button = node("button", undefined, `table-detail-link ${className}`);
+    button.type = "button";
+    button.dataset.variantId = String(item.variant_id);
+    button.addEventListener("click", event => {
+      event.stopPropagation();
+      this.loadDetail(workspace, item.variant_id, {section});
     });
+    button.addEventListener("keydown", event => event.stopPropagation());
+    return button;
+  }
+
+  updateCarrierCountCell(button, result) {
+    const tooltip = button.nextElementSibling;
+    const counts = result?.counts;
+    button.firstElementChild.textContent = counts ? `${counts.same_run.total} (${counts.historical.total})` : "— (—)";
+    button.setAttribute("aria-label", counts
+      ? `Open variant carriers, ${counts.same_run.total} in this run and ${counts.historical.total} in indexed history`
+      : "Open variant carriers");
+    tooltip.replaceChildren(node("strong", "Variant carriers"));
+    if (!counts) {
+      tooltip.append(node("span", result ? "Carrier counts unavailable." : "Loading carrier counts…"));
+      return;
+    }
+    for (const [label, group] of [["Current run", counts.same_run], ["Historical indexed runs", counts.historical]]) {
+      const other = group.other ? `, ${group.other} other or unspecified` : "";
+      tooltip.append(node("div", `${label}: ${group.heterozygous} heterozygous, ${group.homozygous} homozygous${other}`));
+    }
+    tooltip.append(node("small", "The current-run total includes the selected sample when it carries the allele."));
+    if (result.skipped) tooltip.append(node("div", "Some indexed runs could not be read."));
+  }
+
+  async loadVisibleCarrierCounts(workspace) {
+    if (workspace.key !== this.activeWorkspace || workspace.carrierCountsController) return;
+    const buttons = () => [...this.shadowRoot.querySelectorAll(".table-carrier-count")];
+    const cache = workspace.carrierCounts ??= new Map();
+    const variantIds = buttons().map(button => Number(button.dataset.variantId))
+      .filter(id => !cache.has(id)).slice(0, PAGE_SIZE);
+    if (!variantIds.length) return;
+
+    const controller = new AbortController();
+    workspace.carrierCountsController = controller;
+    try {
+      const payload = await this.request(
+        `/runs/${encodeURIComponent(workspace.runId)}/samples/${workspace.sample.sample_id}/carrier-counts`,
+        {
+          method: "POST", headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({variant_ids: variantIds}), signal: controller.signal,
+        },
+      );
+      if (controller.signal.aborted) return;
+      for (const id of variantIds) cache.set(id, {counts: payload.counts?.[id], skipped: payload.skipped});
+    } catch {
+      if (controller.signal.aborted) return;
+      for (const id of variantIds) cache.set(id, {});
+    } finally {
+      if (workspace.carrierCountsController === controller) workspace.carrierCountsController = null;
+    }
+    if (workspace.key !== this.activeWorkspace) return;
+    for (const button of buttons()) {
+      const result = cache.get(Number(button.dataset.variantId));
+      if (result) this.updateCarrierCountCell(button, result);
+    }
+    this.loadVisibleCarrierCounts(workspace);
   }
 
   variantCellNode(workspace, item, key) {
     const cell = node("span");
+    if (key === "population_af") {
+      const button = this.variantSectionButton(
+        workspace, item, "Population frequencies", "table-population-af",
+      );
+      button.append(node("span", value(item.population_af), "table-detail-badge"));
+      button.title = "Open gnomAD population frequencies";
+      button.setAttribute("aria-label", `AF_max ${button.textContent}. Open gnomAD population frequencies`);
+      cell.append(button);
+      return cell;
+    }
+    if (key === "carrier_counts") {
+      const button = this.variantSectionButton(workspace, item, "Variant carriers", "table-carrier-count");
+      button.append(node("span", undefined, "table-detail-badge"));
+      const tooltip = node("span");
+      tooltip.setAttribute("role", "tooltip");
+      cell.append(button, tooltip);
+      this.updateCarrierCountCell(button, workspace.carrierCounts?.get(Number(item.variant_id)));
+      return cell;
+    }
     if (key === "acmg_classification") {
-      const button = node("button", undefined, "table-acmg-classification");
-      button.type = "button";
-      button.dataset.variantId = String(item.variant_id);
+      const button = this.variantSectionButton(workspace, item, "ACMG", "table-acmg-classification");
       button.setAttribute("aria-label", "Apri la classificazione ACMG della variante");
       const classes = {PATHOGENIC: ["P", "pathogenic"], LIKELY_PATHOGENIC: ["LP", "likely-pathogenic"],
         VUS: ["VUS", "uncertain"], LIKELY_BENIGN: ["LB", "likely-benign"], BENIGN: ["B", "benign"]};
@@ -2138,11 +2307,6 @@ class VariantBrowser extends HTMLElement {
         }
       }
       if (!button.childElementCount) button.append(node("span", "—", "clinvar-classification other"));
-      button.addEventListener("click", event => {
-        event.stopPropagation();
-        this.loadDetail(workspace, item.variant_id, {section: "ACMG"});
-      });
-      button.addEventListener("keydown", event => event.stopPropagation());
       cell.append(button, this.tableClassificationTooltip(workspace, item));
       return cell;
     }
@@ -2162,13 +2326,13 @@ class VariantBrowser extends HTMLElement {
         marker.setAttribute("aria-label", "Selected variant");
         cell.append(marker);
       }
-      if (this.hasFilterAlert(item)) {
+      const siteFilters = filterCodes(item.quality_flags?.site ?? item.filter_status);
+      const genotypeFilters = filterCodes(item.quality_flags?.genotype);
+      if (siteFilters.length || genotypeFilters.length) {
         const alert = node("span", "▲", "filter-alert");
-        const filters = Array.isArray(item.filter_status) ? item.filter_status : [item.filter_status];
-        alert.title = `Filtered: ${filters.filter(Boolean).join(", ")}`;
         alert.setAttribute("role", "img");
         alert.setAttribute("aria-label", "Filtered variant");
-        cell.append(alert);
+        cell.append(filterTooltip(alert, "Filtered variant", [["Site", siteFilters], ["Genotype", genotypeFilters]]));
       }
       return cell;
     }
@@ -2333,6 +2497,7 @@ class VariantBrowser extends HTMLElement {
       const end = Math.min(workspace.items.length, start + count);
       layer.style.transform = `translateY(${start * ROW_HEIGHT}px)`;
       layer.replaceChildren(...workspace.items.slice(start, end).map(item => this.variantRow(workspace, item)));
+      this.loadVisibleCarrierCounts(workspace);
       if (viewport.scrollTop + viewport.clientHeight >= viewport.scrollHeight - 240 && workspace.cursor && !workspace.loading) {
         this.loadPage(workspace);
       }
@@ -2361,11 +2526,11 @@ class VariantBrowser extends HTMLElement {
       const previous = host.querySelector(".detail-panel");
       const next = this.renderDetail(workspace);
       const retained = previous?.dataset.variantId === next.dataset.variantId;
-      const detailScroll = retained ? previous.scrollTop : 0;
+      const detailScroll = retained ? previous.querySelector(".detail-panel-scroll").scrollTop : 0;
       if (retained) this.preserveDetailState(previous, next);
       host.style.setProperty("--detail-panel-width", `${this.detailPanelWidth}%`);
       host.replaceChildren(tablePanel, this.detailResizeHandle(host), next);
-      next.scrollTop = detailScroll;
+      next.querySelector(".detail-panel-scroll").scrollTop = detailScroll;
     }
     else host.replaceChildren(tablePanel);
     if ("ResizeObserver" in window) {
@@ -2405,7 +2570,7 @@ class VariantBrowser extends HTMLElement {
     panel.setAttribute("aria-label", "Priority score explanation");
     if (!priority) return panel;
 
-    const header = node("div", undefined, "priority-explanation-heading");
+    const header = node("header", undefined, "priority-explanation-heading");
     const identity = node("div");
     identity.append(
       node("h4", `Priority ${priority.band} · ${priority.normalized_score}/100`),
@@ -2450,7 +2615,9 @@ class VariantBrowser extends HTMLElement {
       node("span", `Call confidence: ${value(call.status)}${call.warnings?.length ? ` · ${call.warnings.join("; ")}` : ""}`),
       node("small", "Experimental review priority; it is not an ACMG/AMP classification or a diagnosis."),
     );
-    panel.append(header, summary, components, footer);
+    const body = node("div", undefined, "priority-explanation-scroll");
+    body.append(summary, components, footer);
+    panel.append(header, body);
     return panel;
   }
 
@@ -3374,12 +3541,13 @@ class VariantBrowser extends HTMLElement {
 
   focusDetailSection(workspace, title) {
     if (workspace.key !== this.activeWorkspace) return;
-    const panel = this.shadowRoot.querySelector(".detail-panel");
-    const section = [...(panel?.children || [])].find(item => item.dataset.disclosureKey === title);
+    const body = this.shadowRoot.querySelector(".detail-panel-scroll");
+    const section = [...(body?.children || [])].find(item => item.dataset.disclosureKey === title);
     if (!section) return;
     section.open = true;
-    section.querySelector("summary")?.focus({preventScroll: true});
-    section.scrollIntoView({block: "nearest"});
+    const summary = section.querySelector("summary");
+    summary?.focus({preventScroll: true});
+    summary?.scrollIntoView({block: "nearest"});
     delete workspace.detail.openSection;
   }
 
@@ -3544,22 +3712,26 @@ class VariantBrowser extends HTMLElement {
     if (!this.shadowRoot) { this.renderWorkspace(); return; }
     const panel = this.shadowRoot.querySelector(".detail-panel");
     if (!panel || panel.dataset.variantId !== String(workspace.detail.variant_id)) return;
-    const previous = [...panel.children].find(item => item.dataset.disclosureKey === title);
+    const body = panel.querySelector(".detail-panel-scroll");
+    const previous = [...body.children].find(item => item.dataset.disclosureKey === title);
     if (!previous) return;
     const updated = this.renderDetail(workspace, title);
-    const next = [...updated.children].find(item => item.dataset.disclosureKey === title);
+    const next = [...updated.querySelector(".detail-panel-scroll").children]
+      .find(item => item.dataset.disclosureKey === title);
     if (!next) return;
-    const scrollTop = panel.scrollTop;
+    const scrollTop = body.scrollTop;
     this.preserveDetailState(previous, next);
     previous.replaceWith(next);
     if (title === "Variant details") panel.querySelector(".detail-identity")?.replaceWith(updated.querySelector(".detail-identity"));
-    panel.scrollTop = scrollTop;
+    body.scrollTop = scrollTop;
   }
 
   renderDetail(workspace, section = null) {
     const panel = node("aside", undefined, "detail-panel");
     panel.id = "variant-detail-panel";
     panel.dataset.variantId = String(workspace.detail.variant_id);
+    const header = node("header", undefined, "detail-panel-header");
+    const body = node("div", undefined, "detail-panel-scroll");
     const heading = node("div", undefined, "detail-heading");
     const close = node("button", "×", "detail-close");
     close.type = "button";
@@ -3598,15 +3770,16 @@ class VariantBrowser extends HTMLElement {
     clinical.disabled = Boolean(workspace.detail.loading || workspace.detail.error);
     clinical.title = "Show nearby ClinVar variants in JBrowse";
     clinical.addEventListener("click", () => this.openClinicalWorkspace(workspace, workspace.detail));
-    headingActions.append(calculator, clinical, inspect, close);
-    heading.append(node("h4", "Variant detail"), headingActions);
-    panel.append(heading);
+    headingActions.append(calculator, clinical, inspect);
+    heading.append(node("h4", "Variant detail"), headingActions, close);
+    header.append(heading);
+    panel.append(header, body);
     if (workspace.detail.loading) {
-      panel.append(node("p", "Loading…", "loading"));
+      body.append(node("p", "Loading…", "loading"));
       return panel;
     }
     if (workspace.detail.error) {
-      panel.append(node("p", workspace.detail.error, "inline-error"));
+      body.append(node("p", workspace.detail.error, "inline-error"));
       return panel;
     }
     const detail = workspace.detail;
@@ -3634,7 +3807,7 @@ class VariantBrowser extends HTMLElement {
         {reference_build: targetBuild}, "", {projected: true, status: state},
       ));
     }
-    panel.append(identity);
+    header.append(identity);
     const databaseIds = detail.database_ids || {};
     const clinvarSearchUrl = this.clinvarSearchUrl(databaseIds.dbsnp);
 
@@ -3662,7 +3835,7 @@ class VariantBrowser extends HTMLElement {
         node("h5", "Sample evidence"),
         sampleEvidence,
       );
-      panel.append(this.detailDisclosure("Variant details", variantContent, {
+      body.append(this.detailDisclosure("Variant details", variantContent, {
         open: true, status: `${calls.length} call${calls.length === 1 ? "" : "s"}`,
       }));
     }
@@ -3681,7 +3854,7 @@ class VariantBrowser extends HTMLElement {
       );
       clinvarSection.classList.add("clinvar-disclosure");
       clinvarSection.querySelector("summary strong").after(this.clinvarSourceInformation(clinvarEvidence));
-      panel.append(clinvarSection);
+      body.append(clinvarSection);
 
       const vcepEvidence = detail.clingen_vcep_evidence || {};
       const vcepSection = this.detailDisclosure(
@@ -3694,7 +3867,7 @@ class VariantBrowser extends HTMLElement {
       );
       vcepSection.classList.add("vcep-disclosure");
       vcepSection.querySelector("summary strong").after(this.vcepSourceInformation(vcepEvidence));
-      panel.append(vcepSection);
+      body.append(vcepSection);
     }
 
     if (!section || section === "ACMG") {
@@ -3702,14 +3875,14 @@ class VariantBrowser extends HTMLElement {
       const acmgSection = this.detailDisclosure("ACMG", this.acmgContent(workspace, associations), {open: detail.openSection === "ACMG"});
       acmgSection.classList.add("acmg-disclosure");
       acmgSection.querySelector("summary").append(this.acmgClassificationSummary(workspace, associations));
-      panel.append(acmgSection);
+      body.append(acmgSection);
     }
 
     if (!section || section === "Gene–phenotype") {
       const genePhenotypeGenes = this.genePhenotypeGenes(annotations);
       const associationCount = (detail.genePhenotypes || [])
         .reduce((total, result) => total + (result.association_count || 0), 0);
-      panel.append(this.detailDisclosure(
+      body.append(this.detailDisclosure(
         "Gene–phenotype",
         this.genePhenotypeContent(
           genePhenotypeGenes,
@@ -3742,14 +3915,14 @@ class VariantBrowser extends HTMLElement {
         ]),
         node("p", "Pedigree and segregation data will be added in this section.", "detail-note"),
       );
-      panel.append(this.detailDisclosure("Family", familyContent, {
+      body.append(this.detailDisclosure("Family", familyContent, {
         disabled: onlyCase,
         status: onlyCase ? "Not available for only-case analysis" : "Pedigree planned",
       }));
     }
 
     if (!section || section === "Variant carriers") {
-      panel.append(this.detailDisclosure(
+      body.append(this.detailDisclosure(
         "Variant carriers",
         this.carrierContent(workspace, detail),
         {status: this.carrierStatus(workspace, detail)},
@@ -3758,7 +3931,7 @@ class VariantBrowser extends HTMLElement {
 
     if (!section || section === "Population frequencies") {
       const populationGroups = this.populationFrequencyGroups(annotations);
-      panel.append(this.detailDisclosure(
+      body.append(this.detailDisclosure(
         "Population frequencies",
         this.populationFrequencyContent(populationGroups, detail),
         {status: this.populationFrequencyStatus(detail, annotations)},
@@ -3767,13 +3940,13 @@ class VariantBrowser extends HTMLElement {
 
     if (!section) {
       const predictionFacts = this.damagePredictionFields(annotations);
-      panel.append(this.detailDisclosure(
+      body.append(this.detailDisclosure(
         "Damage predictions",
         this.detailCards(predictionFacts.length ? [predictionFacts] : [], fields => fields),
         {status: predictionFacts.length ? `${predictionFacts.length} fields` : "No data"},
       ));
 
-      panel.append(this.detailDisclosure(
+      body.append(this.detailDisclosure(
         "Transcripts",
         this.transcriptCards(annotations),
         {status: `${annotations.length} transcript${annotations.length === 1 ? "" : "s"}`},
@@ -3795,6 +3968,7 @@ class VariantBrowser extends HTMLElement {
   }
 
   carrierIsHomozygous(carrier) {
+    if (carrier.zygosity) return carrier.zygosity === "homozygous";
     return (carrier.genotypes || []).some(genotype => {
       const alleles = String(genotype).trim().split(/[\/|]/);
       return alleles.length > 1 && alleles[0] !== "0" && alleles[0] !== "."
@@ -3828,11 +4002,14 @@ class VariantBrowser extends HTMLElement {
       return group;
     }
     const homozygous = carriers.filter(carrier => this.carrierIsHomozygous(carrier));
-    const heterozygous = carriers.filter(carrier => !this.carrierIsHomozygous(carrier));
+    const heterozygous = carriers.filter(carrier => carrier.zygosity
+      ? carrier.zygosity === "heterozygous" : !this.carrierIsHomozygous(carrier));
+    const other = carriers.filter(carrier => carrier.zygosity === "other");
     group.append(
       this.carrierZygosityGroup(workspace, "Homozygous", homozygous, historical),
       this.carrierZygosityGroup(workspace, "Heterozygous", heterozygous, historical),
     );
+    if (other.length) group.append(this.carrierZygosityGroup(workspace, "Other or unspecified", other, historical));
     return group;
   }
 
@@ -3931,20 +4108,18 @@ class VariantBrowser extends HTMLElement {
 
   detailCard(fields) {
     const card = node("dl");
-    fields.forEach(([label, fieldValue, presentation]) => {
+    fields.forEach(([label, fieldValue, filterCode]) => {
       const term = node("dt");
       if (label instanceof Node) term.append(label);
       else term.textContent = label;
       const description = node("dd");
       if (fieldValue instanceof Node) description.append(fieldValue);
       else description.textContent = value(fieldValue);
-      if (presentation?.title) description.title = presentation.title;
-      if (presentation?.warning) {
+      if (filterCode) {
         const warning = node("span", "▲", "metric-warning-icon");
         warning.setAttribute("role", "img");
-        warning.setAttribute("aria-label", "Value above threshold; verify");
-        warning.title = presentation.title || "Value above threshold; verify";
-        description.append(warning);
+        warning.setAttribute("aria-label", "Quality flag applied");
+        description.append(filterTooltip(warning, term.textContent, [["", [filterCode]]]));
       }
       card.append(term, description);
     });
@@ -5097,12 +5272,20 @@ class VariantBrowser extends HTMLElement {
     }
     calls.forEach(call => {
       const callBlock = node("section", undefined, "sample-evidence-call");
-      callBlock.append(this.detailCard(this.callDetailFields(call)));
-      const additionalFormat = this.additionalFormatFields(call, detail);
-      if (additionalFormat.length) {
+      const quality = calls.length === 1 ? detail.quality_evidence : undefined;
+      const metrics = {
+        ...(call.metadata?.site_metrics ?? {
+          ...detail.metadata?.original_vcf?.info,
+          ...detail.metadata?.quality_metrics,
+        }),
+        ...quality?.site_metrics,
+      };
+      callBlock.append(this.detailCard(this.callDetailFields(call, quality)));
+      const additional = this.additionalQualityFields(call, quality, metrics);
+      if (additional.length) {
         callBlock.append(
-          node("h6", "Additional FORMAT info", "additional-format-heading"),
-          this.detailCard(additionalFormat),
+          node("h6", "Additional info", "additional-format-heading"),
+          this.detailCard(additional),
         );
       }
       content.append(callBlock);
@@ -5110,29 +5293,63 @@ class VariantBrowser extends HTMLElement {
     return content;
   }
 
-  callDetailFields(call) {
+  callDetailFields(call, quality) {
+    const format = call.metadata?.format || {};
+    const sampleFilter = quality?.sample_filter ?? format.FT;
+    const genotypeFlags = new Set(filterCodes(sampleFilter));
+    const warning = code => genotypeFlags.has(code) ? code : undefined;
+    const review = filterCodes(quality?.review ?? format.QC_REVIEW);
+    const referenceDepth = firstEvidence(call.reference_depth, format.RD, format.RO);
+    const alternateDepth = firstEvidence(call.alternate_depth, format.AO);
+    const vaf = formatVaf(firstEvidence(call.allele_fraction, quality?.allele_balance));
+    const sampleMapQ = firstEvidence(format.MapQ, format.MAPQ, format.MQ, format.MMQ);
     return [
-      ["Zygosity", call.zygosity], ["Total depth (DP)", call.depth],
-      ["Reference reads", call.reference_depth], ["Alternate reads", call.alternate_depth],
-      ["Variant allele fraction (VAF)", call.allele_fraction], ["Variant quality (QUAL)", call.quality],
-      ["Phasing", call.phased ? "Phased" : "Unphased"], ["Site filter", call.filter_status],
+      ["Genotype", call.genotype], ["Genotype quality (GQ)", call.genotype_quality, warning("QC_LOW_GQ")],
+      ["Zygosity", call.zygosity], ["Phasing", call.genotype ? (call.phased ? "Phased" : "Unphased") : undefined],
+      ["Total depth (DP)", firstEvidence(call.depth, format.DP), warning("QC_LOW_DP")],
+      ["Reference reads (RD)", referenceDepth],
+      ["Variant allele fraction (VAF)", vaf, warning("QC_LOW_AF")],
+      ["Alternate reads (AD)", alternateDepth, warning("QC_LOW_ALT_DEPTH")],
+      ...(sampleMapQ === undefined ? [] : [["Sample mapping quality (MapQ)", sampleMapQ]]),
+      ["Genotype filter (FT)", this.qualityFilterBadge(sampleFilter, "Genotype filter")],
+      ...(review.length ? [["QC review", filterTooltip(node("span", review.join(" · ")), "QC review", [["", review]])]] : []),
+      ["Site filter", this.qualityFilterBadge(quality?.site_filter ?? call.filter_status, "Site filter")],
     ];
   }
 
-  additionalFormatFields(call, detail) {
+  qualityFilterBadge(raw, label) {
+    const codes = filterCodes(raw);
+    const status = codes.length ? "FILTER" : (String(raw ?? "").trim().toUpperCase() === "PASS" ? "PASS" : "—");
+    const badge = node("span", status, "detail-filter-status");
+    badge.dataset.status = status;
+    badge.setAttribute("aria-label", `${label}: ${status === "—" ? "not recorded" : status}`);
+    const message = codes.length ? undefined : status === "PASS" ? "VCF reports PASS." : "No filter result recorded.";
+    return filterTooltip(badge, label, [["", codes]], message);
+  }
+
+  additionalQualityFields(call, quality, metrics) {
     const format = call.metadata?.format || {};
-    const coreFormatKeys = new Set(["GT", "DP", "AD", "ADF", "ADR", "AF", "GQ", "FS", "SOR"]);
+    const coreFormatKeys = new Set([
+      "GT", "DP", "AD", "RD", "AF", "GQ", "FT", "QC_REVIEW",
+      "BASEQUAL", "BASEQ", "BQ", "MBQ", "ABQ", "QB", "MAPQ", "MQ", "MMQ",
+    ]);
+    const activeFilters = new Set(filterCodes(quality?.site_filter ?? call.filter_status));
     const additional = [
-      ["Genotype", call.genotype], ["Genotype quality (GQ)", call.genotype_quality],
-      ...this.strandBiasFields(format, detail),
-    ];
+      ["Variant quality (QUAL)", call.quality],
+      ["QC status", firstEvidence(quality?.status)?.replace(/_/g, " ")],
+      ["Unavailable site metrics", firstEvidence(quality?.missing_site_metrics)],
+      ["Unavailable sample metrics", firstEvidence(quality?.missing_sample_metrics)],
+      ...SITE_QUALITY_FIELDS.map(([key, label, filter]) => [
+        label, firstEvidence(metrics[key]),
+        activeFilters.has(filter) ? filter : undefined,
+      ]),
+    ].filter(([, fieldValue]) => firstEvidence(fieldValue) !== undefined);
     return additional.concat(Object.entries(format)
       .filter(([key, fieldValue]) => {
         const normalized = key.toUpperCase();
-        if (coreFormatKeys.has(normalized) || fieldValue === "" || fieldValue === ".") return false;
+        if (coreFormatKeys.has(normalized) || firstEvidence(fieldValue) === undefined) return false;
         if (normalized === "RO" && String(fieldValue) === String(call.reference_depth)) return false;
         if (normalized === "AO" && String(fieldValue) === String(call.alternate_depth)) return false;
-        if (normalized === "FT" && String(fieldValue) === String(call.filter_status)) return false;
         return true;
       })
       .sort(([left], [right]) => {
@@ -5147,33 +5364,6 @@ class VariantBrowser extends HTMLElement {
           this.formatFieldValue(normalized, fieldValue),
         ];
       }));
-  }
-
-  strandBiasFields(format, detail) {
-    const normalizedFormat = Object.fromEntries(
-      Object.entries(format).map(([key, fieldValue]) => [key.toUpperCase(), fieldValue])
-    );
-    const siteMetrics = detail.metadata?.quality_metrics || {};
-    const isIndel = String(detail.variant_type || "").toLowerCase() === "indel";
-    const thresholds = {FS: isIndel ? 200 : 60, SOR: isIndel ? 10 : 3};
-    return ["FS", "SOR"].flatMap(key => {
-      const rawValue = normalizedFormat[key] ?? siteMetrics[key];
-      if (rawValue === null || rawValue === undefined || rawValue === "" || rawValue === ".") return [];
-      const numericValue = Number(rawValue);
-      const threshold = thresholds[key];
-      const warning = Number.isFinite(numericValue) && numericValue > threshold;
-      const label = key === "FS" ? "Fisher strand bias (FS)" : "Strand odds ratio (SOR)";
-      return [[
-        label,
-        rawValue,
-        {
-          warning,
-          title: warning
-            ? `Above GATK ${isIndel ? "indel" : "SNV"} threshold (${key} > ${threshold}); verify`
-            : `GATK ${isIndel ? "indel" : "SNV"} threshold: ${key} ≤ ${threshold}`,
-        },
-      ]];
-    });
   }
 
   formatFieldValue(key, fieldValue) {

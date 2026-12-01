@@ -166,7 +166,7 @@ def test_source_errors_are_not_cached_as_healthy_details(tmp_path, monkeypatch):
     assert "etag" not in response.headers
 
 
-@pytest.mark.parametrize("change", ["run_wal", "gnomad", "clinvar", "vcep", "gene", "fasta", "fai", "profile", "representation", "freshness"])
+@pytest.mark.parametrize("change", ["run_wal", "gnomad", "clinvar", "vcep", "gene", "quality", "fasta", "fai", "profile", "representation", "freshness"])
 def test_detail_validator_tracks_evidence_reference_and_representation(tmp_path, monkeypatch, change):
     database, sample, _, record = local_entry(tmp_path, monkeypatch)
     clock = [1800000000]
@@ -192,6 +192,10 @@ def test_detail_validator_tracks_evidence_reference_and_representation(tmp_path,
         elif change in ("fasta", "fai"):
             path = Path(record["run_config"]["reference_fasta"] + (".fai" if change == "fai" else ""))
             path.write_text(path.read_text() + "\n")
+        elif change == "quality":
+            path = tmp_path / "results/POSTPROCESSING/quality/S1.quality.tsv"
+            path.parent.mkdir(parents=True)
+            path.write_text("updated sample quality report\n")
         elif change == "profile":
             options["scoring_version"] = "other-profile"
         elif change == "representation":

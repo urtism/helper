@@ -29,6 +29,7 @@ ADF	disabled	Helper consensus / bcftools	Profondità per allele sullo strand for
 ADR	disabled	Helper consensus / bcftools	Profondità per allele sullo strand reverse	FORMAT/ADR
 ABF	disabled	Helper consensus	Frazione delle osservazioni ALT sullo strand forward	FORMAT/ABF
 FT	disabled	Tutti i caller	Filtri applicati al genotipo del campione	FORMAT/FT
+QC_REVIEW	disabled	Helper	Segnali di qualità per revisione manuale	FORMAT/QC_REVIEW
 MBQ	disabled	GATK Mutect2	Qualità mediana delle basi per allele, se riportata in FORMAT	FORMAT/MBQ
 MMQ	disabled	iEVA	Qualità media di mapping delle letture, se riportata in FORMAT	FORMAT/MMQ
 ABQ	disabled	VarScan	Qualità media delle basi a supporto dell'allele ALT	FORMAT/ABQ

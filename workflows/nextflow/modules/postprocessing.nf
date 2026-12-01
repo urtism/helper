@@ -83,7 +83,7 @@ HELPER_FILTER_COMMAND
             exit_code=\$?
             if [ "\${exit_code}" -eq 0 ]; then current_vcf="${sample_name}.${caller_tag}.filtered.vcf"; fi
         else
-            echo "No GATK filter tool configured; retaining the current VCF" >> ${sample_name}.${caller_tag}.postprocessing.log
+            echo "Using the built-in quality filter on the final VCF" >> ${sample_name}.${caller_tag}.postprocessing.log
         fi
     elif [ "\${exit_code}" -eq 0 ] && [ "${do_filter}" = "true" ]; then
         echo "===== vcf_filter (${caller}) =====" >> ${sample_name}.${caller_tag}.postprocessing.log
@@ -120,8 +120,9 @@ process FINALIZE_POSTPROCESSING {
     tag "${sample_name}"
     cpus { post_threads }
     memory { post_ram }
-    publishDir "${params.outdir}/POSTPROCESSING", mode: 'copy', pattern: '*.postprocessed.vcf'
-    publishDir "${params.outdir}/POSTPROCESSING", mode: 'copy', pattern: '*.variants.tsv'
+    publishDir "${params.outdir}/POSTPROCESSING", mode: 'copy', overwrite: true, pattern: '*.postprocessed.vcf'
+    publishDir "${params.outdir}/POSTPROCESSING", mode: 'copy', overwrite: true, pattern: '*.variants.tsv'
+    publishDir "${params.outdir}/POSTPROCESSING/quality", mode: 'copy', overwrite: true, pattern: '*.quality.tsv'
     publishDir "${params.outdir}/LOGS/POSTPROCESSING/samples", mode: 'copy', pattern: '*.postprocessing.log'
     publishDir "${params.outdir}/LOGS/POSTPROCESSING/samples", mode: 'copy', pattern: '*.postprocessing.status.tsv'
 
@@ -132,10 +133,14 @@ process FINALIZE_POSTPROCESSING {
     val operations
     path merge_script
     val merge_args
+    path quality_script
+    val builtin_quality
+    val baseq_min
 
     output:
     tuple val(sample_id), val(role), val(sample_name), path("${sample_name}.postprocessed.vcf"), path("${sample_name}.variants.tsv"), optional: true, emit: variants
     tuple val(sample_id), val(role), val(sample_name), path("${sample_name}.postprocessing.log"), path("${sample_name}.postprocessing.status.tsv"), emit: statuses
+    path "${sample_name}.quality.tsv", optional: true, emit: quality
 
     script:
     def caller_options = []
@@ -175,6 +180,15 @@ process FINALIZE_POSTPROCESSING {
     ${final_command} >> ${sample_name}.postprocessing.log 2>&1
     exit_code=\$?
 
+    if [ "\${exit_code}" -eq 0 ] && [ "${builtin_quality}" = "true" ]; then
+        echo "===== variant_quality_filter =====" >> ${sample_name}.postprocessing.log
+        python3 "${quality_script}" --vcf "${sample_name}.postprocessed.vcf" --sample-name "${sample_name}" \
+            --out-vcf "${sample_name}.quality.tmp.vcf" --report "${sample_name}.quality.tsv" \
+            --baseq-rank-sum-min "${baseq_min}" >> ${sample_name}.postprocessing.log 2>&1 &&
+            mv "${sample_name}.quality.tmp.vcf" "${sample_name}.postprocessed.vcf"
+        exit_code=\$?
+    fi
+
     if [ "\${exit_code}" -eq 0 ] && [ "${do_tsv}" = "true" ]; then
         echo "===== vcf_to_tsv =====" >> ${sample_name}.postprocessing.log
         awk 'BEGIN { OFS="\\t"; print "chrom","pos","id","ref","alt","qual","filter","info" } /^#/ { next } { print \$1,\$2,\$3,\$4,\$5,\$6,\$7,\$8 }' "${sample_name}.postprocessed.vcf" > "${sample_name}.variants.tsv"
@@ -189,7 +203,7 @@ process FINALIZE_POSTPROCESSING {
         echo "completed=\${completed_at}" >> ${sample_name}.postprocessing.log
     else
         status=failed
-        rm -f ${sample_name}.postprocessed.vcf ${sample_name}.variants.tsv
+        rm -f ${sample_name}.postprocessed.vcf ${sample_name}.variants.tsv ${sample_name}.quality.tsv ${sample_name}.quality.tmp.vcf
         echo "failed=\${completed_at}" >> ${sample_name}.postprocessing.log
         echo "exit_code=\${exit_code}" >> ${sample_name}.postprocessing.log
     fi
@@ -281,6 +295,9 @@ workflow POSTPROCESSING {
     filter_args = filter_tool_name ? (filter_cfg[filter_tool_name]?.args ?: filter_cfg.args ?: []).join(' ') : ''
     merge_args = (merge_cfg[merge_tool_name]?.args ?: merge_cfg.args ?: []).join(' ')
     merge_script = file("${projectDir}/../../scripts/merge_consensus_vcfs.py", checkIfExists: true)
+    builtin_quality = operations.contains('vcf_filter') && !filter_tool_name
+    quality_script = file("${projectDir}/../../scripts/filter_variant_quality.py", checkIfExists: true)
+    baseq_min = builtin_quality ? (filter_cfg.baseq_rank_sum_min != null ? filter_cfg.baseq_rank_sum_min : '-3.0').toString().toDouble() : -3.0
 
     ready_variants = variants_ch
         .combine(infra_ready)
@@ -291,7 +308,7 @@ workflow POSTPROCESSING {
         .map { sample_id, role, sample_name, caller, vcf -> tuple([sample_id, role, sample_name], caller, vcf) }
         .groupTuple()
         .map { sample_key, callers, vcfs -> tuple(sample_key[0], sample_key[1], sample_key[2], callers, vcfs) }
-    FINALIZE_POSTPROCESSING(grouped_variants, post_threads, post_ram, operations, merge_script, merge_args)
+    FINALIZE_POSTPROCESSING(grouped_variants, post_threads, post_ram, operations, merge_script, merge_args, quality_script, builtin_quality, baseq_min)
 
     output_statuses = POSTPROCESS_CALLER_VCF.out.statuses.mix(FINALIZE_POSTPROCESSING.out.statuses)
     status_files = output_statuses.map { sample_id, role, sample_name, log_file, status_file -> status_file }.collect()

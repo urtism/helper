@@ -6,6 +6,7 @@ import re
 from pathlib import Path
 
 from helper_variants import store as variant_store
+from helper_variants.quality_evidence import SITE_METRICS
 
 
 INDEX_RELATIVE_PATH = Path("results") / "VARIANT_VIEWER" / "variants.sqlite"
@@ -485,6 +486,7 @@ def _index_record(db, fields, header, build, analyses, release_id, caller, refer
     chromosome, position, identifier, reference, alt_field, quality, filter_status, info_field = fields[:8]
     alternatives = alt_field.split(",")
     info = _parse_info(info_field)
+    site_metrics = {key: info[key] for key in SITE_METRICS if info.get(key) not in (None, "", ".")}
     format_keys = fields[8].split(":") if len(fields) > 8 else []
     sample_fields = fields[9:] if len(fields) > 9 else []
     if reference_reader is not None and not reference.startswith("<"):
@@ -507,9 +509,7 @@ def _index_record(db, fields, header, build, analyses, release_id, caller, refer
                 "alternates": alternatives, "qual": quality, "filter": filter_status,
                 "info": info, "format_keys": format_keys,
             },
-            "quality_metrics": {
-                key: info[key] for key in ("FS", "SOR") if info.get(key) not in (None, "")
-            },
+            "quality_metrics": site_metrics,
         }
         clinvar_metadata = _clinvar_metadata(info) if len(alternatives) == 1 else {}
         if clinvar_metadata:
@@ -528,17 +528,17 @@ def _index_record(db, fields, header, build, analyses, release_id, caller, refer
                     continue
                 _record_call(
                     db, analyses[sample_name], variant_id, call, alt_index,
-                    _float_or_none(quality), filter_status, caller,
+                    _float_or_none(quality), filter_status, caller, site_metrics,
                 )
         else:
             only_analysis = next(iter(analyses.values()))
             variant_store.record_call(
                 db, only_analysis, variant_id, caller=caller, filter_status=filter_status,
-                quality=_float_or_none(quality), metadata={"site_only": True},
+                quality=_float_or_none(quality), metadata={"site_only": True, "site_metrics": site_metrics},
             )
 
 
-def _record_call(db, analysis_id, variant_id, call, alt_index, quality, filter_status, caller):
+def _record_call(db, analysis_id, variant_id, call, alt_index, quality, filter_status, caller, site_metrics):
     genotype = call.get("GT", "")
     alleles = re.split(r"[/|]", genotype)
     dosage = sum(1 for allele in alleles if allele == str(alt_index))
@@ -558,7 +558,8 @@ def _record_call(db, analysis_id, variant_id, call, alt_index, quality, filter_s
         alternate_depth=ad[alt_index] if len(ad) > alt_index else None,
         allele_fraction=af[alt_index - 1] if len(af) >= alt_index else None,
         genotype_quality=_float_or_none(call.get("GQ")), quality=quality,
-        filter_status=filter_status, metadata={"format": call, "allele_number": alt_index},
+        filter_status=filter_status,
+        metadata={"format": call, "allele_number": alt_index, "site_metrics": site_metrics},
     )
 
 

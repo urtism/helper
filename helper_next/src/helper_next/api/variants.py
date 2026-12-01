@@ -10,7 +10,7 @@ from urllib.parse import unquote
 
 from fastapi import APIRouter, BackgroundTasks, Header, HTTPException, Query, Request, Response
 from fastapi.responses import JSONResponse, StreamingResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field, PositiveInt
 from starlette.concurrency import run_in_threadpool
 
 from helper_next.api.samplesheet import consume_picker_selection
@@ -114,6 +114,10 @@ class ArchivedRunRequest(BaseModel):
     name: str
     reference_build: str
     panel: str = ""
+
+
+class CarrierCountsRequest(BaseModel):
+    variant_ids: list[PositiveInt] = Field(..., min_items=1, max_items=200)
 
 
 def _record(identifier):
@@ -947,6 +951,55 @@ def _enrich_gnomad_in_background(database, record):
         gnomad_enrichment.finish(database)
 
 
+def _historical_carrier_indexes(current_record):
+    seen = {_physical_run_key(current_record)}
+    for record in history.list_runs():
+        physical_key = _physical_run_key(record)
+        if physical_key in seen:
+            continue
+        seen.add(physical_key)
+        database = variant_indexer.index_path(record["run_dir"])
+        if database.is_file():
+            yield record, database
+
+
+@router.post("/runs/{identifier}/samples/{sample_id}/carrier-counts")
+def sample_carrier_counts(identifier: str, sample_id: int, request: CarrierCountsRequest):
+    entry = _entry(identifier)
+    database = _entry_database(entry)
+    try:
+        alleles = variant_query.sample_variant_alleles(database, sample_id, request.variant_ids)
+        same_run = variant_query.variant_carriers_batch(database, alleles)
+    except variant_query.VariantQueryError as exc:
+        raise HTTPException(status_code=404, detail=str(exc))
+    except (OSError, sqlite3.Error, ValueError) as exc:
+        raise HTTPException(status_code=409, detail=str(exc))
+
+    def empty_counts():
+        return dict(total=0, heterozygous=0, homozygous=0, other=0)
+
+    def add_carriers(counts, carriers):
+        counts["total"] += len(carriers)
+        for carrier in carriers:
+            counts[carrier["zygosity"]] += 1
+
+    counts = {variant_id: {"same_run": empty_counts(), "historical": empty_counts()}
+              for variant_id in alleles}
+    for variant_id, carriers in same_run.items():
+        add_carriers(counts[variant_id]["same_run"], carriers)
+    skipped = 0
+    if alleles:
+        for _, other_database in _historical_carrier_indexes(entry["record"]):
+            try:
+                historical = variant_query.variant_carriers_batch(other_database, alleles)
+            except (OSError, sqlite3.Error, ValueError):
+                skipped += 1
+                continue
+            for variant_id, carriers in historical.items():
+                add_carriers(counts[variant_id]["historical"], carriers)
+    return {"counts": counts, "skipped": skipped}
+
+
 @router.get("/runs/{identifier}/samples/{sample_id}/variants/{variant_id}/carriers")
 def sample_variant_carriers(identifier: str, sample_id: int, variant_id: int):
     entry = _entry(identifier)
@@ -967,16 +1020,7 @@ def sample_variant_carriers(identifier: str, sample_id: int, variant_id: int):
 
     historical = []
     skipped = []
-    current_key = _physical_run_key(entry["record"])
-    seen_run_dirs = {current_key}
-    for record in history.list_runs():
-        physical_key = _physical_run_key(record)
-        if physical_key in seen_run_dirs:
-            continue
-        seen_run_dirs.add(physical_key)
-        other_database = variant_indexer.index_path(record["run_dir"])
-        if not other_database.is_file():
-            continue
+    for record, other_database in _historical_carrier_indexes(entry["record"]):
         try:
             carriers = variant_query.variant_carriers(other_database, *allele)
         except (OSError, sqlite3.Error, ValueError) as exc:

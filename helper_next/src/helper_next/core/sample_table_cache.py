@@ -17,7 +17,7 @@ from helper_next.core import acmg_automatic_store, acmg_population, acmg_populat
 from helper_next.core.acmg_digest import digest
 from helper_next.core.variant_detail_cache import file_revision
 from helper_prioritization import RULESET_VERSION
-from helper_variants import clinvar_local, gene_phenotype, gnomad_frequency, liftover, query, store, table_transport
+from helper_variants import clinvar_local, gene_phenotype, gnomad_frequency, liftover, quality_evidence, query, store, table_transport
 
 
 FORMAT = 'helper-sample-table-cache-1'
@@ -57,7 +57,7 @@ def signature(database, record, dependencies):
     paths.extend(dependencies)
     # Code updates also invalidate disposable responses when a scientific
     # module's version constant has not changed.
-    paths.extend(module.__file__ for module in (query, table_transport, acmg_automatic_store, acmg_population,
+    paths.extend(module.__file__ for module in (query, quality_evidence, table_transport, acmg_automatic_store, acmg_population,
                                               acmg_population_automatic, gnomad_frequency))
     paths.extend((__file__, Path(__file__).parents[1] / 'api' / 'variants.py'))
     return digest([FORMAT, index, record, [file_revision(filename) for filename in paths],
@@ -68,21 +68,27 @@ def signature(database, record, dependencies):
                    [acmg_automatic_store.source_revision(build, record) for build in index[2]]])['value']
 
 
-def _reference_dependencies(database, record, sample_id):
-    filename = acmg_pvs1_store.path(record['run_dir']) if record.get('run_dir') else None
-    if filename is None or not filename.is_file():
+def _sample_dependencies(database, record, sample_id):
+    run_dir = record.get('run_dir')
+    if not run_dir:
         return []
     with store.connect(database) as db:
-        sample = db.execute('SELECT sample_key FROM samples WHERE id=?', (int(sample_id),)).fetchone()
+        sample = db.execute('SELECT sample_key, display_name FROM samples WHERE id=?', (int(sample_id),)).fetchone()
     if not sample:
         return []
+    report = quality_evidence.report_path(run_dir, sample['display_name'])
+    dependencies = [str(report)] if report is not None else []
+    filename = acmg_pvs1_store.path(run_dir)
+    if not filename.is_file():
+        return dependencies
     with closing(sqlite3.connect(filename.resolve().as_uri() + '?mode=ro', uri=True)) as db:
         if not db.execute("SELECT 1 FROM sqlite_master WHERE name='automatic_classifications'").fetchone():
-            return []
-        return [row[0] for row in db.execute(
+            return dependencies
+        dependencies.extend(row[0] for row in db.execute(
             "SELECT DISTINCT refs.key FROM automatic_classifications a, "
             "json_each(a.snapshot_json,'$.reference_files') refs "
-            "WHERE json_extract(a.identity_json,'$.sample')=? ORDER BY refs.key", (sample[0],))]
+            "WHERE json_extract(a.identity_json,'$.sample')=? ORDER BY refs.key", (sample['sample_key'],)))
+    return dependencies
 
 
 def _read(filename, key, database, record):
@@ -137,7 +143,7 @@ def get_or_build(database, record, identifier, sample_id, options, build):
         if cached is not None:
             return cached, 'hit'
         try:
-            dependencies = _reference_dependencies(database, record, sample_id)
+            dependencies = _sample_dependencies(database, record, sample_id)
             before = signature(database, record, dependencies)
         except (OSError, ValueError, sqlite3.Error):
             return build()[0], 'bypass'

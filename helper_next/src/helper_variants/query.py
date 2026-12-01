@@ -9,7 +9,7 @@ import threading
 from contextlib import nullcontext
 
 from helper_prioritization import RULESET_VERSION, apply_clinvar_evidence, get_profile, score_variant
-from helper_variants import gene_phenotype, gnomad_frequency, store
+from helper_variants import gene_phenotype, gnomad_frequency, quality_evidence, store
 from helper_variants.clinvar_adapter import LocalEvidence, table_classifications
 
 
@@ -317,7 +317,11 @@ def _list_variants(database, sample_id, cursor=None, limit=DEFAULT_PAGE_SIZE, ge
 
     having_clauses = []
     having_parameters = []
-    for key, column in (("min_depth", "c.depth"), ("min_vaf", "c.allele_fraction"),
+    call_fraction = (
+        "COALESCE(c.allele_fraction, read_allele_fraction("
+        "c.reference_depth, c.alternate_depth, c.metadata_json))"
+    )
+    for key, column in (("min_depth", "c.depth"), ("min_vaf", call_fraction),
                         ("min_quality", "c.quality")):
         if filters[key] is not None:
             having_clauses.append("MAX({}) >= ?".format(column))
@@ -334,15 +338,18 @@ def _list_variants(database, sample_id, cursor=None, limit=DEFAULT_PAGE_SIZE, ge
                   + result_parameters + call_parameters + having_parameters
                   + pagination_parameters)
     with store.connect(database) as db:
-        _require_sample(db, sample_id)
+        sample = _require_sample(db, sample_id)
+        db.create_function("read_allele_fraction", 3, _indexed_read_allele_fraction, deterministic=True)
         rows = db.execute(
             "SELECT v.id AS variant_id, v.reference_build, v.chromosome, v.position, v.reference, "
             "v.alternate, v.variant_type, v.metadata_json AS variant_metadata_json, GROUP_CONCAT(DISTINCT NULLIF(c.caller, '')) AS callers, "
             "GROUP_CONCAT(DISTINCT NULLIF(c.genotype, '')) AS genotypes, MAX(c.depth) AS depth, "
             "GROUP_CONCAT(DISTINCT NULLIF(c.zygosity, '')) AS zygosities, "
-            "MAX(c.alternate_depth) AS alternate_depth, MAX(c.allele_fraction) AS allele_fraction, "
+            f"MAX(c.alternate_depth) AS alternate_depth, MAX({call_fraction}) AS allele_fraction, "
+            "COUNT(c.id) AS call_count, "
             "MAX(c.genotype_quality) AS genotype_quality, MAX(c.quality) AS quality, "
             "GROUP_CONCAT(DISTINCT NULLIF(c.filter_status, '')) AS filter_status, "
+            "GROUP_CONCAT(DISTINCT NULLIF(json_extract(c.metadata_json, '$.format.FT'), '')) AS genotype_filter, "
             "an.gene, an.transcript, an.consequence, an.impact, an.hgvsc, an.hgvsp, "
             "an.clinical_significance, an.population_af, an.canonical, an.metadata_json "
             "FROM variants v JOIN calls c ON c.variant_id = v.id "
@@ -360,6 +367,7 @@ def _list_variants(database, sample_id, cursor=None, limit=DEFAULT_PAGE_SIZE, ge
             parameters,
         ).fetchall()
         score_rows = rows if deferred_pagination else rows[:limit]
+        variant_metadata = [json.loads(row["variant_metadata_json"] or "{}") for row in score_rows]
         gene_context = gene_phenotype.priority_contexts(row["gene"] for row in score_rows)
         frequency_contexts = gnomad_frequency.cached_contexts((
             (
@@ -367,7 +375,7 @@ def _list_variants(database, sample_id, cursor=None, limit=DEFAULT_PAGE_SIZE, ge
                 row["reference"], row["alternate"],
             )
             for row in score_rows
-        ), metadata=[json.loads(row["variant_metadata_json"] or "{}") for row in score_rows],
+        ), metadata=variant_metadata,
             scoring_version=scoring_profile["version"])
         clinvar_evidence = clinvar_session.batch((
             (row["reference_build"], row["chromosome"], row["position"],
@@ -429,12 +437,45 @@ def _list_variants(database, sample_id, cursor=None, limit=DEFAULT_PAGE_SIZE, ge
             next_cursor = None
         if load_all:
             _attach_sample_filter_data(database, db, sample_id, items)
+        indexed = {row["variant_id"]: (row["genotype_filter"], metadata, row["call_count"])
+                   for row, metadata in zip(score_rows, variant_metadata)}
+        _attach_quality_flags(items, indexed, (record or {}).get("run_dir"), sample["display_name"])
         return {
             "items": items, "next_cursor": next_cursor, "limit": limit,
             "clinvar_snapshot_id": clinvar_session.snapshot_id,
             "clinvar_status": "ERROR" if clinvar_session.error else "AVAILABLE",
             "sort_by": sort_by, "sort_direction": sort_direction,
         }
+
+
+def _attach_quality_flags(items, indexed, run_dir, sample_name):
+    evidence = quality_evidence.variant_evidences(
+        run_dir, sample_name, [dict(item, metadata=indexed[item["variant_id"]][1]) for item in items],
+    )
+    for item, report in zip(items, evidence):
+        stored_ft, _, call_count = indexed[item["variant_id"]]
+        if report is None and not stored_ft:
+            continue
+        report = report or {}
+        if item["allele_fraction"] is None and call_count == 1:
+            item["allele_fraction"] = quality_evidence.fraction_number(report.get("allele_balance"))
+        site = report.get("site_filter") or ",".join(item["filter_status"])
+        genotype = report.get("sample_filter") or stored_ft
+        item["quality_flags"] = {
+            "site": _failed_filter_codes(site),
+            "genotype": _failed_filter_codes(genotype),
+        }
+
+
+def _failed_filter_codes(raw):
+    codes = dict.fromkeys(code.strip() for code in re.split(r"[,;]", str(raw or "")))
+    return [code for code in codes if code.upper() not in ("", ".", "PASS")]
+
+
+def _indexed_read_allele_fraction(reference_depth, alternate_depth, metadata_json):
+    return quality_evidence.read_allele_fraction(
+        reference_depth, alternate_depth, _json_value(metadata_json),
+    )
 
 
 def variant_filter_options(database, sample_id):
@@ -485,7 +526,7 @@ def variant_filter_options(database, sample_id):
 def variant_identity(database, sample_id, variant_id):
     """Read the exact sample allele and metadata without annotations or sources."""
     with store.connect(database) as db:
-        _require_sample(db, sample_id)
+        sample = _require_sample(db, sample_id)
         row = db.execute(
             "SELECT v.* FROM variants v WHERE v.id=? AND EXISTS ("
             "SELECT 1 FROM calls c JOIN analyses a ON a.id=c.analysis_id "
@@ -495,6 +536,7 @@ def variant_identity(database, sample_id, variant_id):
         if row is None:
             return None
         result = dict(row)
+        result["sample_name"] = sample["display_name"]
         result["metadata"] = _json_value(result.pop("metadata_json"))
         return result
 
@@ -516,6 +558,11 @@ def variant_detail(database, sample_id, variant_id, *, record=None, clinvar_sess
     with nullcontext(clinvar_session) if clinvar_session is not None else LocalEvidence() as source:
         result = _variant_detail(database, sample_id, variant_id)
         if result is not None:
+            quality = quality_evidence.variant_evidence(
+                (record or {}).get("run_dir"), result["sample_name"], result,
+            )
+            if quality is not None:
+                result["quality_evidence"] = quality
             result["vcf_clinvar_evidence"] = result.pop("clinvar_evidence")
             result["vcf_clinvar_evidence"]["source"] = "Original VCF annotation"
             evidence = source.batch([tuple(result[key] for key in (
@@ -529,7 +576,7 @@ def variant_detail(database, sample_id, variant_id, *, record=None, clinvar_sess
 
 def _variant_detail(database, sample_id, variant_id):
     with store.connect(database) as db:
-        _require_sample(db, sample_id)
+        sample = _require_sample(db, sample_id)
         variant = db.execute(
             "SELECT v.* FROM variants v WHERE v.id = ? AND EXISTS ("
             "SELECT 1 FROM calls c JOIN analyses a ON a.id = c.analysis_id "
@@ -555,10 +602,15 @@ def _variant_detail(database, sample_id, variant_id):
             (int(variant_id),),
         )]
         result = dict(variant)
+        result["sample_name"] = sample["display_name"]
         result["metadata"] = _json_value(result.pop("metadata_json"))
         for call in calls:
             call["phased"] = bool(call["phased"])
             call["metadata"] = _json_value(call.pop("metadata_json"))
+            if call["allele_fraction"] is None:
+                call["allele_fraction"] = quality_evidence.read_allele_fraction(
+                    call["reference_depth"], call["alternate_depth"], call["metadata"],
+                )
         for annotation in annotations:
             annotation["canonical"] = bool(annotation["canonical"])
             annotation["release_resources"] = _json_value(annotation.pop("resources_json"))
@@ -581,32 +633,90 @@ def _variant_detail(database, sample_id, variant_id):
         return result
 
 
+def sample_variant_alleles(database, sample_id, variant_ids):
+    with store.connect(database) as db:
+        _require_sample(db, sample_id)
+        rows = db.execute(
+            "SELECT v.id, v.reference_build, v.chromosome, v.position, v.reference, v.alternate "
+            "FROM json_each(?) requested JOIN variants v ON v.id = requested.value "
+            "WHERE EXISTS (SELECT 1 FROM calls c JOIN analyses a ON a.id = c.analysis_id "
+            "WHERE c.variant_id = v.id AND a.sample_id = ?)",
+            (json.dumps(list(variant_ids)), int(sample_id)),
+        )
+        return {row[0]: tuple(row)[1:] for row in rows}
+
+
 def variant_carriers(database, reference_build, chromosome, position, reference, alternate):
     """Return samples carrying one exact normalized allele in a run store."""
+    allele = (str(reference_build), str(chromosome), int(position),
+              str(reference).upper(), str(alternate).upper())
+    return variant_carriers_batch(database, {0: allele})[0]
+
+
+def variant_carriers_batch(database, alleles_by_id):
+    """Look up a batch of normalized alleles with one query per run store."""
+    carriers = {variant_id: [] for variant_id in alleles_by_id}
+    if not carriers:
+        return carriers
     with store.connect(database) as db:
         rows = db.execute(
-            "SELECT v.id AS variant_id, s.id AS sample_id, s.sample_key, s.display_name, s.specimen_type, "
+            "SELECT CAST(requested.key AS INTEGER) AS requested_id, "
+            "v.id AS variant_id, s.id AS sample_id, s.sample_key, s.display_name, s.specimen_type, "
             "s.metadata_json, GROUP_CONCAT(DISTINCT NULLIF(a.role, '')) AS roles, "
             "GROUP_CONCAT(DISTINCT NULLIF(c.genotype, '')) AS genotypes, "
+            "json_group_array(json_array(c.genotype, c.zygosity, "
+            "json_extract(c.metadata_json, '$.allele_number'))) AS genotype_evidence, "
             "MAX(c.depth) AS depth, MAX(c.allele_fraction) AS allele_fraction "
-            "FROM variants v JOIN calls c ON c.variant_id = v.id "
+            "FROM json_each(?) requested JOIN variants v ON "
+            "v.reference_build = json_extract(requested.value, '$[0]') "
+            "AND v.chromosome = json_extract(requested.value, '$[1]') "
+            "AND v.position = json_extract(requested.value, '$[2]') "
+            "AND v.reference = json_extract(requested.value, '$[3]') "
+            "AND v.alternate = json_extract(requested.value, '$[4]') "
+            "JOIN calls c ON c.variant_id = v.id "
             "JOIN analyses a ON a.id = c.analysis_id JOIN samples s ON s.id = a.sample_id "
-            "WHERE v.reference_build = ? AND v.chromosome = ? AND v.position = ? "
-            "AND v.reference = ? AND v.alternate = ? "
-            "GROUP BY s.id ORDER BY s.display_name COLLATE NOCASE, s.id",
-            (
-                str(reference_build), str(chromosome), int(position),
-                str(reference).upper(), str(alternate).upper(),
-            ),
-        ).fetchall()
-        return [{
-            "variant_id": row["variant_id"],
-            "sample_id": row["sample_id"], "sample_key": row["sample_key"],
-            "display_name": row["display_name"], "specimen_type": row["specimen_type"],
-            "metadata": _json_value(row["metadata_json"]), "roles": _csv(row["roles"]),
-            "genotypes": _csv(row["genotypes"]), "depth": row["depth"],
-            "allele_fraction": row["allele_fraction"],
-        } for row in rows]
+            "GROUP BY requested.key, s.id ORDER BY s.display_name COLLATE NOCASE, s.id",
+            (json.dumps(alleles_by_id),),
+        )
+        for row in rows:
+            genotype_classes = {
+                _carrier_zygosity(*evidence) for evidence in json.loads(row["genotype_evidence"])
+            }
+            zygosity = next((name for name in ("homozygous", "heterozygous", "other")
+                             if name in genotype_classes), None)
+            if zygosity is None:
+                continue
+            carriers[row["requested_id"]].append({
+                "variant_id": row["variant_id"],
+                "sample_id": row["sample_id"], "sample_key": row["sample_key"],
+                "display_name": row["display_name"], "specimen_type": row["specimen_type"],
+                "metadata": _json_value(row["metadata_json"]), "roles": _csv(row["roles"]),
+                "genotypes": _csv(row["genotypes"]), "zygosity": zygosity, "depth": row["depth"],
+                "allele_fraction": row["allele_fraction"],
+            })
+    return carriers
+
+
+def _carrier_zygosity(genotype, zygosity, allele_number):
+    alleles = re.split(r"[/|]", str(genotype or "").strip())
+    called = [allele for allele in alleles if allele not in {"", "."}]
+    if called:
+        alternate_count = (called.count(str(allele_number)) if allele_number is not None
+                           else sum(allele != "0" for allele in called))
+        if not alternate_count:
+            return None
+        if len(alleles) < 2 or len(called) != len(alleles):
+            return "other"
+        return "homozygous" if len(set(called)) == 1 else "heterozygous"
+    label = str(zygosity or "").strip().casefold()
+    if label in {"het", "heterozygous"}:
+        return "heterozygous"
+    if label in {"hom_alt", "homozygous"}:
+        return "homozygous"
+    if str(genotype or "").strip():
+        return None
+    # Site-only indexes can identify the allele without specifying a genotype.
+    return "other"
 
 
 def _compact_variant(row, gene_context=None, compound_candidate=False, family_context=None,
@@ -970,9 +1080,10 @@ def _clinvar_has_conflict_text(value):
 
 
 def _require_sample(db, sample_id):
-    row = db.execute("SELECT id FROM samples WHERE id = ?", (int(sample_id),)).fetchone()
+    row = db.execute("SELECT display_name FROM samples WHERE id = ?", (int(sample_id),)).fetchone()
     if row is None:
         raise VariantQueryError("sample not found in this variant database")
+    return row
 
 
 def _family_parent_ids(database, sample_id):

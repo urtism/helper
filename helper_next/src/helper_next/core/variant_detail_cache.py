@@ -7,7 +7,7 @@ from pathlib import Path
 
 from helper_next.core import acmg_reference, acmg_automatic_store
 from helper_prioritization import RULESET_VERSION
-from helper_variants import clinvar_local, clingen_vcep_local, gene_phenotype, gnomad_frequency, liftover
+from helper_variants import clinvar_local, clingen_vcep_local, gene_phenotype, gnomad_frequency, liftover, quality_evidence
 
 
 def file_revision(path):
@@ -32,6 +32,9 @@ def detail_etag(database, record, identity, sample_id, variant_id, *, compact=Fa
                   selected.get("tools_config", {}).get(assembly, {}).get("fasta")]
     paths = [database, clinvar_local.database_path(), clingen_vcep_local.database_path(),
              gene_phenotype.cache_path(), gnomad_frequency.cache_path(), liftover.cache_path()]
+    quality_report = quality_evidence.report_path((record or {}).get("run_dir"), identity.get("sample_name"))
+    if quality_report is not None:
+        paths.append(quality_report)
     config_path = os.environ.get("HELPER_ACMG_REFERENCE_CONFIG")
     if config_path:
         paths.append(config_path)
@@ -39,7 +42,7 @@ def detail_etag(database, record, identity, sample_id, variant_id, *, compact=Fa
         if candidate:
             paths.extend((candidate, str(candidate) + ".fai"))
     # Freshness labels may change with time even without a database write.
-    token = dict(format="helper-detail-revision-1", files=[file_revision(path) for path in paths],
+    token = dict(format="helper-detail-revision-2", files=[file_revision(path) for path in paths],
                  record=record, reference_config=config, ruleset=RULESET_VERSION,
                  interpretations=acmg_automatic_store.user_revision((record or {}).get("run_dir")),
                  sample=sample_id, variant=variant_id, compact=compact,
