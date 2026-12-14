@@ -16,7 +16,6 @@ from helper_next.core import acmg_input_revision_cache
 from helper_next.core import acmg_work_queue
 from helper_next.core import acmg_classification_store as worksheets
 from helper_next.core import acmg_pvs1_store as pvs1
-from helper_next.core.acmg_population_automatic import PopulationReader
 from helper_next.core.acmg_cache_writer import CacheWriteError, CacheWriter, use_writer, write_batch, write_row
 from helper_variants import gene_phenotype, store
 
@@ -215,6 +214,8 @@ def batch_summaries(run_dir, identities, database, variant_ids, record=None):
                                    + ",".join("?" for _ in batch) + ")", batch).fetchall())
     if not rows:
         return {}
+    from helper_next.core.acmg_evaluation import automatic_view
+
     inputs = input_revisions(database, [variant_ids[row["variant_key"]] for row in rows if row["variant_key"] in variant_ids])
     genes = _input_genes(database, inputs)
     sources, result = {}, {}
@@ -222,7 +223,7 @@ def batch_summaries(run_dir, identities, database, variant_ids, record=None):
         if index % 400 == 0:
             # Keep frequency reads batched and memory bounded. Each reader also
             # shares one allele packet across its disease/inheritance contexts.
-            population_reader = PopulationReader(json.loads(item["identity_json"]) for item in rows[index:index + 400])
+            apply_view = automatic_view(json.loads(item["identity_json"]) for item in rows[index:index + 400])
         if row["variant_key"] not in variant_ids:
             continue
         identity = json.loads(row["identity_json"])
@@ -235,7 +236,7 @@ def batch_summaries(run_dir, identities, database, variant_ids, record=None):
         snapshot = json.loads(row["snapshot_json"])
         if snapshot and pvs1.needs_review(dict(signature=row["signature"], snapshot=snapshot), row["signature"]):
             continue
-        assessment = population_reader.apply(json.loads(row["result_json"]))["assessment"]
+        assessment = apply_view(json.loads(row["result_json"]))["assessment"]
         result.setdefault(row["variant_key"], []).append(dict(identity=identity, automatic=True,
             classification=assessment["classification"], points=assessment["total_points"], requires_review=assessment["requires_review"],
             applied_criteria=[{key: criterion[key] for key in ("code", "strength")} for criterion in assessment["criteria"]]))

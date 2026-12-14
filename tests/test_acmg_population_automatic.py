@@ -8,6 +8,7 @@ from fastapi import HTTPException
 from helper_next.api import acmg_calculator as api
 from helper_next.core import acmg_evaluation
 from helper_next.core import acmg_automatic_store as automatic_saved
+from helper_next.core.acmg_classification import AutomaticOutcome
 from helper_next.core import acmg_classification_store as worksheets
 from helper_next.core.acmg_population_automatic import PopulationReader
 from test_acmg_automatic import automatic
@@ -103,6 +104,44 @@ def test_table_summaries_refresh_data_and_policy_without_pvs1_or_save_tickets(fr
     policy["criteria"]["PM2"]["threshold"] = .00001
     data["data"]["release"] = "unreviewed"
     assert summaries()["MONDO:1"]["points"] == 8
+    assert not case["analyses"] and not case["evaluations"]
+
+
+def test_registered_evaluator_reaches_detail_and_table_and_respects_population_policy(frequencies, monkeypatch):
+    case, policy, _, _ = frequencies
+    policy["criteria"]["PM2"]["not_with_criteria"] = ["BS2"]
+    acmg_evaluation.prepare_automatic_classification(case["payload"], api._entry(case["payload"]["run_id"]))
+    case["analyses"].clear()
+    case["evaluations"].clear()
+
+    def reader(identities):
+        def evaluate(identity):
+            if identity["disease"] != "MONDO:1":
+                raise ValueError("Synthetic evidence unavailable")
+            return AutomaticOutcome([dict(code="BS2", strength="STRONG", source="Synthetic test")], {})
+        return evaluate
+
+    prepared, population = acmg_evaluation.AUTOMATIC_EVALUATORS
+    synthetic = acmg_evaluation.AutomaticEvaluator(("BS2",), reader=reader)
+    monkeypatch.setattr(acmg_evaluation, "AUTOMATIC_EVALUATORS", (prepared, population, synthetic))
+    response = api.automatic_classification(case["payload"])
+    assert response["automatic_criteria"] == ["PVS1", "BA1", "BS1", "PM2", "BS2"]
+    detail = by_disease(response)["MONDO:1"]
+    unavailable = by_disease(response)["MONDO:2"]
+    assert unavailable["assessment"]["requires_review"]
+    assert "BS2 non valutabile: Synthetic evidence unavailable" in unavailable["assessment"]["warnings"]
+    assert "pvs1" in unavailable and "population" in unavailable
+    identity = detail["identity"]
+    assert [row["code"] for row in detail["assessment"]["criteria"]] == ["PVS1", "BS2"]
+    assert next(row for row in detail["population"]["results"] if row["code"] == "PM2")["status"] == "NOT_MET"
+    assert next(row for row in PopulationReader().evaluate(identity)["results"] if row["code"] == "PM2")["status"] == "MET"
+
+    monkeypatch.setattr(acmg_evaluation, "AUTOMATIC_EVALUATORS", (prepared, synthetic, population))
+    variant = worksheets.variant_key(identity)
+    summaries = automatic_saved.batch_summaries(case["run_dir"], [identity], case["database"], {variant: 1})
+    summary = next(row for row in summaries[variant] if row["identity"] == identity)
+    assert summary["points"] == detail["assessment"]["total_points"] == 4
+    assert [row["code"] for row in summary["applied_criteria"]] == ["PVS1", "BS2"]
     assert not case["analyses"] and not case["evaluations"]
 
 

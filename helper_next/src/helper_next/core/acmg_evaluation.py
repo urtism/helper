@@ -2,7 +2,8 @@
 import json
 import sqlite3
 import uuid
-from dataclasses import asdict, replace
+from dataclasses import asdict, dataclass, replace
+from typing import Callable, Optional
 
 from helper_next.core import acmg_automatic_store as automatic_store
 from helper_next.core import acmg_classification as classification
@@ -26,6 +27,7 @@ from pvs1.models import PVS1Input
 
 MANUAL_STRENGTHS = {"VERY_STRONG", "STRONG", "MODERATE", "SUPPORTING", "NONE"}
 _PVS1_PREDICTED_CONSEQUENCES = {"start_lost", "stop_gained", "frameshift_variant", "splice_donor_variant", "splice_acceptor_variant"}
+_PVS1_CODES = ("PVS1",)
 
 
 def evaluate_automatic(payload, entry, *, interactive=True):
@@ -68,14 +70,15 @@ def _evaluate_automatic(payload, database, record, *, interactive):
     catalog = acmg_context.build({**detail, "annotations": main}, lookup_gene=automatic_store.gene_knowledge)
     items = classification_summaries(payload, database, record["run_dir"])["items"]
     automatic, mains = [], []
+    # One durable evaluator owns the molecular snapshot. Live readers can be
+    # added independently and run only when results are requested.
+    (prepare,) = (evaluator.prepare for evaluator in AUTOMATIC_EVALUATORS if evaluator.prepare)
     ready = True
     for annotation in main:
         selected = next(item for item in catalog["annotations"] if item["annotation_id"] == annotation["id"])
         mains.append(dict(gene=annotation["gene"], annotation_id=annotation["id"], transcript=annotation["transcript"]))
         ready = ready and selected["cache_status"] == "ready" and not selected["cache_refreshing"]
-        impact = None
-        analyzed = False
-        analysis_error = None
+        evaluate_prepared = prepare(detail, annotation, record, source, inputs, interactive=interactive)
         for candidate in selected["contexts"]:
             context = candidate["context"]
             for mode in context.get("inheritance_modes") or [None]:
@@ -107,77 +110,127 @@ def _evaluate_automatic(payload, database, record, *, interactive):
                                 summary["needs_review"] = stale
                         if not stale:
                             continue  # A saved user worksheet always takes precedence.
-                    previous_pvs1 = saved_pvs1.latest(run_dir, identity)
-                    cache_signature = digest([signature, source, inputs, previous_pvs1])["value"]
-                    cached = automatic_store.load(run_dir, identity, cache_signature)
-                    if cached:
-                        cached_pvs1 = cached[0].get("pvs1") or {}
-                        # Archived evaluations keep their original rationale.
-                        if "manual" not in cached_pvs1 and LEGACY_REGION_REASON in (cached_pvs1.get("reason") or ""):
-                            cached = None
-                    if cached:
-                        result, snapshot = cached
-                        if result.get("pvs1"):
-                            result["pvs1"] = _pvs1_result_for_display(result["pvs1"], snapshot)
-                        for criterion in result["assessment"]["criteria"]:
-                            if interactive and criterion.get("origin") == "PVS1_AUTO":
-                                criterion["pvs1_evaluation_id"] = saved_pvs1.remember(
-                                    run_dir, selection, identity, signature, snapshot)
-                        automatic.append(result)
-                        continue
-                    if previous_pvs1 and not saved_pvs1.needs_review(previous_pvs1, signature):
-                        snapshot = previous_pvs1["snapshot"]
-                        evaluated = _pvs1_result_for_display(snapshot["result"], snapshot)
-                        result["pvs1"] = {key: evaluated.get(key) for key in ("status", "reason", "applied_strength", "requires_review", "missing_data")}
-                        result["pvs1"]["manual"] = bool(previous_pvs1["snapshot"].get("strength_override"))
-                        criteria = []
-                        if evaluated.get("applied_strength") and (evaluated["status"] in {"ACTIVE", "REQUIRES_REVIEW"} or result["pvs1"]["manual"]):
-                            criteria.append(dict(code="PVS1", strength=evaluated["applied_strength"], origin="PVS1_SAVED",
-                                                 pvs1_revision=previous_pvs1["revision"], source="HELPER PVS1 salvato"))
-                        result["assessment"] = classification.combine(criteria, splice="splice" in (annotation.get("consequence") or "").lower())
-                        result["assessment"]["requires_review"] |= bool(evaluated.get("requires_review"))
-                        if criteria:
-                            flag_applied_pvs1_review(result["assessment"], evaluated)
-                        automatic_store.save(run_dir, identity, cache_signature, result, previous_pvs1["snapshot"], source, inputs)
-                        automatic.append(result)
-                        continue
-                    sample, origin, warnings, assessment = prepare_pvs1_input(detail, annotation, choice)
-                    fields = annotation.get("metadata", {}).get("fields", {})
-                    terms = set((annotation.get("consequence") or "").replace(",", "&").split("&"))
-                    needs_product = (bool(terms & _PVS1_PREDICTED_CONSEQUENCES)
-                                     or any(str(key).lower().startswith("spliceai") for key in fields)) and sample.disease_context.get("molecular_mechanism") == "LoF"
-                    if origin != "EXISTING_PVS1_INPUT" and needs_product and not analyzed:
-                        analyzed = True
-                        try:
-                            impact = acmg_molecular_impact.analyze_transcripts(detail, annotation, selected_only=True, record=record)
-                        except (ValueError, KeyError, TypeError, OSError, sqlite3.Error) as exc:
-                            analysis_error = str(exc)
-                    if origin != "EXISTING_PVS1_INPUT" and needs_product and analysis_error:
-                        raise ValueError(analysis_error)
-                    response = pvs1_response(sample, origin, warnings, assessment, impact if origin != "EXISTING_PVS1_INPUT" else None)
-                    evaluated = response["result"]
-                    result["pvs1"] = {key: evaluated.get(key) for key in ("status", "reason", "applied_strength", "requires_review", "missing_data")}
-                    snapshot = saved_pvs1.compact_snapshot(response, annotation)
-                    criteria = []
-                    if evaluated["applied_strength"]:
-                        token = (saved_pvs1.remember(run_dir, selection, identity, signature, snapshot)
-                                 if interactive else uuid.uuid4().hex)
-                        criteria.append(dict(code="PVS1", strength=evaluated["applied_strength"], origin="PVS1_AUTO",
-                                             pvs1_evaluation_id=token, source="HELPER PVS1 automatico · " + annotation["transcript"]))
-                    result["assessment"] = classification.combine(criteria, splice="splice" in (annotation.get("consequence") or "").lower())
-                    result["assessment"]["requires_review"] = result["assessment"]["requires_review"] or bool(evaluated["requires_review"])
-                    if criteria:
-                        flag_applied_pvs1_review(result["assessment"], evaluated)
-                    automatic_store.save(run_dir, identity, cache_signature, result, snapshot, source, inputs)
+                    result = evaluate_prepared(result, selection, choice, signature)
                 except (ValueError, KeyError, TypeError, OSError, sqlite3.Error) as exc:
                     result["error"] = str(exc)
                     result["assessment"]["requires_review"] = True
                 automatic.append(result)
     if interactive:
-        population_reader = PopulationReader()
-        automatic = [population_reader.apply(result) for result in automatic]
+        apply_view = automatic_view()
+        automatic = [apply_view(result) for result in automatic]
     return dict(items=items, automatic=automatic, mains=mains, contexts=catalog, context_ready=ready,
-                automatic_criteria=["PVS1", *acmg_population_rules.CODES])
+                automatic_criteria=[code for evaluator in AUTOMATIC_EVALUATORS for code in evaluator.codes])
+
+
+def _prepare_pvs1(detail, annotation, record, source, inputs, *, interactive):
+    """Reuse the molecular analysis and its failure across contexts of one transcript."""
+    run_dir = record["run_dir"]
+    splice = "splice" in (annotation.get("consequence") or "").lower()
+    molecular = {}
+
+    def evaluate(result, selection, choice, signature):
+        identity = result["identity"]
+        previous_pvs1 = saved_pvs1.latest(run_dir, identity)
+        cache_signature = digest([signature, source, inputs, previous_pvs1])["value"]
+        cached = automatic_store.load(run_dir, identity, cache_signature)
+        if cached:
+            cached_pvs1 = cached[0].get("pvs1") or {}
+            # Archived evaluations keep their original rationale.
+            if "manual" not in cached_pvs1 and LEGACY_REGION_REASON in (cached_pvs1.get("reason") or ""):
+                cached = None
+        if cached:
+            result, snapshot = cached
+            if result.get("pvs1"):
+                result["pvs1"] = _pvs1_result_for_display(result["pvs1"], snapshot)
+            for criterion in result["assessment"]["criteria"]:
+                if interactive and criterion.get("origin") == "PVS1_AUTO":
+                    criterion["pvs1_evaluation_id"] = saved_pvs1.remember(
+                        run_dir, selection, identity, signature, snapshot)
+            return result
+        if previous_pvs1 and not saved_pvs1.needs_review(previous_pvs1, signature):
+            snapshot = previous_pvs1["snapshot"]
+            evaluated = _pvs1_result_for_display(snapshot["result"], snapshot)
+            manual = bool(snapshot.get("strength_override"))
+            criteria = []
+            if evaluated.get("applied_strength") and (evaluated["status"] in {"ACTIVE", "REQUIRES_REVIEW"} or manual):
+                criteria.append(dict(code="PVS1", strength=evaluated["applied_strength"], origin="PVS1_SAVED",
+                                     pvs1_revision=previous_pvs1["revision"], source="HELPER PVS1 salvato"))
+            _combine_pvs1(result, criteria, evaluated, splice=splice, manual=manual)
+            automatic_store.save(run_dir, identity, cache_signature, result, snapshot, source, inputs)
+            return result
+        sample, origin, warnings, assessment = prepare_pvs1_input(detail, annotation, choice)
+        fields = annotation.get("metadata", {}).get("fields", {})
+        terms = set((annotation.get("consequence") or "").replace(",", "&").split("&"))
+        needs_product = (bool(terms & _PVS1_PREDICTED_CONSEQUENCES)
+                         or any(str(key).lower().startswith("spliceai") for key in fields)) and sample.disease_context.get("molecular_mechanism") == "LoF"
+        if origin != "EXISTING_PVS1_INPUT" and needs_product and "impact" not in molecular:
+            molecular["impact"] = None
+            try:
+                molecular["impact"] = acmg_molecular_impact.analyze_transcripts(detail, annotation, selected_only=True, record=record)
+            except (ValueError, KeyError, TypeError, OSError, sqlite3.Error) as exc:
+                molecular["error"] = str(exc)
+        if origin != "EXISTING_PVS1_INPUT" and needs_product and molecular.get("error"):
+            raise ValueError(molecular["error"])
+        response = pvs1_response(sample, origin, warnings, assessment, molecular.get("impact") if origin != "EXISTING_PVS1_INPUT" else None)
+        evaluated = response["result"]
+        snapshot = saved_pvs1.compact_snapshot(response, annotation)
+        criteria = []
+        if evaluated["applied_strength"]:
+            token = (saved_pvs1.remember(run_dir, selection, identity, signature, snapshot)
+                     if interactive else uuid.uuid4().hex)
+            criteria.append(dict(code="PVS1", strength=evaluated["applied_strength"], origin="PVS1_AUTO",
+                                 pvs1_evaluation_id=token, source="HELPER PVS1 automatico · " + annotation["transcript"]))
+        _combine_pvs1(result, criteria, evaluated, splice=splice)
+        automatic_store.save(run_dir, identity, cache_signature, result, snapshot, source, inputs)
+        return result
+
+    return evaluate
+
+
+def _combine_pvs1(result, criteria, evaluated, *, splice, manual=None):
+    detail = {key: evaluated.get(key) for key in ("status", "reason", "applied_strength", "requires_review", "missing_data")}
+    if manual is not None:
+        detail["manual"] = manual
+    outcome = classification.AutomaticOutcome(criteria, {"pvs1": detail}, bool(evaluated.get("requires_review")))
+    result.update(classification.combine_automatic(result, [(_PVS1_CODES, outcome)], splice=splice))
+    if criteria:
+        flag_applied_pvs1_review(result["assessment"], evaluated)
+
+
+@dataclass(frozen=True)
+class AutomaticEvaluator:
+    codes: tuple
+    prepare: Optional[Callable] = None
+    reader: Optional[Callable] = None
+
+
+def _population_reader(identities):
+    return PopulationReader(identities).outcome
+
+
+AUTOMATIC_EVALUATORS = (
+    AutomaticEvaluator(_PVS1_CODES, prepare=_prepare_pvs1),
+    AutomaticEvaluator(acmg_population_rules.CODES, reader=_population_reader),
+)
+
+
+def automatic_view(identities=()):
+    """Build the live evaluators once for an interactive view or a table batch."""
+    identities = tuple(identities)
+    readers = [(evaluator.codes, evaluator.reader(identities)) for evaluator in AUTOMATIC_EVALUATORS if evaluator.reader]
+
+    def apply(result):
+        outcomes = []
+        for codes, read in readers:
+            try:
+                outcome = read(result["identity"])
+            except (KeyError, ValueError, TypeError, OSError, sqlite3.Error) as exc:
+                warning = f"{', '.join(codes)} non valutabile: {exc}"
+                outcome = classification.AutomaticOutcome(None, {}, requires_review=True, warnings=(warning,))
+            outcomes.append((codes, outcome))
+        return classification.combine_automatic(result, outcomes)
+
+    return apply
 
 
 def saved_selection(payload, database, record, *, choice=None):

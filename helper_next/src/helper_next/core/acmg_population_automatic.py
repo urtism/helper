@@ -3,8 +3,8 @@
 Population changes must not invalidate the expensive PVS1 computation cache.
 Each caller owns a bounded, request-local reader, shared across its contexts.
 """
-import copy
 import sqlite3
+from functools import partial
 
 from helper_next.core import acmg_classification as classification
 from helper_next.core import acmg_population as population
@@ -59,39 +59,53 @@ class PopulationReader:
         evidence = population.evaluate(identity, self._packet(identity), rules.select(identity))
         return digest([evidence["evidence_id"], rules.revision(), classification.VERSION])["value"]
 
-    def apply(self, molecular):
-        """Combine fresh frequencies while keeping molecular provenance intact."""
-        result = copy.deepcopy(molecular)
-        base = result["assessment"]
+    def outcome(self, identity):
+        """Evaluate frequencies before considering the other criteria."""
         try:
-            evaluated = self.evaluate(result["identity"])
-            # Durable PVS1_AUTO rows deliberately have no short-lived save ticket.
-            # Score their validated code/strength, then retain the original rows;
-            # a browser request reissues its ticket from the molecular snapshot.
-            original = {row["code"]: row for row in base["criteria"] if row["code"] not in rules.CODES}
-            scoring = [{"code": row["code"], "strength": row["strength"]} for row in original.values()]
-            conflicts = population.context_conflicts(evaluated, scoring + evaluated["criteria"])
-            if conflicts:
-                evaluated["criteria"] = [row for row in evaluated["criteria"] if row["code"] not in conflicts]
-                for row in evaluated["results"]:
-                    if row["code"] in conflicts:
-                        row.update(status="NOT_MET", reason=conflicts[row["code"]])
-            assessment = classification.combine(scoring + evaluated["criteria"])
-            assessment["criteria"] = [original.get(row["code"], row) for row in assessment["criteria"]]
-            assessment["requires_review"] |= base["requires_review"] or evaluated["requires_review"]
-            assessment["warnings"] = list(dict.fromkeys(base["warnings"] + assessment["warnings"] + evaluated["warnings"]))
-            result["assessment"] = assessment
-            # Full evidence is reevaluated and archived by the explicit worksheet
-            # save endpoint. Automatic views only need compact, current outcomes.
-            result["population"] = {key: evaluated[key] for key in (
-                "version", "evidence_id", "release", "dataset", "results", "requires_review", "warnings")}
-            result["population"]["profile_id"] = (evaluated.get("profile") or {}).get("id")
-            result["population"]["profile_label"] = (evaluated.get("profile") or {}).get("label")
-            result["population"]["policy_type"] = (evaluated.get("profile") or {}).get("policy_type")
-            result["population"]["coverage_status"] = (evaluated.get("policy_coverage") or {}).get("status")
-            result["population"]["coverage_reason"] = (evaluated.get("policy_coverage") or {}).get("reason")
+            return _population_outcome(self.evaluate(identity))
         except (KeyError, ValueError, TypeError, OSError, sqlite3.Error) as exc:
-            result["population"] = {"error": str(exc), "requires_review": True}
-            result["assessment"]["requires_review"] = True
-            result["assessment"]["warnings"].append("Frequenze non valutabili: " + str(exc))
-        return result
+            return _population_error(exc)
+
+    def apply(self, molecular):
+        """Combine current frequencies for single-reader callers."""
+        try:
+            outcome = self.outcome(molecular["identity"])
+            return classification.combine_automatic(molecular, [(rules.CODES, outcome)])
+        except (KeyError, ValueError, TypeError, OSError, sqlite3.Error) as exc:
+            return classification.combine_automatic(molecular, [(rules.CODES, _population_error(exc))])
+
+
+def _population_outcome(evaluated, candidate_criteria=None):
+    criteria = evaluated["criteria"]
+    results = evaluated["results"]
+    policy = None
+    if candidate_criteria is None and criteria:
+        policy = partial(_apply_population_policy, evaluated)
+    elif candidate_criteria is not None:
+        conflicts = population.context_conflicts(evaluated, candidate_criteria)
+        if conflicts:
+            criteria = [row for row in criteria if row["code"] not in conflicts]
+            results = [dict(row, status="NOT_MET", reason=conflicts[row["code"]])
+                       if row["code"] in conflicts else row for row in results]
+    # The save endpoint archives the full evidence. Automatic views use compact outcomes.
+    detail = {key: evaluated[key] for key in ("version", "evidence_id", "release", "dataset", "requires_review", "warnings")}
+    detail["results"] = results
+    profile = evaluated.get("profile") or {}
+    coverage = evaluated.get("policy_coverage") or {}
+    detail.update(profile_id=profile.get("id"), profile_label=profile.get("label"),
+                  policy_type=profile.get("policy_type"), coverage_status=coverage.get("status"),
+                  coverage_reason=coverage.get("reason"))
+    return classification.AutomaticOutcome(criteria, {"population": detail}, evaluated["requires_review"],
+                                           tuple(evaluated["warnings"]), apply_policy=policy)
+
+
+def _apply_population_policy(evaluated, candidate_criteria):
+    try:
+        return _population_outcome(evaluated, candidate_criteria)
+    except (KeyError, ValueError, TypeError, OSError, sqlite3.Error) as exc:
+        return _population_error(exc)
+
+
+def _population_error(exc):
+    return classification.AutomaticOutcome(None, {"population": {"error": str(exc), "requires_review": True}},
+                                           requires_review=True, warnings=("Frequenze non valutabili: " + str(exc),))

@@ -3,6 +3,11 @@
 Points: Tavtigian 2020, Tables 2–3 (doi:10.1002/humu.24088).
 This combines selected assertions; it does not discover or validate evidence.
 """
+import copy
+from dataclasses import dataclass
+from typing import Callable, Optional
+
+
 VERSION = "helper-acmg-classification-1.1"
 MODEL = "POINTS_2020"
 POINTS = {"SUPPORTING": 1, "MODERATE": 2, "STRONG": 4, "VERY_STRONG": 8}
@@ -108,3 +113,39 @@ def combine(criteria, model="POINTS_2020", *, splice=False):
     return dict(model=model, model_label="ACMG a punti · Tavtigian 2020", version=VERSION, source_url=SOURCE,
                 criteria=rows, total_points=total, classification=classification, label=CLASSES[classification],
                 requires_review=bool(conflicts), warnings=conflicts + warnings)
+
+
+@dataclass(frozen=True)
+class AutomaticOutcome:
+    """Proposed criteria and display evidence for one evaluator; None signals failure."""
+
+    criteria: Optional[list]
+    details: dict
+    requires_review: bool = False
+    warnings: tuple = ()
+    apply_policy: Optional[Callable] = None
+
+
+def combine_automatic(result, outcomes, *, splice=False):
+    """Apply context policies and score the proposals, retaining saved provenance."""
+    result = copy.deepcopy(result)
+    base = result["assessment"]
+    replaced = {code for codes, outcome in outcomes if outcome.criteria is not None for code in codes}
+    original = {row["code"]: row for row in base["criteria"] if row["code"] not in replaced}
+    # Durable criteria can lack short-lived save tickets. Their original rows
+    # are restored after scoring, so the existing provenance is kept intact.
+    scoring = [{"code": row["code"], "strength": row["strength"]} for row in original.values()]
+    proposals = scoring + [row for _, outcome in outcomes for row in (outcome.criteria or [])]
+    evaluated = [outcome.apply_policy(proposals) if outcome.apply_policy else outcome for _, outcome in outcomes]
+    if any(outcome.criteria is not None for outcome in evaluated):
+        assessment = combine(scoring + [row for outcome in evaluated for row in (outcome.criteria or [])], splice=splice)
+        assessment["criteria"] = [original.get(row["code"], row) for row in assessment["criteria"]]
+        assessment["requires_review"] |= base["requires_review"]
+        assessment["warnings"] = base["warnings"] + assessment["warnings"]
+        result["assessment"] = assessment
+    for outcome in evaluated:
+        result.update(outcome.details)
+        result["assessment"]["requires_review"] |= outcome.requires_review
+        result["assessment"]["warnings"].extend(outcome.warnings)
+    result["assessment"]["warnings"] = list(dict.fromkeys(result["assessment"]["warnings"]))
+    return result
