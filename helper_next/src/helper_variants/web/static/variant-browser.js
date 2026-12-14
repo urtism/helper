@@ -1,14 +1,18 @@
+import {vusScoreTier} from "./acmg-vus.js";
 import {installVariantTooltips} from "./variant-tooltips.js?v=20261125-local-chart-1";
 
 const ROW_HEIGHT = 36;
 const PAGE_SIZE = 200;
 const OVERSCAN = 8;
-const STYLESHEET_URL = new URL("./variant-browser.css?v=20261201-fixed-panel-headers", import.meta.url).href;
+const STYLESHEET_URL = new URL("./variant-browser.css?v=20261201-acmg-vus-colors", import.meta.url).href;
 const IGV_THEME_URL = new URL("./igv-theme.css?v=20261008-2", import.meta.url).href;
 const IGV_MODULE_URL = "https://cdn.jsdelivr.net/npm/igv@3.8.5/dist/igv.esm.min.js";
 const CLINICAL_BROWSER_URL = new URL("./clinical-browser.html?v=20261009-1", import.meta.url);
 const COLUMN_STORAGE_KEY = "helper-variant-column-order-v7";
 const COLUMN_WIDTH_STORAGE_KEY = "helper-variant-column-widths-v5";
+const ACMG_CLASSES = {PATHOGENIC: ["P", "pathogenic"], LIKELY_PATHOGENIC: ["LP", "likely-pathogenic"],
+  VUS: ["VUS", "other"], LIKELY_BENIGN: ["LB", "likely-benign"], BENIGN: ["B", "benign"],
+  NOT_EVALUATED: ["Non valutata", "other"]};
 const VARIANT_COLUMNS = [
   {key: "filter_alert", label: "", width: 34},
   {key: "priority", label: "Priority", width: 88},
@@ -117,6 +121,24 @@ function node(tag, text, className) {
 
 function value(value, fallback = "—") {
   return value === null || value === undefined || value === "" ? fallback : String(value);
+}
+
+function acmgBadges(records, showCounts = false) {
+  const badges = [];
+  for (const [classification, [label, style]] of Object.entries(ACMG_CLASSES)) {
+    const scores = records.filter(record => record.classification === classification)
+      .map(record => vusScoreTier(classification, record.points));
+    for (const tier of classification === "VUS" ? ["high", "mid", "low", null] : [null]) {
+      const count = scores.filter(score => score === tier).length;
+      if (!count) continue;
+      const text = showCounts && tier ? `${label} ${tier}` : label;
+      const badge = node("span", `${text}${showCounts && count > 1 ? ` (${count})` : ""}`, `clinvar-classification ${style}`);
+      badge.dataset.classification = classification;
+      if (tier) badge.dataset.vusTier = tier;
+      badges.push(badge);
+    }
+  }
+  return badges;
 }
 
 function firstEvidence(...values) {
@@ -2225,18 +2247,17 @@ class VariantBrowser extends HTMLElement {
     const counts = result?.counts;
     button.firstElementChild.textContent = counts ? `${counts.same_run.total} (${counts.historical.total})` : "— (—)";
     button.setAttribute("aria-label", counts
-      ? `Open variant carriers, ${counts.same_run.total} in this run and ${counts.historical.total} in indexed history`
+      ? `Open variant carriers, ${counts.same_run.total} other samples in this run and ${counts.historical.total} in indexed history`
       : "Open variant carriers");
     tooltip.replaceChildren(node("strong", "Variant carriers"));
     if (!counts) {
       tooltip.append(node("span", result ? "Carrier counts unavailable." : "Loading carrier counts…"));
       return;
     }
-    for (const [label, group] of [["Current run", counts.same_run], ["Historical indexed runs", counts.historical]]) {
+    for (const [label, group] of [["Current run (other samples)", counts.same_run], ["Historical indexed runs", counts.historical]]) {
       const other = group.other ? `, ${group.other} other or unspecified` : "";
       tooltip.append(node("div", `${label}: ${group.heterozygous} heterozygous, ${group.homozygous} homozygous${other}`));
     }
-    tooltip.append(node("small", "The current-run total includes the selected sample when it carries the allele."));
     if (result.skipped) tooltip.append(node("div", "Some indexed runs could not be read."));
   }
 
@@ -2298,14 +2319,7 @@ class VariantBrowser extends HTMLElement {
     if (key === "acmg_classification") {
       const button = this.variantSectionButton(workspace, item, "ACMG", "table-acmg-classification");
       button.setAttribute("aria-label", "Apri la classificazione ACMG della variante");
-      const classes = {PATHOGENIC: ["P", "pathogenic"], LIKELY_PATHOGENIC: ["LP", "likely-pathogenic"],
-        VUS: ["VUS", "uncertain"], LIKELY_BENIGN: ["LB", "likely-benign"], BENIGN: ["B", "benign"]};
-      const records = item.acmg_classifications || [];
-      for (const [code, [label, style]] of Object.entries(classes)) {
-        if (records.some(record => record.classification === code)) {
-          button.append(node("span", label, `clinvar-classification ${style}`));
-        }
-      }
+      button.append(...acmgBadges(item.acmg_classifications || []));
       if (!button.childElementCount) button.append(node("span", "—", "clinvar-classification other"));
       cell.append(button, this.tableClassificationTooltip(workspace, item));
       return cell;
@@ -3473,7 +3487,6 @@ class VariantBrowser extends HTMLElement {
     const tooltip = node("span");
     tooltip.setAttribute("role", "tooltip");
     const detail = String(workspace.detail?.variant_id) === String(item.variant_id) ? workspace.detail : null;
-    const labels = {PATHOGENIC: "P", LIKELY_PATHOGENIC: "LP", VUS: "VUS", LIKELY_BENIGN: "LB", BENIGN: "B"};
     const modes = {AUTOSOMAL_DOMINANT: "AD", AUTOSOMAL_RECESSIVE: "AR", X_LINKED: "XL",
       X_LINKED_DOMINANT: "XLD", X_LINKED_RECESSIVE: "XLR", Y_LINKED: "YL", MITOCHONDRIAL: "MT",
       SEMIDOMINANT: "SD", SEMI_DOMINANT: "SD", AUTOSOMAL_SEMIDOMINANT: "SD"};
@@ -3500,7 +3513,10 @@ class VariantBrowser extends HTMLElement {
         const suffix = {SUPPORTING: "supp", MODERATE: "mod", STRONG: "str", VERY_STRONG: "vstr"}[criterion.strength];
         return `${criterion.code}${suffix && criterion.strength !== standard ? `_${suffix}` : ""}`;
       }).join(", ");
-      groups.get(key).rows.push(`${phenotype} (${inheritance}) · ${labels[record.classification] || "Non valutata"}${criteria ? ` (${criteria})` : ""}${record.requires_review || record.needs_review ? " · da ricontrollare" : ""}`);
+      const label = ACMG_CLASSES[record.classification]?.[0] || "Non valutata";
+      const tier = vusScoreTier(record.classification, record.points);
+      const classification = tier ? `${label} ${tier} · ${record.points} ${record.points === 1 ? "punto" : "punti"}` : label;
+      groups.get(key).rows.push(`${phenotype} (${inheritance}) · ${classification}${criteria ? ` (${criteria})` : ""}${record.requires_review || record.needs_review ? " · da ricontrollare" : ""}`);
     }
     for (const {gene, transcript, rows} of groups.values()) {
       tooltip.append(node("strong", `${gene} (${transcript || "Trascritto non disponibile"})`));
@@ -3541,7 +3557,7 @@ class VariantBrowser extends HTMLElement {
 
   focusDetailSection(workspace, title) {
     if (workspace.key !== this.activeWorkspace) return;
-    const body = this.shadowRoot.querySelector(".detail-panel-scroll");
+    const body = this.shadowRoot.querySelector(".detail-panel-content");
     const section = [...(body?.children || [])].find(item => item.dataset.disclosureKey === title);
     if (!section) return;
     section.open = true;
@@ -3605,24 +3621,17 @@ class VariantBrowser extends HTMLElement {
     }
     const keys = new Set(associations.flatMap(({gene, association}) => this.classificationContexts(detail, gene, association)
       .map(item => JSON.stringify([item.choice.context.gene.identifier, association.disease_id]))));
-    const counts = new Map();
     const assessed = new Set();
-    for (const record of this.classificationRecords(detail)) {
+    const records = this.classificationRecords(detail).filter(record => {
       const key = JSON.stringify([record.identity.gene, record.identity.disease]);
-      if (!keys.has(key)) continue;
+      if (!keys.has(key)) return false;
       assessed.add(key);
-      counts.set(record.classification, (counts.get(record.classification) || 0) + 1);
-    }
+      return true;
+    });
     const unassessed = [...keys].filter(key => !assessed.has(key)).length;
-    if (unassessed) counts.set("NOT_EVALUATED", (counts.get("NOT_EVALUATED") || 0) + unassessed);
-    if (!counts.size) counts.set("NOT_EVALUATED", 1);
-    const classes = {PATHOGENIC: ["P", "pathogenic"], LIKELY_PATHOGENIC: ["LP", "likely-pathogenic"],
-      VUS: ["VUS", "uncertain"], LIKELY_BENIGN: ["LB", "likely-benign"],
-      BENIGN: ["B", "benign"], NOT_EVALUATED: ["Non valutata", "other"]};
-    for (const [code, [label, style]] of Object.entries(classes)) {
-      if (!counts.has(code)) continue;
-      const badge = node("span", `${label}${counts.get(code) > 1 ? ` (${counts.get(code)})` : ""}`, `clinvar-classification ${style}`);
-      badge.dataset.classification = code;
+    const missing = unassessed || Number(!records.length);
+    for (let index = 0; index < missing; index++) records.push({classification: "NOT_EVALUATED"});
+    for (const badge of acmgBadges(records, true)) {
       badge.title = "Classificazioni HELPER per associazione, trascritto ed ereditarietà; i risultati automatici usano il main";
       summary.append(badge);
     }
@@ -3657,11 +3666,12 @@ class VariantBrowser extends HTMLElement {
     const saved = this.classificationRecords(workspace.detail).filter(item => (
       item.identity.disease === association.disease_id && genes.has(item.identity.gene)
     ));
-    const labels = {PATHOGENIC: "P", LIKELY_PATHOGENIC: "LP", VUS: "VUS",
-      LIKELY_BENIGN: "LB", BENIGN: "B", NOT_EVALUATED: "Non valutata"};
     if (saved.length === 1) {
-      button.textContent = `${labels[saved[0].classification] || "Non valutata"}${saved[0].requires_review || saved[0].needs_review ? " ⚠" : ""}`;
+      const tier = vusScoreTier(saved[0].classification, saved[0].points);
+      const label = tier ? `VUS ${tier}` : (ACMG_CLASSES[saved[0].classification]?.[0] || "Non valutata");
+      button.textContent = `${label}${saved[0].requires_review || saved[0].needs_review ? " ⚠" : ""}`;
       button.dataset.classification = saved[0].classification;
+      if (tier) button.dataset.vusTier = tier;
       button.dataset.origin = saved[0].automatic ? "AUTOMATIC" : "SAVED";
       button.title = `${saved[0].automatic ? "Automatico" : "Salvata"} · ${saved[0].identity.transcript} · ${saved[0].identity.inheritance.join(", ")} · ${saved[0].points} punti`;
       if (saved[0].automatic) button.title += ` · PVS1: ${saved[0].error || saved[0].pvs1?.reason || "Non determinato"}`;
@@ -3678,7 +3688,7 @@ class VariantBrowser extends HTMLElement {
       try {
         const cached = workspace.classificationCache?.get(workspace.detail.variant_id);
         if (cached && Date.now() - cached.createdAt > 25 * 60 * 1000) await this.loadClassifications(workspace, workspace.detail.variant_id);
-        const module = await import("./acmg-classification.js?v=20261130-pm2-blocking");
+        const module = await import("./acmg-classification.js?v=20261201-acmg-vus-colors");
         module.openClassification(this, workspace, gene, association, saved);
       } catch (error) { button.title = error.message; button.textContent = "Classifica · ⚠"; }
       finally { button.disabled = false; }
@@ -3712,18 +3722,19 @@ class VariantBrowser extends HTMLElement {
     if (!this.shadowRoot) { this.renderWorkspace(); return; }
     const panel = this.shadowRoot.querySelector(".detail-panel");
     if (!panel || panel.dataset.variantId !== String(workspace.detail.variant_id)) return;
-    const body = panel.querySelector(".detail-panel-scroll");
+    const scroll = panel.querySelector(".detail-panel-scroll");
+    const body = scroll.querySelector(".detail-panel-content");
     const previous = [...body.children].find(item => item.dataset.disclosureKey === title);
     if (!previous) return;
     const updated = this.renderDetail(workspace, title);
-    const next = [...updated.querySelector(".detail-panel-scroll").children]
+    const next = [...updated.querySelector(".detail-panel-content").children]
       .find(item => item.dataset.disclosureKey === title);
     if (!next) return;
-    const scrollTop = body.scrollTop;
+    const scrollTop = scroll.scrollTop;
     this.preserveDetailState(previous, next);
     previous.replaceWith(next);
     if (title === "Variant details") panel.querySelector(".detail-identity")?.replaceWith(updated.querySelector(".detail-identity"));
-    body.scrollTop = scrollTop;
+    scroll.scrollTop = scrollTop;
   }
 
   renderDetail(workspace, section = null) {
@@ -3731,7 +3742,11 @@ class VariantBrowser extends HTMLElement {
     panel.id = "variant-detail-panel";
     panel.dataset.variantId = String(workspace.detail.variant_id);
     const header = node("header", undefined, "detail-panel-header");
-    const body = node("div", undefined, "detail-panel-scroll");
+    const scroll = node("div", undefined, "detail-panel-scroll");
+    const clip = node("div", undefined, "detail-panel-clip");
+    const body = node("div", undefined, "detail-panel-content");
+    clip.append(body);
+    scroll.append(clip);
     const heading = node("div", undefined, "detail-heading");
     const close = node("button", "×", "detail-close");
     close.type = "button";
@@ -3773,7 +3788,7 @@ class VariantBrowser extends HTMLElement {
     headingActions.append(calculator, clinical, inspect);
     heading.append(node("h4", "Variant detail"), headingActions, close);
     header.append(heading);
-    panel.append(header, body);
+    panel.append(header, scroll);
     if (workspace.detail.loading) {
       body.append(node("p", "Loading…", "loading"));
       return panel;

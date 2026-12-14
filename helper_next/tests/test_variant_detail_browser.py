@@ -56,7 +56,7 @@ def test_detail_updates_preserve_table_sections_and_focus_in_browser(tmp_path, m
           if(path.includes('/variants/1?compact=true'))return structuredClone(payload.detail);
           if(path.endsWith('/carrier-counts')){
             carrierBatch=JSON.parse(options.body).variant_ids;
-            return {counts:{1:{same_run:{total:3,heterozygous:2,homozygous:1,other:0},
+            return {counts:{1:{same_run:{total:2,heterozygous:1,homozygous:1,other:0},
               historical:{total:5,heterozygous:4,homozygous:1,other:0}}}};
           }
           if(path.endsWith('/carriers'))return {same_run:[],historical:[]};
@@ -131,7 +131,8 @@ def test_detail_updates_preserve_table_sections_and_focus_in_browser(tmp_path, m
         const table=viewer.shadowRoot.querySelector('.variant-viewport');
         const panel=viewer.shadowRoot.querySelector('.detail-panel');
         const panelBody=panel.querySelector('.detail-panel-scroll');
-        const section=title=>[...panelBody.children].find(item=>item.dataset.disclosureKey===title);
+        const detailContent=panel.querySelector('.detail-panel-content');
+        const section=title=>[...detailContent.children].find(item=>item.dataset.disclosureKey===title);
         const rowButton=selector=>table.querySelector(`${selector}[data-variant-id="1"]`);
         const population=section('Population frequencies');
         population.open=false;
@@ -149,11 +150,11 @@ def test_detail_updates_preserve_table_sections_and_focus_in_browser(tmp_path, m
           property=>afBadge[property]===acmgBadge[property] && carrierBadge[property]===acmgBadge[property]
         ) && afBadge.backgroundColor===carrierBadge.backgroundColor && afBadge.textDecorationLine==='none',
           'AF_max and Carriers use the same compact badge styling as ACMG');
-        assert(carrierBatch.includes(1) && carrierBatch.length>1 && carrierButton.textContent==='3 (5)',
+        assert(carrierBatch.includes(1) && carrierBatch.length>1 && carrierButton.textContent==='2 (5)',
           'Visible rows load carriers in one batch as current (historical)');
         carrierButton.focus();
         const tips=viewer.shadowRoot.querySelector('.variant-tooltip');
-        assert(!tips.hidden && tips.textContent.includes('Current run: 2 heterozygous, 1 homozygous') &&
+        assert(!tips.hidden && tips.textContent.includes('Current run (other samples): 1 heterozygous, 1 homozygous') &&
           tips.textContent.includes('Historical indexed runs: 4 heterozygous, 1 homozygous'),
           'Carrier counts show zygosity for both groups');
         carrierButton.click();
@@ -244,12 +245,35 @@ def test_detail_updates_preserve_table_sections_and_focus_in_browser(tmp_path, m
         assert(!section('Variant carriers').textContent.includes('Searching indexed runs'),'Only carrier content updates');
         assert(panel.querySelector('.detail-identity').textContent.includes('GRCh37'),'Projected identity updates');
         workspace.detail.classificationsError=null;
+        const vusRecords=[0,1,2,3,4,5].map(points=>({
+          points,classification:'VUS',identity:{gene:'HGNC:1',disease:`MONDO:${points+10}`,transcript:'TX.1',inheritance:[]}}));
         workspace.detail.classifications=[
           {classification:'BENIGN',identity:{gene:'HGNC:1',disease:'MONDO:1',transcript:'TX.1',inheritance:[]}},
-          {classification:'VUS',identity:{gene:'HGNC:1',disease:'MONDO:2',transcript:'TX.1',inheritance:[]}},
-          {classification:'BENIGN',identity:{gene:'HGNC:1',disease:'MONDO:3',transcript:'TX.1',inheritance:[]}}];
+          {classification:'BENIGN',identity:{gene:'HGNC:1',disease:'MONDO:3',transcript:'TX.1',inheritance:[]}},
+          ...vusRecords];
         viewer.updateTableClassifications(workspace);
-        assert(classButton().textContent==='VUSB','Distinct classes are shown once without arbitrarily choosing a phenotype');
+        const vusBadges=[...classButton().querySelectorAll('[data-vus-tier]')];
+        assert(classButton().textContent==='VUSVUSVUSB' && vusBadges.map(badge=>badge.dataset.vusTier).join()==='high,mid,low',
+          'Each VUS score band and each other class is shown once');
+        const vusColors=vusBadges.map(badge=>getComputedStyle(badge).backgroundColor);
+        assert(vusColors.join()==='rgb(255, 226, 196),rgb(255, 243, 207),rgb(237, 241, 244)'
+          && vusColors[2]===getComputedStyle(af.firstElementChild).backgroundColor,
+          'VUS high and mid use orange and yellow, and low matches the neutral AF_max badge');
+        const vusHelp=tooltipSource(classButton()).textContent;
+        assert(['VUS high · 5 punti','VUS high · 4 punti','VUS mid · 3 punti','VUS mid · 2 punti',
+          'VUS low · 1 punto','VUS low · 0 punti'].every(label=>vusHelp.includes(label)),
+          'The ACMG tooltip identifies each scored classification in words');
+        const gene={hgnc:'HGNC:1',symbol:'GENE1'};
+        const associations=vusRecords.map(record=>({gene,association:{disease_id:record.identity.disease}}));
+        const contextWorkspace={...workspace,detail:{...workspace.detail,classificationsLoading:false,interpretation_context:{annotations:[{
+          transcript:'TX.1',gene_symbol:gene.symbol,contexts:associations.map(({association})=>({
+            context:{gene:{identifier:gene.hgnc},disease:{identifier:association.disease_id}}
+          }))
+        }]}}};
+        const vusSummary=viewer.acmgClassificationSummary(contextWorkspace,associations);
+        assert([...vusSummary.children].map(badge=>badge.textContent).join()==='VUS high (2),VUS mid (2),VUS low (2)'
+          && viewer.classificationButton(contextWorkspace,gene,associations[0].association).dataset.vusTier==='low',
+          'Variant Detail applies the same tiers per classification and in the ACMG summary');
         assert(viewer.shadowRoot.querySelector('.variant-viewport')===table,'Updating classification preserves the table');
         assert(viewer.shadowRoot.activeElement===focused && panelBody.scrollTop===scrollTop,'Updating table class retains detail focus and scroll');
         tableItem.acmg_classifications=[];
@@ -257,12 +281,25 @@ def test_detail_updates_preserve_table_sections_and_focus_in_browser(tmp_path, m
         viewer.transcriptCards=originalTranscriptCards;
         viewer.toggleVariantSort(workspace,'gene');
         const replacement=viewer.shadowRoot.querySelector('.detail-panel');
-        assert(replacement.querySelector('[data-disclosure-key="Transcripts"]').open,'Sorting preserves transcript disclosure');
+        const resizedTranscripts=replacement.querySelector('[data-disclosure-key="Transcripts"]');
+        assert(resizedTranscripts.open,'Sorting preserves transcript disclosure');
+        replacement.style.width='380px';
+        const resizedIdentity=replacement.querySelector('.detail-identity');
+        const transcriptBounds=resizedTranscripts.getBoundingClientRect();
+        const identityHeight=resizedIdentity.getBoundingClientRect().height;
         replacement.style.width='220px';
         const narrowClose=replacement.querySelector('.detail-close');
         const narrowActions=replacement.querySelector('.detail-heading-actions');
+        const clip=replacement.querySelector('.detail-panel-clip');
+        const narrowTranscriptBounds=resizedTranscripts.getBoundingClientRect();
+        assert(narrowTranscriptBounds.height===transcriptBounds.height
+          && narrowTranscriptBounds.width===transcriptBounds.width
+          && narrowTranscriptBounds.right>clip.getBoundingClientRect().right
+          && getComputedStyle(clip).overflowX==='clip'
+          && resizedIdentity.getBoundingClientRect().height===identityHeight,
+          'Narrowing clips the fields to the right at their original height');
         assert(narrowClose.getBoundingClientRect().right<=replacement.getBoundingClientRect().right
-          && narrowClose.getBoundingClientRect().bottom<=narrowActions.getBoundingClientRect().top,
+          && narrowActions.scrollWidth>narrowActions.clientWidth && getComputedStyle(narrowActions).overflowX==='clip',
           'Close stays accessible when the detail panel is resized narrower');
         narrowClose.click();
         assert(!viewer.shadowRoot.querySelector('.detail-panel'),'Variant Detail can be closed after scrolling');

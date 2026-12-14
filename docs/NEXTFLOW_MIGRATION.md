@@ -578,6 +578,21 @@ assets are resolved from the run and panel configuration. The optional
 writes the expanded TSV in `results/ANNOTATION`, including on a restart
 from Annotation in an existing run.
 
+The bundled annotation profiles using containerized VEP 113, 115, or 116
+load Ensembl's SpliceAI plugin from the VEP image. They look up precomputed
+raw SNV and indel scores in the indexed `hg19` (GRCh37) or `hg38` (GRCh38)
+VCFs under `/media/jarvis/STORAGE1/VEP_PLUGINS/SPLICE_AI`. For another
+installation, set the `snv=` and `indel=` paths in the pipeline's VEP
+`--plugin` argument to the matching assembly's VCFs and keep each `.tbi`
+index beside its VCF. Local VEP requires `SpliceAI.pm` on its plugin path.
+VEP's reference FASTA must support random access. Use an indexed plain FASTA
+or an indexed BGZF-compressed FASTA for the selected assembly.
+
+The annotated VCF stores `SpliceAI_pred_SYMBOL`, all four delta scores and
+all four delta positions in `ANN`, with `ALLELE_NUM` identifying the ALT
+allele on multiallelic records. The profiles retain low and zero scores and
+leave the fields blank where the plugin finds no matching record.
+
 Outputs are published under:
 
 ```text

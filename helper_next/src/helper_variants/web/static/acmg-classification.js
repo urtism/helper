@@ -1,5 +1,6 @@
 // Manual worksheet: scoring selected assertions never runs molecular analysis.
 import {renderPopulationPolicy} from "./acmg-policy.js?v=20261120-vcep-coverage-1";
+import {vusScoreTier} from "./acmg-vus.js";
 const el = (tag, text, className = "") => {
   const item = document.createElement(tag);
   if (text !== undefined) item.textContent = text;
@@ -23,9 +24,8 @@ const modes = {AUTOSOMAL_DOMINANT: "Dominante (AD)", AUTOSOMAL_RECESSIVE: "Reces
 
 // Informative subdivision only; the clinical class and persisted code stay VUS.
 export function vusSubcategory(result) {
-  if (result.classification !== "VUS" || result.requires_review || !result.criteria?.length
-      || !Number.isInteger(result.total_points) || result.total_points < 0 || result.total_points > 5) return null;
-  return result.total_points >= 4 ? "high" : result.total_points >= 2 ? "mid" : "low";
+  if (result.requires_review || !result.criteria?.length) return null;
+  return vusScoreTier(result.classification, result.total_points);
 }
 
 function shortReason(reason) {
@@ -344,6 +344,9 @@ export function openClassification(host, workspace, gene, association, summaries
         const result = await call("preview", {...selection(), criteria: current.criteria, splice: data.splice}, controller.signal);
         if (closed || state !== current || controller.signal.aborted) return;
         badge.textContent = result.label; badge.dataset.classification = result.classification;
+        const scoreTier = vusScoreTier(result.classification, result.total_points);
+        if (scoreTier) badge.dataset.vusTier = scoreTier;
+        else delete badge.dataset.vusTier;
         const tier = data.needs_review || data.automatic?.assessment.requires_review ? null : vusSubcategory(result);
         vus.hidden = !tier;
         vus.textContent = tier ? `VUS (${tier}) · ${result.total_points} punti · indicatore informativo` : "";
@@ -351,7 +354,12 @@ export function openClassification(host, workspace, gene, association, summaries
         warnings.replaceChildren(...result.warnings.map(text => el("p", `⚠ ${text}`, "detail-note")));
         save.disabled = false;
       } catch (error) {
-        if (error.name !== "AbortError" && state === current && !closed) { badge.textContent = "Calcolo non disponibile"; warnings.textContent = error.message; }
+        if (error.name !== "AbortError" && state === current && !closed) {
+          badge.textContent = "Calcolo non disponibile";
+          delete badge.dataset.classification;
+          delete badge.dataset.vusTier;
+          warnings.textContent = error.message;
+        }
       }
     };
     const changed = () => { dirty(); previewRequest?.abort(); save.disabled = true; clearTimeout(timer); timer = setTimeout(preview, 150); };

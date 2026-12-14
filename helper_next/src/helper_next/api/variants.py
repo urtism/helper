@@ -986,7 +986,8 @@ def sample_carrier_counts(identifier: str, sample_id: int, request: CarrierCount
     counts = {variant_id: {"same_run": empty_counts(), "historical": empty_counts()}
               for variant_id in alleles}
     for variant_id, carriers in same_run.items():
-        add_carriers(counts[variant_id]["same_run"], carriers)
+        other_samples = [carrier for carrier in carriers if carrier["sample_id"] != sample_id]
+        add_carriers(counts[variant_id]["same_run"], other_samples)
     skipped = 0
     if alleles:
         for _, other_database in _historical_carrier_indexes(entry["record"]):

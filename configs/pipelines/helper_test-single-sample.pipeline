@@ -449,7 +449,11 @@
                     "--numbers",
                     "--transcript_version",
                     "--symbol",
-                    "--check_existing"
+                    "--check_existing",
+                    "--allele_number",
+                    "--safe",
+                    "--plugin",
+                    "SpliceAI,snv=/media/jarvis/STORAGE1/VEP_PLUGINS/SPLICE_AI/spliceai_scores.raw.snv.hg19.vcf.gz,indel=/media/jarvis/STORAGE1/VEP_PLUGINS/SPLICE_AI/spliceai_scores.raw.indel.hg19.vcf.gz"
                 ]
             },
             "VEP v.116": {
@@ -476,7 +480,10 @@
                     "\"--numbers\",",
                     "\"--transcript_version\",",
                     "\"--symbol\",",
-                    "\"--check_existing\"",
+                    "\"--check_existing\",",
+                    "\"--allele_number\",",
+                    "\"--safe\",",
+                    "\"--plugin SpliceAI,snv=/media/jarvis/STORAGE1/VEP_PLUGINS/SPLICE_AI/spliceai_scores.raw.snv.hg19.vcf.gz,indel=/media/jarvis/STORAGE1/VEP_PLUGINS/SPLICE_AI/spliceai_scores.raw.indel.hg19.vcf.gz\"",
                     "]",
                     "}"
                 ]

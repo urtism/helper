@@ -87,3 +87,21 @@ def test_build_vep_args_selects_local_or_container_database_paths():
     assert "dbNSFP,/host/dbNSFP.gz,/host/logic" in local
     assert "GeneSplicer,/container/genesplicer" in container
     assert "dbNSFP,/container/dbNSFP.gz,/container/logic" in container
+
+
+def test_spliceai_uses_named_vcf_parameters_with_the_selected_runtime_path():
+    legacy_args = {
+        "assembly": "GRCh38",
+        "plugins": {
+            "list": ["SpliceAI"],
+            "SpliceAI": {"files": "snv=scores.hg38.vcf.gz,indel=/shared/indels.hg38.vcf.gz"},
+        },
+    }
+    tools = {"SpliceAI": {"local_path": "/host/spliceai", "container_path": "/container/spliceai"}}
+
+    for containerized, root in [(False, "/host/spliceai"), (True, "/container/spliceai")]:
+        args = build_vep_args(legacy_args, tools, containerized=containerized)
+
+        assert args[args.index("--plugin") + 1] == (
+            f"SpliceAI,snv={root}/scores.hg38.vcf.gz,indel=/shared/indels.hg38.vcf.gz"
+        )

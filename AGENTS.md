@@ -20,6 +20,7 @@ Use this repository with a narrow context budget.
 ## Where To Look
 
 - Architecture map: `docs/codex/architecture.md`
+- ACMG interpretation, current structure and refactoring guidance: `docs/codex/acmg.md`
 - UI rules: `docs/codex/ui_rules.md`
 - Data/config model: `docs/codex/data_model.md`
 - Nextflow/export behavior: `docs/codex/export_rules.md`

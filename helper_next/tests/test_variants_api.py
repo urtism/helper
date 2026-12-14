@@ -552,11 +552,11 @@ def test_batched_carrier_counts_group_samples_and_deduplicate_restarted_runs(tmp
     response = variants.sample_carrier_counts(current["id"], sample_id, request)
     assert response == {"counts": {
         1: {
-            "same_run": {"total": 3, "heterozygous": 1, "homozygous": 1, "other": 1},
+            "same_run": {"total": 2, "heterozygous": 0, "homozygous": 1, "other": 1},
             "historical": {"total": 1, "heterozygous": 0, "homozygous": 1, "other": 0},
         },
         private_id: {
-            "same_run": {"total": 1, "heterozygous": 1, "homozygous": 0, "other": 0},
+            "same_run": {"total": 0, "heterozygous": 0, "homozygous": 0, "other": 0},
             "historical": {"total": 0, "heterozygous": 0, "homozygous": 0, "other": 0},
         },
     }, "skipped": 0}

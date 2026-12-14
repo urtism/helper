@@ -1,0 +1,48 @@
+# Struttura dell’interpretazione ACMG in Helper
+
+Usa questo riferimento per orientarti prima di modificare il modulo ACMG. Individua il blocco coinvolto, cerca la funzione indicata con `rg -n` e leggi quella funzione, i suoi chiamanti diretti e il test pertinente. Le cartelle e i file in tabella sono punti di ingresso per attività diverse.
+
+## Struttura attuale
+
+```text
+Risultati della run → indice SQLite → allele, trascritto e contesto clinico
+                                             ↓
+Browser o preparazione in background → API acmg_calculator.py
+                                             ↓
+                                  PVS1 e BA1/BS1/PM2
+                                             ↓
+                          Criteri applicati → punteggio e classe
+                                             ↓
+                             Riepilogo o scheda salvata
+```
+
+I criteri automatici sono **PVS1, BA1, BS1 e PM2**. La scheda accetta anche criteri inseriti manualmente. Il contesto della scheda identifica campione, allele con build, trascritto, gene, malattia ed ereditarietà. L’automatico sceglie un trascritto rappresentativo per gene e valuta i contesti disponibili.
+
+| Blocco | Responsabilità e punti di ingresso |
+| --- | --- |
+| **Browser** | Apre il dettaglio della variante e la scheda ACMG. La scheda mostra le proposte automatiche e raccoglie i criteri applicati. [Browser](../../helper_next/src/helper_variants/web/static/variant-browser.js) · [Scheda](../../helper_next/src/helper_variants/web/static/acmg-classification.js) |
+| **Indice, contesto e fonti** | L’indice in `results/VARIANT_VIEWER/variants.sqlite` contiene campioni, chiamate, alleli e annotazioni per trascritto. `acmg_context.build()` costruisce i contesti gene–malattia. `SourceManager` accede alle fonti di evidenza. [Indice](../../helper_next/src/helper_variants/indexer.py) · [Dettaglio API](../../helper_next/src/helper_next/api/variants.py) · [Contesto](../../helper_next/src/helper_next/core/acmg_context.py) · [Fonti](../../helper_next/src/helper_next/core/acmg_sources.py) |
+| **Orchestrazione** | `api/acmg_calculator.py` espone le rotte e coordina selezione, valutazione e salvataggio. Il browser chiama `/classification/automatic` sotto `/api/acmg-calculator`. La preparazione della run chiama `prepare_automatic_classification()` dallo stesso modulo API. [API ACMG](../../helper_next/src/helper_next/api/acmg_calculator.py) · [Preparazione](../../helper_next/src/helper_variants/run_evidence.py) · [Coda persistente](../../helper_next/src/helper_next/core/acmg_work_queue.py) |
+| **PVS1** | `prepare_pvs1_input()` prepara l’input. Il meccanismo e l’impatto molecolare forniscono le evidenze. `calculate_pvs1()` produce l’esito e la forza calcolata. La policy PVS1 provvisoria è applicata da `_apply_provisional_pvs1()` nel modulo API. [Meccanismo](../../helper_next/src/helper_next/core/acmg_pvs1_mechanism.py) · [Impatto](../../helper_next/src/helper_next/core/acmg_molecular_impact.py) · [Motore](../../pvs1/calculator.py) |
+| **BA1, BS1, PM2** | `acmg_population_rules.select()` sceglie il profilo per il contesto. `acmg_population.evaluate()` valuta i tre criteri sulle frequenze gnomAD e rende trasferibile al massimo un criterio di popolazione. `PopulationReader` legge a lotti e riapplica le frequenze ai risultati molecolari riutilizzati. [Profili](../../helper_next/src/helper_next/core/acmg_population_rules.py) · [Valutatore](../../helper_next/src/helper_next/core/acmg_population.py) · [Lettura automatica](../../helper_next/src/helper_next/core/acmg_population_automatic.py) |
+| **Combinazione e archivi** | `acmg_classification.combine()` calcola punteggio, classe e conflitti sui criteri applicati. L’API verifica la provenienza al salvataggio. Revisioni utente e cache automatica sono conservate in tabelle distinte di `results/INTERPRETATIONS/interpretations.sqlite`. Una scheda utente salvata e valida ha precedenza. Le evidenze di popolazione possono essere archiviate nel database condiviso. [Combinatore](../../helper_next/src/helper_next/core/acmg_classification.py) · [Revisioni](../../helper_next/src/helper_next/core/acmg_classification_store.py) · [Cache automatica](../../helper_next/src/helper_next/core/acmg_automatic_store.py) · [Archivio evidenze](../../helper_next/src/helper_next/core/acmg_evidence_store.py) |
+
+## Direzione proposta per modifiche future
+
+1. **Un punto d’ingresso per la valutazione.** Estrarre da `api/acmg_calculator.py` la coordinazione della valutazione in una funzione nel `core`, riusata dalle rotte e dalla preparazione in background. Preservare i payload, le revisioni salvate, la precedenza delle schede utente e le verifiche di provenienza.
+2. **Un piccolo elenco dei valutatori.** Quando serve estendere l’automatico, iniziare dai due moduli esistenti, PVS1 e popolazione. Ogni voce dichiara i codici gestiti e la funzione che li valuta. Adattare gli esiti al confine del servizio con i campi comuni necessari alla scheda, come stato, forza, motivazione, provenienza e indicazione di revisione. Mantenere leggibili gli esiti già salvati.
+3. **Valutazione indipendente e combinazione esplicita.** Dare a ciascun valutatore il contesto e le evidenze pertinenti. A parità di dati e versione della regola, l’esito individuale deve essere uguale in esecuzione isolata o insieme agli altri criteri. Valutatori diversi possono condividere una lettura. Il punteggio usa i criteri applicati e i controlli di combinazione, per esempio PVS1 splice con PP3. Conservare la differenza tra forza calcolata, forza applicata e revisione richiesta.
+4. **Ottimizzare il lavoro ripetuto.** Conservare il riuso molecolare e le letture in batch. Misurare separatamente caricamento delle evidenze, valutazione e risposta della tabella prima di intervenire sui tempi. Se si introduce una nuova cache, usare le dipendenze effettive del risultato, comprese le revisioni delle fonti e delle regole. Per esempio, una soglia di popolazione aggiornata incide sui criteri di popolazione, mentre fase o segregazione richiedono anche l’identità del campione o della famiglia.
+
+Il caso di prova per la modularità è un nuovo criterio che usa evidenze già disponibili. Il cambiamento dovrebbe concentrarsi sul valutatore, sulla sua registrazione e sui test. Una nuova fonte o una regola di interazione tra criteri coinvolge rispettivamente il blocco delle fonti o quello della combinazione.
+
+## Letture e verifiche mirate
+
+| Tipo di modifica | Da dove iniziare | Verifica pertinente |
+| --- | --- | --- |
+| Regola PVS1 | `pvs1/calculator.py` e il ramo di `acmg_calculator.py` che prepara o applica l’esito | [Test PVS1](../../tests/test_pvs1_calculator.py) |
+| Regola o profilo di popolazione | `acmg_population.evaluate()` o `acmg_population_rules.select()` | [Test popolazione](../../tests/test_acmg_population.py) e il test del profilo o della condizione interessati |
+| Punteggio, conflitti, revisioni | `acmg_classification.combine()` o `save_classification()` | [Test classificazione](../../tests/test_acmg_classification.py) |
+| Percorso automatico, cache o coda | `_automatic_classification()`, `PopulationReader.apply()` o `prepare_run()` | [Test automatico](../../tests/test_acmg_automatic.py) · [Test coda](../../helper_next/tests/test_acmg_work_queue.py) · [Test lettura di popolazione](../../tests/test_acmg_population_automatic.py) |
+
+Per un nuovo valutatore, verifica l’esito in isolamento e nel flusso automatico e l’interazione con i criteri già applicati. Per cambi a cache o coda, verifica il riuso, l’effetto di un aggiornamento alle fonti e la ripresa della preparazione. Per misure di prestazione, usa le procedure nelle note sul [benchmark della coda](../../docs/ACMG_INDEXED_QUEUE.md) e sulla [scalabilità](../../docs/ACMG_SCALABILITY_100_GENOMES.md), tenendo conto di ciò che ciascun benchmark misura.

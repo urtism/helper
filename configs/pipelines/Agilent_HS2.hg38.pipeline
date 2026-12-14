@@ -309,7 +309,7 @@
                         "fields": "ALL"
                     },
                     "SpliceAI": {
-                        "files": "indel=spliceai_scores.raw.indel.hg19.vcf.gz,snv=spliceai_scores.raw.snv.hg19.vcf.gz",
+                        "files": "indel=spliceai_scores.raw.indel.hg38.vcf.gz,snv=spliceai_scores.raw.snv.hg38.vcf.gz",
                         "fields": ""
                     }
                 }
@@ -353,7 +353,10 @@
         "vep_annotation": {
             "tool": "VEP v.115",
             "VEP v.115": {
-                "args": ["--vcf_info_field", "ANN", "--no_stats", "--cache", "--offline", "--merged", "--cache_version", "115", "--assembly", "GRCh38", "--species", "homo_sapiens", "--use_given_ref", "--canonical", "--hgvs", "--af", "--max_af", "--af_1kg", "--af_gnomad", "--sift", "b", "--polyphen", "b", "--numbers", "--transcript_version", "--symbol", "--check_existing"]
+                "args": ["--vcf_info_field", "ANN", "--no_stats", "--cache", "--offline", "--merged", "--cache_version", "115", "--assembly", "GRCh38", "--species", "homo_sapiens", "--use_given_ref", "--canonical", "--hgvs", "--af", "--max_af", "--af_1kg", "--af_gnomad", "--sift", "b", "--polyphen", "b", "--numbers", "--transcript_version", "--symbol", "--check_existing",
+                    "--allele_number", "--safe", "--plugin",
+                    "SpliceAI,snv=/media/jarvis/STORAGE1/VEP_PLUGINS/SPLICE_AI/spliceai_scores.raw.snv.hg38.vcf.gz,indel=/media/jarvis/STORAGE1/VEP_PLUGINS/SPLICE_AI/spliceai_scores.raw.indel.hg38.vcf.gz"
+                ]
             }
         }
     }

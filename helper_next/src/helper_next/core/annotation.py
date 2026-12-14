@@ -1,5 +1,6 @@
 import json
 import shlex
+from pathlib import Path
 
 
 def normalize_vep_annotation_config(annotation_config, tools_config):
@@ -103,10 +104,18 @@ def plugin_args(plugins, tools_config, containerized=False):
         if not files:
             files = tool_cfg.get("container_files") if containerized else tool_cfg.get("local_files")
             files = files or tool_cfg.get("files", "")
-        parts = [plugin]
-        for value in (path, files, plugin_cfg.get("fields", "")):
-            if value:
-                parts.append(str(value))
+        fields = plugin_cfg.get("fields", "")
+        if plugin == "SpliceAI":
+            parts = [plugin]
+            for option in as_list(files):
+                option = str(option)
+                key, separator, value = option.partition("=")
+                if key in ("snv", "indel") and separator and value:
+                    option = f"{key}={Path(path or '') / value}"
+                parts.append(option)
+            parts.extend(str(value) for value in as_list(fields))
+        else:
+            parts = [plugin, *(str(value) for value in (path, files, fields) if value)]
         args.extend(["--plugin", ",".join(parts)])
     return args
 
