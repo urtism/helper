@@ -235,7 +235,7 @@ def _run(database, record, state):
             after = batch['next_after_variant_id']
         if record.get('id') and record.get('run_dir'):
             from helper_next.core import acmg_automatic_store
-            from helper_next.api.acmg_calculator import prepare_automatic_classification
+            from helper_next.core.acmg_evaluation import prepare_automatic_classification
             state['phase'] = 'ACMG'
             acmg_state = state.setdefault('acmg_preparation', {})
             entry = dict(database=database, record=record)

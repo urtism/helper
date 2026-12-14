@@ -322,7 +322,7 @@ def test_application_lifecycle_recovers_jobs_and_requests_cooperative_stop(monke
 
 
 def test_acmg_queue_reopens_changed_inputs_global_sources_and_explicit_retry(tmp_path, monkeypatch):
-    from helper_next.api import acmg_calculator
+    from helper_next.core import acmg_evaluation
     record = archived_run(tmp_path)
     database = Path(api.variant_indexer.index_run(record)['database'])
     with store.connect(database) as db:
@@ -333,7 +333,7 @@ def test_acmg_queue_reopens_changed_inputs_global_sources_and_explicit_retry(tmp
     def evaluate(payload, entry):
         evaluated.append((payload['sample_id'], payload['variant_id']))
         return {'automatic': []}
-    monkeypatch.setattr(acmg_calculator, 'prepare_automatic_classification', evaluate)
+    monkeypatch.setattr(acmg_evaluation, 'prepare_automatic_classification', evaluate)
     assert jobs.prepare_run(database, record)['status'] == 'complete'
     assert len(evaluated) == 1
     assert jobs.prepare_run(database, record)['status'] == 'complete'
@@ -352,7 +352,7 @@ def test_acmg_queue_reopens_changed_inputs_global_sources_and_explicit_retry(tmp
 
 
 def test_retry_only_reopens_failed_acmg_jobs_and_reuses_ready_frequencies(tmp_path, monkeypatch):
-    from helper_next.api import acmg_calculator
+    from helper_next.core import acmg_evaluation
     database, first, second = query_store(tmp_path)
     record = dict(id='RUN', run_dir=str(tmp_path))
     provider(monkeypatch)
@@ -361,7 +361,7 @@ def test_retry_only_reopens_failed_acmg_jobs_and_reuses_ready_frequencies(tmp_pa
         key = (payload['sample_id'], payload['variant_id'])
         evaluated.append(key)
         return {'automatic': [{'error': 'Reference unavailable'}] if key == (first, 2) else []}
-    monkeypatch.setattr(acmg_calculator, 'prepare_automatic_classification', evaluate)
+    monkeypatch.setattr(acmg_evaluation, 'prepare_automatic_classification', evaluate)
     result = jobs.prepare_run(database, record)
     assert result['status'] == 'partial' and result['unavailable'] == 0
     assert result['acmg_preparation']['errors'] == 1
@@ -370,7 +370,7 @@ def test_retry_only_reopens_failed_acmg_jobs_and_reuses_ready_frequencies(tmp_pa
     def restored(payload, entry):
         evaluated.append((payload['sample_id'], payload['variant_id']))
         return {'automatic': []}
-    monkeypatch.setattr(acmg_calculator, 'prepare_automatic_classification', restored)
+    monkeypatch.setattr(acmg_evaluation, 'prepare_automatic_classification', restored)
     monkeypatch.setattr(gnomad_enrichment, 'prepare_batch', lambda *a, **k: pytest.fail('Reuse ready frequencies'))
     result = jobs.prepare_run(database, record, retry=True)
     assert result['status'] == 'complete' and result['attempted'] == result['total'] == 5
@@ -392,11 +392,11 @@ def test_retry_only_reopens_failed_acmg_jobs_and_reuses_ready_frequencies(tmp_pa
 
 
 def test_running_table_preparation_exposes_progress_only_for_current_inputs(tmp_path, monkeypatch):
-    from helper_next.api import acmg_calculator
+    from helper_next.core import acmg_evaluation
     database, first, second = query_store(tmp_path)
     record = dict(id='RUN', run_dir=str(tmp_path))
     provider(monkeypatch)
-    monkeypatch.setattr(acmg_calculator, 'prepare_automatic_classification', lambda *a: {'automatic': []})
+    monkeypatch.setattr(acmg_evaluation, 'prepare_automatic_classification', lambda *a: {'automatic': []})
     visible = []
     def build(entry, identifier, sample_id, options):
         if sample_id == second:
@@ -412,14 +412,14 @@ def test_running_table_preparation_exposes_progress_only_for_current_inputs(tmp_
 
 @pytest.mark.parametrize('legacy_queue', [False, True])
 def test_legacy_constraint_refresh_during_tables_keeps_samples_openable(tmp_path, monkeypatch, legacy_queue):
-    from helper_next.api import acmg_calculator
+    from helper_next.core import acmg_evaluation
     from helper_next.core import acmg_automatic_store as automatic
     database, first, second = query_store(tmp_path)
     record = dict(id='RUN', run_dir=str(tmp_path))
     catalog = gene_phenotype.cache_path()
     gene_phenotype.build_cache(io.StringIO(HEADER), catalog)
     acquisitions = provider(monkeypatch)
-    monkeypatch.setattr(acmg_calculator, 'prepare_automatic_classification', lambda *a: {'automatic': []})
+    monkeypatch.setattr(acmg_evaluation, 'prepare_automatic_classification', lambda *a: {'automatic': []})
     checked = []
     def build(entry, identifier, sample_id, options):
         if sample_id == second and not checked:
@@ -458,14 +458,14 @@ def test_legacy_constraint_refresh_during_tables_keeps_samples_openable(tmp_path
 
 
 def test_interrupted_acmg_queue_stays_resumable_in_status_endpoint(tmp_path, monkeypatch):
-    from helper_next.api import acmg_calculator
+    from helper_next.core import acmg_evaluation
     record = archived_run(tmp_path)
     database = Path(api.variant_indexer.index_run(record)['database'])
     provider(monkeypatch)
     def evaluate(payload, entry):
         jobs.stop()
         return {'automatic': []}
-    monkeypatch.setattr(acmg_calculator, 'prepare_automatic_classification', evaluate)
+    monkeypatch.setattr(acmg_evaluation, 'prepare_automatic_classification', evaluate)
     try:
         assert jobs.prepare_run(database, record)['status'] == 'interrupted'
         assert jobs.status(database, record)['status'] == 'interrupted'

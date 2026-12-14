@@ -5,6 +5,7 @@ import os
 
 import pytest
 
+from helper_next.core import acmg_molecular_impact
 from helper_next.core.acmg_splice import splice_impact
 from helper_next.core.acmg_transcripts import complement, mrna_to_genomic
 from pvs1.calculator import calculate_pvs1
@@ -135,7 +136,7 @@ def test_in_frame_skip_preserves_the_natural_stop_and_applies_protein_loss_branc
 @pytest.mark.parametrize("kind", ["DONOR", "ACCEPTOR"])
 @pytest.mark.parametrize("strand", ["+", "-"])
 def test_deletion_across_a_canonical_boundary_applies_provisional_pvs1(tmp_path, kind, strand):
-    from helper_next.api.acmg_calculator import _pvs1_response
+    from helper_next.core.acmg_evaluation import pvs1_response
     from helper_next.core.acmg_classification import combine
 
     variant, ref, record, genome, _, anchor = splice_case(tmp_path, kind, strand, in_frame=True)
@@ -155,7 +156,7 @@ def test_deletion_across_a_canonical_boundary_applies_provisional_pvs1(tmp_path,
 
     row["selected"] = True
     impact = dict(transcripts=[row], release_verified=True, warnings=[])
-    result = _pvs1_response(decision_input(variant, row), "test", [], {}, impact)["result"]
+    result = pvs1_response(decision_input(variant, row), "test", [], {}, impact)["result"]
     assert result["calculated_strength"] == "MODERATE"
     assert result["status"] == "REQUIRES_REVIEW" and result["requires_review"] is True
     assert result["applied_strength"] == "SUPPORTING"
@@ -165,13 +166,13 @@ def test_deletion_across_a_canonical_boundary_applies_provisional_pvs1(tmp_path,
     assert combine([dict(code="PVS1", strength=result["applied_strength"])], splice=True)["total_points"] == 1
 
     impact["release_verified"] = False
-    unverified = _pvs1_response(decision_input(variant, row), "test", [], {}, impact)["result"]
+    unverified = pvs1_response(decision_input(variant, row), "test", [], {}, impact)["result"]
     assert unverified["applied_strength"] is None
 
 
 @pytest.mark.parametrize("problem", ["missing_fasta", "wrong_ref", "retained_motif"])
 def test_boundary_deletion_requires_verified_disruption(tmp_path, problem):
-    from helper_next.api.acmg_calculator import _pvs1_response
+    from helper_next.core.acmg_evaluation import pvs1_response
 
     variant, ref, record, genome, fasta, anchor = splice_case(tmp_path, in_frame=True)
     variant = boundary_deletion(variant, genome, anchor, 1)
@@ -187,11 +188,11 @@ def test_boundary_deletion_requires_verified_disruption(tmp_path, problem):
     if problem == "retained_motif":
         assert row["splice_analysis"]["site"]["altered_motif"] == "GC"
     impact = dict(transcripts=[dict(row, selected=True)], release_verified=True, warnings=[])
-    assert _pvs1_response(decision_input(variant, row), "test", [], {}, impact)["result"]["applied_strength"] is None
+    assert pvs1_response(decision_input(variant, row), "test", [], {}, impact)["result"]["applied_strength"] is None
 
 
 def test_verified_boundary_deletion_applies_provisional_pvs1_with_unresolved_rna(tmp_path):
-    from helper_next.api.acmg_calculator import _pvs1_response
+    from helper_next.core.acmg_evaluation import pvs1_response
 
     variant, ref, record, genome, _, anchor = splice_case(tmp_path, exon_number=1)
     variant = boundary_deletion(variant, genome, anchor, 1)
@@ -200,7 +201,7 @@ def test_verified_boundary_deletion_applies_provisional_pvs1_with_unresolved_rna
     assert "CANONICAL_BOUNDARY_DELETION" in row["product_resolution"]["reason_codes"]
     assert "INITIATION_UNRESOLVED" in row["product_resolution"]["reason_codes"]
     impact = dict(transcripts=[dict(row, selected=True)], release_verified=True, warnings=[])
-    result = _pvs1_response(decision_input(variant, row), "test", [], {}, impact)["result"]
+    result = pvs1_response(decision_input(variant, row), "test", [], {}, impact)["result"]
     assert result["applied_strength"] == "SUPPORTING" and result["requires_review"] is True
     assert "codone di inizio" in result["reason"]
 
@@ -303,7 +304,7 @@ def test_api_uses_the_run_reference_and_keeps_scenario_provenance(tmp_path, monk
     monkeypatch.setattr(api, "_selected_annotation", lambda _: (detail, selected))
     monkeypatch.setattr(api, "_entry", lambda _: {"record": record})
     monkeypatch.setenv("HELPER_VEP_CACHE", str(tmp_path / "absent"))
-    monkeypatch.setattr(api, "analyze_transcripts", lambda d, a, **kw: analyze_transcripts(d, a, manager, **kw))
+    monkeypatch.setattr(acmg_molecular_impact, "analyze_transcripts", lambda d, a, **kw: analyze_transcripts(d, a, manager, **kw))
     response = api.evaluate_pvs1({"run_id": "synthetic"})
     row = response["molecular_impact"]["transcripts"][0]
     assert response["molecular_origin"] == "TRANSCRIPT_MOLECULAR_ANALYSIS"
@@ -328,7 +329,7 @@ def test_splice_failure_is_explained_in_the_calculator_requirement(tmp_path, mon
     row["selected"] = True
     selected = annotation(consequence="splice_donor_variant")
     monkeypatch.setattr(api, "_selected_annotation", lambda _: (detail_for(variant, [selected]), selected))
-    monkeypatch.setattr(api, "analyze_transcripts", lambda *a, **kw: dict(transcripts=[row], release_verified=True, warnings=[]))
+    monkeypatch.setattr(acmg_molecular_impact, "analyze_transcripts", lambda *a, **kw: dict(transcripts=[row], release_verified=True, warnings=[]))
     response = api.evaluate_pvs1({})
     requirement = next(item for item in map(json.loads, response["result"]["decision_trace"]) if item["id"] == "product")
     assert "configured local FASTA" in requirement["reason"]

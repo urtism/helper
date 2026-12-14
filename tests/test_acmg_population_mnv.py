@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pytest
 
+from helper_next.core import acmg_evaluation
 from helper_next.core import acmg_population as population, acmg_population_rules as rules
 from helper_next.core import acmg_population_chart as chart, acmg_evidence_store as archive
 from helper_next.core.acmg_sources import SourceManager
@@ -210,7 +211,7 @@ def test_api_rechecks_components_before_accepting_a_saved_pm2(case, tmp_path, mo
     pm2 = outcomes(saved["assessment"]["population_evidence"])["PM2"]
     assert len(pm2["calculation"]["mnv_components"]) == 2
     case["components"][1]["retrieval_status"] = "FOUND"
-    assert api._population_needs_review(saved, selected)
+    assert acmg_evaluation.population_needs_review(saved, selected)
     with pytest.raises(HTTPException) as exc:
         api.save_classification(request)
     assert exc.value.status_code == 400 and "rivaluta" in exc.value.detail

@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pytest
 
+from helper_next.core import acmg_evaluation
 from helper_next.core import acmg_population as population, acmg_population_rules as rules
 from helper_next.core import acmg_population_absence as absence, acmg_population_preferences as preferences
 from helper_next.core import acmg_population_evaluability as evaluability
@@ -234,7 +235,7 @@ def test_api_compact_save_and_stale_evidence_recheck(cases, tmp_path, monkeypatc
     selected = cases[0]["identity"] | dict(sample="synthetic", transcript="SYNTHETIC.1")
     monkeypatch.setattr(api, "_classification_selection", lambda payload: (tmp_path, selected, "fixture-signature", False))
     monkeypatch.setattr(gnomad, "cached_variant", lambda *a, **k: cases[0]["packet"]["data"])
-    monkeypatch.setattr(api, "calculate_pvs1", lambda *a, **k: pytest.fail("No molecular recomputation"))
+    monkeypatch.setattr(acmg_evaluation, "calculate_pvs1", lambda *a, **k: pytest.fail("No molecular recomputation"))
     full = api.evaluate_population({})
     compact = api.evaluate_population({"include_evidence": False})
     assert compact["dataset"] == "genomes" and "evidence" not in compact
@@ -243,9 +244,9 @@ def test_api_compact_save_and_stale_evidence_recheck(cases, tmp_path, monkeypatc
     request = dict(signature="fixture-signature", criteria=compact["criteria"])
     saved = api.save_classification(request)["saved"]
     assert saved["assessment"]["population_evidence"]["results"] == full["results"]
-    assert not api._population_needs_review(saved, selected)
+    assert not acmg_evaluation.population_needs_review(saved, selected)
     cases[0]["packet"]["data"]["region_coverage"]["datasets"]["genomes"]["over_20_min"] = .5
-    assert api._population_needs_review(saved, selected)
+    assert acmg_evaluation.population_needs_review(saved, selected)
     with pytest.raises(HTTPException) as exc:
         api.save_classification(request)
     assert exc.value.status_code == 400 and "rivaluta" in exc.value.detail

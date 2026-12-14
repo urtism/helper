@@ -7,6 +7,7 @@ from urllib.parse import parse_qs, urlsplit
 
 import pytest
 
+from helper_next.core import acmg_evaluation, acmg_molecular_impact
 from helper_next.core.acmg_digest import digest
 from helper_next.core.acmg_molecular_impact import analyze_transcripts, annotation_release
 from helper_next.core.acmg_sources import SourceManager
@@ -166,7 +167,7 @@ def test_frameshift_extends_into_utr_without_inventing_a_ptc():
 
 
 def test_confirmed_downstream_stop_is_not_a_provisional_pvs1():
-    from helper_next.api.acmg_calculator import _pvs1_response
+    from helper_next.core.acmg_evaluation import pvs1_response
 
     ref, _ = reference(cds="ATG" + "CAA" * 5 + "TAA", utr="ATAA")
     variant = dict(allele(ref, delete=True), consequence="frameshift_variant")
@@ -176,7 +177,7 @@ def test_confirmed_downstream_stop_is_not_a_provisional_pvs1():
                "molecular_mechanism": "LoF", "confidence": "DEFINITIVE"}
     context["source_refs"] = {key: ["synthetic:curation"] for key in context}
     sample = PVS1Input(variant, context, {"accession": TX})
-    result = _pvs1_response(sample, "ANNOTATION_ONLY", [], None,
+    result = pvs1_response(sample, "ANNOTATION_ONLY", [], None,
                             {"transcripts": [row], "release_verified": True, "warnings": []})["result"]
     assert result["applied_strength"] is None
     assert "dopo lo stop normale" in result["reason"]
@@ -329,7 +330,7 @@ def test_local_vep_product_reaches_api_without_remote_fetch(tmp_path, monkeypatc
     selected = annotation(consequence="frameshift_variant")
     detail = detail_for(dict(allele(ref, delete=True), contig="chr1"), [selected])
     monkeypatch.setattr(api, "_selected_annotation", lambda _: (detail, selected))
-    monkeypatch.setattr(api, "analyze_transcripts", lambda d, a, **kwargs: analyze_transcripts(d, a, manager, **kwargs))
+    monkeypatch.setattr(acmg_molecular_impact, "analyze_transcripts", lambda d, a, **kwargs: analyze_transcripts(d, a, manager, **kwargs))
     response = api.evaluate_pvs1({"policy": "STANDARD"})
     assert calls == []
     assert response["molecular_origin"] == "TRANSCRIPT_MOLECULAR_ANALYSIS"
@@ -393,7 +394,7 @@ def test_api_requirement_explains_why_the_product_is_unavailable(monkeypatch, ve
     row["missing_data"].append("Configured release is unavailable on this Ensembl host")
     impact = dict(transcripts=[row], release_verified=verified, warnings=[])
     monkeypatch.setattr(api, "_selected_annotation", lambda _: (detail, selected))
-    monkeypatch.setattr(api, "analyze_transcripts", lambda *a, **kw: impact)
+    monkeypatch.setattr(acmg_molecular_impact, "analyze_transcripts", lambda *a, **kw: impact)
     response = api.evaluate_pvs1({})
     requirement = next(json.loads(raw) for raw in response["result"]["decision_trace"] if json.loads(raw)["id"] == "product")
     assert "Configured release is unavailable" in requirement["reason"]
@@ -412,7 +413,7 @@ def test_api_explains_frameshift_termination(monkeypatch, verified, utr):
     row = molecular_impact(variant, GENE, TX, ref, selected["consequence"])
     row["selected"] = True
     monkeypatch.setattr(api, "_selected_annotation", lambda _: (detail, selected))
-    monkeypatch.setattr(api, "analyze_transcripts", lambda *a, **kw: {
+    monkeypatch.setattr(acmg_molecular_impact, "analyze_transcripts", lambda *a, **kw: {
         "transcripts": [row], "release_verified": verified, "warnings": [],
     })
     result = api.evaluate_pvs1({})["result"]
@@ -438,7 +439,7 @@ def test_api_explains_frameshift_termination(monkeypatch, verified, utr):
 
 @pytest.mark.parametrize("frame", ["OUT_OF_FRAME", None])
 def test_legacy_stop_reason_only_identifies_a_downstream_stop_with_archived_evidence(frame):
-    from helper_next.api.acmg_calculator import _pvs1_result_for_display
+    from helper_next.core.acmg_evaluation import _pvs1_result_for_display
 
     message = "PTC sul prodotto risultante non determinato, non documentato o incoerente con la sequenza."
     result = dict(status="NOT_EVALUABLE", applied_strength=None, reason=message, missing_data=[message])
@@ -683,7 +684,7 @@ def test_api_molecular_analysis_survives_missing_disease_mechanism(tmp_path, mon
     monkeypatch.setattr(api, "_entry", lambda _: {})
     monkeypatch.setattr(api, "_entry_database", lambda _: "synthetic")
     monkeypatch.setattr(api.query, "variant_detail", lambda *args: detail)
-    monkeypatch.setattr(api, "analyze_transcripts", lambda d, a, **kwargs: analyze_transcripts(d, a, manager, **kwargs))
+    monkeypatch.setattr(acmg_molecular_impact, "analyze_transcripts", lambda d, a, **kwargs: analyze_transcripts(d, a, manager, **kwargs))
     response = api.evaluate_pvs1({"run_id": "synthetic", "sample_id": 1, "variant_id": 1, "annotation_id": 1, "transcript": TX})
     assert response["result"]["status"] == "NOT_EVALUABLE"  # No LoF context.
     assert response["molecular_impact"]["transcripts"][0]["protein_impact_percent"] == 80
@@ -731,8 +732,8 @@ def test_api_never_selects_the_strongest_transcript(tmp_path, monkeypatch):
     monkeypatch.setattr(api, "_entry", lambda _: {})
     monkeypatch.setattr(api, "_entry_database", lambda _: "synthetic")
     monkeypatch.setattr(api.query, "variant_detail", lambda *args: detail)
-    monkeypatch.setattr(api, "analyze_transcripts", lambda d, a, **kwargs: analyze_transcripts(d, a, manager, **kwargs))
-    monkeypatch.setattr(api, "prepare_pvs1_input", lambda *args: (sample, "TRANSCRIPT_CACHE", [], None))
+    monkeypatch.setattr(acmg_molecular_impact, "analyze_transcripts", lambda d, a, **kwargs: analyze_transcripts(d, a, manager, **kwargs))
+    monkeypatch.setattr(acmg_evaluation, "prepare_pvs1_input", lambda *args: (sample, "TRANSCRIPT_CACHE", [], None))
     response = api.evaluate_pvs1({"run_id": "synthetic", "sample_id": 1, "variant_id": 1, "annotation_id": 1, "transcript": TX})
     assert len(response["molecular_impact"]["transcripts"]) == 1
     assert response["molecular_impact"]["transcripts"][0]["nmd_predicted"] is False

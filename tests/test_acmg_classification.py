@@ -8,6 +8,7 @@ import pytest
 from fastapi import HTTPException
 
 from helper_next.api import acmg_calculator as api
+from helper_next.core import acmg_evaluation, acmg_molecular_impact
 from helper_next.core import acmg_classification as scoring
 from helper_next.core import acmg_classification_store as saved
 from helper_next.core import acmg_pvs1_store
@@ -109,8 +110,8 @@ def test_table_enrichment_uses_stable_sample_and_normalized_allele(selected, mon
     run_dir, database, payload = selected
     selection = api.load_classification(payload)
     api.save_classification({**payload, "signature": selection["signature"], "criteria": [criterion("BA1", "STAND_ALONE")]})
-    monkeypatch.setattr(api, "calculate_pvs1", lambda *a, **k: pytest.fail("No table PVS1 calculation"))
-    monkeypatch.setattr(api, "analyze_transcripts", lambda *a, **k: pytest.fail("No table sequence analysis"))
+    monkeypatch.setattr(acmg_evaluation, "calculate_pvs1", lambda *a, **k: pytest.fail("No table PVS1 calculation"))
+    monkeypatch.setattr(acmg_molecular_impact, "analyze_transcripts", lambda *a, **k: pytest.fail("No table sequence analysis"))
     item = dict(variant_id=1, reference_build="hg38", chromosome="1", position=1100, reference="C", alternate="T")
     items = [item, {**item, "variant_id": 2, "alternate": "G"}]
     variants._attach_classification_summaries({"record": {"run_dir": run_dir}, "database": database}, 1, items)
@@ -157,8 +158,8 @@ def selected(indexed, monkeypatch):
 
 def test_api_computes_server_score_without_running_biology(selected, monkeypatch):
     run_dir, db, payload = selected
-    monkeypatch.setattr(api, "calculate_pvs1", lambda *a, **k: pytest.fail("No PVS1 evaluation"))
-    monkeypatch.setattr(api, "analyze_transcripts", lambda *a, **k: pytest.fail("No reference analysis"))
+    monkeypatch.setattr(acmg_evaluation, "calculate_pvs1", lambda *a, **k: pytest.fail("No PVS1 evaluation"))
+    monkeypatch.setattr(acmg_molecular_impact, "analyze_transcripts", lambda *a, **k: pytest.fail("No reference analysis"))
     monkeypatch.setattr(api.acmg_context, "build", lambda *a, **k: pytest.fail("No full context rebuild"))
     loaded = api.load_classification(payload)
     assert loaded["saved"] is None and not acmg_pvs1_store.path(run_dir).exists()
@@ -223,7 +224,7 @@ def test_phenotype_worksheet_browser(tmp_path, viewport):
     module = (root / "helper_next/src/helper_variants/web/static/variant-browser.js").as_uri()
     from test_pvs1_calculator import sample_fixture
     pvs1_sample = sample_fixture()
-    pvs1_response = dict(input=asdict(pvs1_sample), result=asdict(api.calculate_pvs1(pvs1_sample)), evaluation_id="b" * 32, evaluation_signature="s1")
+    pvs1_response = dict(input=asdict(pvs1_sample), result=asdict(acmg_evaluation.calculate_pvs1(pvs1_sample)), evaluation_id="b" * 32, evaluation_signature="s1")
     script = r"""
       const until=async f=>{for(let n=0;n<250;n++){if(f())return;await new Promise(r=>setTimeout(r,10));}throw Error('Timed out');};
       const originalFetch=window.fetch.bind(window), requests=[],pvs1Requests=[], records=new Map();let stale=false,automaticPayload,provisionalCase=false;

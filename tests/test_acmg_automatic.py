@@ -8,11 +8,13 @@ import pytest
 from fastapi import HTTPException
 
 from helper_next.api import acmg_calculator as api
+from helper_next.core import acmg_evaluation, acmg_molecular_impact
 from helper_next.core import acmg_classification as scoring
 from helper_next.core import acmg_classification_store as saved
 from helper_next.core import acmg_pvs1_store as pvs1_saved
 from helper_next.core import acmg_automatic_store as automatic_saved
 from helper_next.core.acmg_digest import digest
+from pvs1.calculator import LEGACY_REGION_REASON
 from test_pvs1_calculator import sample_fixture
 from test_pvs1_store import indexed
 
@@ -55,8 +57,8 @@ def automatic(indexed, monkeypatch):
         return dict(transcripts=[], warnings=[], release_verified=True)
 
     monkeypatch.setattr(api.acmg_context, "build", catalog)
-    monkeypatch.setattr(api, "prepare_pvs1_input", prepare)
-    monkeypatch.setattr(api, "analyze_transcripts", molecular)
+    monkeypatch.setattr(acmg_evaluation, "prepare_pvs1_input", prepare)
+    monkeypatch.setattr(acmg_molecular_impact, "analyze_transcripts", molecular)
     yield dict(run_dir=run_dir, database=database, payload=payload, detail=detail, diseases=diseases,
                builds=builds, analyses=analyses, evaluations=evaluations)
     pvs1_saved._pending.clear()
@@ -81,12 +83,12 @@ def test_one_batch_shares_main_product_and_persists_rebuildable_results(automati
 
 def test_multiple_lof_diseases_reuse_the_same_molecular_analysis(automatic, monkeypatch):
     case = automatic
-    prepare = api.prepare_pvs1_input
+    prepare = acmg_evaluation.prepare_pvs1_input
     def both_lof(detail, annotation, choice):
         sample, origin, warnings, assessment = prepare(detail, annotation, choice)
         sample.disease_context["molecular_mechanism"] = "LoF"
         return sample, origin, warnings, assessment
-    monkeypatch.setattr(api, "prepare_pvs1_input", both_lof)
+    monkeypatch.setattr(acmg_evaluation, "prepare_pvs1_input", both_lof)
     result = api.automatic_classification(case["payload"])
     assert len(case["analyses"]) == 1 and len(result["automatic"]) == 2
     assert all(row["assessment"]["total_points"] == 8 for row in result["automatic"])
@@ -119,7 +121,7 @@ def test_real_annotation_change_invalidates_automatic_results(automatic):
 def test_reopening_recomputes_only_the_automatic_result_with_the_old_region_message(automatic):
     case = automatic
     first, second = api.automatic_classification(case["payload"])["automatic"]
-    first["pvs1"]["reason"] = api.LEGACY_REGION_REASON
+    first["pvs1"]["reason"] = LEGACY_REGION_REASON
     with sqlite3.connect(pvs1_saved.path(case["run_dir"])) as db:
         db.execute("UPDATE automatic_classifications SET result_json=? WHERE identity_key=?",
                    (json.dumps(first), digest(first["identity"])["value"]))
@@ -128,7 +130,7 @@ def test_reopening_recomputes_only_the_automatic_result_with_the_old_region_mess
     refreshed = api.automatic_classification(case["payload"])["automatic"]
 
     assert len(case["evaluations"]) == 1
-    assert refreshed[0]["pvs1"]["reason"] != api.LEGACY_REGION_REASON
+    assert refreshed[0]["pvs1"]["reason"] != LEGACY_REGION_REASON
     assert refreshed[1]["pvs1"] == second["pvs1"]
 
 
@@ -160,12 +162,12 @@ def test_parallel_requests_evaluate_the_same_allele_once(automatic, monkeypatch)
     from threading import Event
     case = automatic
     entered, second_started, release = Event(), Event(), Event()
-    original = api.prepare_pvs1_input
+    original = acmg_evaluation.prepare_pvs1_input
     def prepare(*args):
         entered.set()
         assert release.wait(3)
         return original(*args)
-    monkeypatch.setattr(api, "prepare_pvs1_input", prepare)
+    monkeypatch.setattr(acmg_evaluation, "prepare_pvs1_input", prepare)
     def second():
         second_started.set()
         return api.automatic_classification(case["payload"])
@@ -184,7 +186,9 @@ def test_run_preparation_exposes_automatic_classes_before_opening_details(automa
     case = automatic
     state, checkpoints = {}, []
     record = dict(id=case["payload"]["run_id"], run_dir=str(case["run_dir"]))
-    automatic_saved.prepare_run(case["database"], record, api.automatic_classification, state,
+    entry = dict(database=case["database"], record=record)
+    automatic_saved.prepare_run(case["database"], record,
+                                lambda payload: acmg_evaluation.prepare_automatic_classification(payload, entry), state,
                                 lambda: checkpoints.append(copy.deepcopy(state)), lambda: False)
     assert state["status"] == "complete" and state["attempted"] == state["total"] == 1
     assert checkpoints[-1]["status"] == "complete"
@@ -206,8 +210,8 @@ def test_background_preparation_reuses_entry_and_defers_save_tickets_until_brows
     with monkeypatch.context() as patch:
         patch.setattr(api, "_entry", lambda *a: pytest.fail("Run entry must be reused"))
         patch.setattr(pvs1_saved, "remember", lambda *a: pytest.fail("Background work must not allocate UI tickets"))
-        patch.setattr(api, "PopulationReader", lambda *a: pytest.fail("Prepared tables apply current population evidence"))
-        result = api.prepare_automatic_classification(case["payload"], entry)
+        patch.setattr(acmg_evaluation, "PopulationReader", lambda *a: pytest.fail("Prepared tables apply current population evidence"))
+        result = acmg_evaluation.prepare_automatic_classification(case["payload"], entry)
     assert result == {"automatic": []}
     assert not pvs1_saved._pending
     assert len(case["analyses"]) == 1 and len(case["evaluations"]) == 2
@@ -216,6 +220,21 @@ def test_background_preparation_reuses_entry_and_defers_save_tickets_until_brows
     assert not case["analyses"] and not case["evaluations"]
     token = response["automatic"][0]["assessment"]["criteria"][0]["pvs1_evaluation_id"]
     assert pvs1_saved.pending(token, case["run_dir"])["snapshot"]["result"]["applied_strength"] == "VERY_STRONG"
+
+
+def test_missing_index_keeps_http_conflict_and_background_error(tmp_path, monkeypatch):
+    database = tmp_path / "missing.sqlite"
+    entry = dict(database=database, record=dict(run_dir=str(tmp_path)))
+    payload = dict(run_id="synthetic", sample_id=1, variant_id=1)
+    monkeypatch.setattr(api, "_entry", lambda _: entry)
+
+    with pytest.raises(HTTPException) as error:
+        api.automatic_classification(payload)
+    assert error.value.status_code == 409
+    assert error.value.detail == "Variant index is not available for this run"
+    with pytest.raises(FileNotFoundError, match=error.value.detail):
+        acmg_evaluation.prepare_automatic_classification(payload, entry)
+    assert not database.exists()
 
 
 @pytest.mark.parametrize("canonical,impact,release,expected", [(0, "HIGH", 1, 7), (1, "LOW", 1, 7),
@@ -276,7 +295,7 @@ def test_automatic_provenance_is_verified_saved_and_reusable_after_ticket_expiry
 
 def test_provisional_pvs1_counts_and_keeps_review_warning_after_save(automatic, monkeypatch):
     case = automatic
-    prepare = api.prepare_pvs1_input
+    prepare = acmg_evaluation.prepare_pvs1_input
 
     def start_loss(detail, annotation, choice):
         sample, origin, warnings, assessment = prepare(detail, annotation, choice)
@@ -284,7 +303,7 @@ def test_provisional_pvs1_counts_and_keeps_review_warning_after_save(automatic, 
         sample.molecular_effect = None
         return sample, origin, warnings, assessment
 
-    monkeypatch.setattr(api, "prepare_pvs1_input", start_loss)
+    monkeypatch.setattr(acmg_evaluation, "prepare_pvs1_input", start_loss)
     result = api.automatic_classification(case["payload"])
     row, other_context = result["automatic"]
     assert row["pvs1"]["status"] == "REQUIRES_REVIEW" and row["pvs1"]["applied_strength"] == "SUPPORTING"
@@ -310,11 +329,11 @@ def test_automatic_reuses_saved_pvs1_and_respects_manual_strength(automatic, mon
     selection = {**case["payload"], "context_id": choice["id"], "interpretation_context": choice["context"]}
     run_dir, identity, signature = api._saved_selection(selection, choice=choice)
     sample = sample_fixture()
-    result = api.calculate_pvs1(sample)
-    result, override = api._strength_override(result, strength)
+    result = acmg_evaluation.calculate_pvs1(sample)
+    result, override = acmg_evaluation._strength_override(result, strength)
     snapshot = pvs1_saved.compact_snapshot(dict(input=asdict(sample), result=asdict(result), strength_override=override))
     pvs1_saved.save(run_dir, identity, signature, snapshot)
-    monkeypatch.setattr(api, "analyze_transcripts", lambda *a, **k: pytest.fail("Saved PVS1 should be reused; other context is GoF"))
+    monkeypatch.setattr(acmg_molecular_impact, "analyze_transcripts", lambda *a, **k: pytest.fail("Saved PVS1 should be reused; other context is GoF"))
     automatic_result = api.automatic_classification(case["payload"])
     row = next(item for item in automatic_result["automatic"] if item["identity"]["disease"] == "MONDO:1")
     assert row["assessment"]["total_points"] == points
@@ -330,7 +349,7 @@ def test_failed_reference_is_attempted_once_for_all_contexts(automatic, monkeypa
     calls = []
     def fail(*a, **k):
         calls.append(1); raise ValueError("Reference unavailable")
-    monkeypatch.setattr(api, "analyze_transcripts", fail)
+    monkeypatch.setattr(acmg_molecular_impact, "analyze_transcripts", fail)
     result = api.automatic_classification(case["payload"])
     assert len(calls) == 1
     assert result["automatic"][0]["error"] == "Reference unavailable" and result["automatic"][0]["assessment"]["requires_review"]
@@ -340,7 +359,7 @@ def test_failed_reference_is_attempted_once_for_all_contexts(automatic, monkeypa
 def test_missense_without_splice_predictions_avoids_reference_analysis(automatic, monkeypatch):
     case = automatic
     case["detail"]["annotations"][0]["consequence"] = "missense_variant"
-    monkeypatch.setattr(api, "analyze_transcripts", lambda *a, **k: pytest.fail("No product analysis for missense"))
+    monkeypatch.setattr(acmg_molecular_impact, "analyze_transcripts", lambda *a, **k: pytest.fail("No product analysis for missense"))
     api.automatic_classification(case["payload"])
 
 

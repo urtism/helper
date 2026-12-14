@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pytest
 
+from helper_next.core import acmg_molecular_impact
 from helper_next.core.acmg_splice import splice_impact
 from helper_next.core.acmg_splice_prediction import FIELDS, spliceai_prediction
 from helper_next.core.acmg_transcripts import complement, mrna_to_genomic
@@ -299,7 +300,7 @@ def test_api_transfers_indexed_predictions_without_changing_the_annotation(tmp_p
     monkeypatch.setattr(api, "_selected_annotation", lambda _: (detail, selected))
     monkeypatch.setattr(api, "_entry", lambda _: {"record": record})
     monkeypatch.setenv("HELPER_VEP_CACHE", str(tmp_path / "absent"))
-    monkeypatch.setattr(api, "analyze_transcripts", lambda d, a, **kw: analyze_transcripts(d, a, manager, **kw))
+    monkeypatch.setattr(acmg_molecular_impact, "analyze_transcripts", lambda d, a, **kw: analyze_transcripts(d, a, manager, **kw))
     response = api.evaluate_pvs1({"run_id": "synthetic"})
     product, = response["input"]["molecular_effect"]["products"]
     assert product["event_type"] == "CRYPTIC_SITE" and product["basis"] == "PREDICTED"

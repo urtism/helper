@@ -8,6 +8,7 @@ import pytest
 from fastapi import HTTPException
 
 from helper_next.api import acmg_calculator as api
+from helper_next.core import acmg_evaluation, acmg_molecular_impact
 from helper_next.core import acmg_population_preferences as preferences
 from helper_next.core import acmg_population_rules as rules
 from helper_next.core import acmg_population as population
@@ -170,9 +171,9 @@ def preferences_api(selected, monkeypatch):
     def cached(self, chosen, attached=None, fetch=False):
         assert fetch is False
         return copy.deepcopy(data)
-    monkeypatch.setattr(api.SourceManager, "population", cached)
-    monkeypatch.setattr(api, "calculate_pvs1", lambda *a, **k: pytest.fail("No molecular analysis"))
-    monkeypatch.setattr(api, "analyze_transcripts", lambda *a, **k: pytest.fail("No reference analysis"))
+    monkeypatch.setattr(acmg_evaluation.SourceManager, "population", cached)
+    monkeypatch.setattr(acmg_evaluation, "calculate_pvs1", lambda *a, **k: pytest.fail("No molecular analysis"))
+    monkeypatch.setattr(acmg_molecular_impact, "analyze_transcripts", lambda *a, **k: pytest.fail("No reference analysis"))
     return payload
 
 

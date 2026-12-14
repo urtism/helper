@@ -6,6 +6,7 @@ from dataclasses import asdict
 
 import pytest
 
+from helper_next.core import acmg_evaluation, acmg_molecular_impact
 from pvs1.calculator import calculate_pvs1
 from pvs1.models import PVS1Input
 
@@ -225,7 +226,7 @@ def test_gene_level_inference_does_not_supply_a_missing_disease_association():
 @pytest.mark.parametrize("strength", ["VERY_STRONG", "STRONG", "MODERATE", "SUPPORTING", "NONE"])
 @pytest.mark.parametrize("state", ["ACTIVE", "UNKNOWN", "DISPUTED", "GoF"])
 def test_manual_strength_preserves_the_automatic_assessment(strength, state):
-    from helper_next.api.acmg_calculator import _strength_override
+    from helper_next.core.acmg_evaluation import _strength_override
     sample = sample_fixture()
     if state in {"UNKNOWN", "DISPUTED"}:
         sample.disease_context["confidence"] = state
@@ -468,7 +469,7 @@ def test_local_g2p_association_mechanism_and_sources_reach_new_calculator(local_
     detail = detail_fixture()
     detail["annotations"][0]["consequence"] = "splice_donor_variant"
     choice = api.acmg_context.build(detail)["annotations"][0]["contexts"][0]
-    sample, _, _, _ = api.prepare_pvs1_input(detail, detail["annotations"][0], choice)
+    sample, _, _, _ = acmg_evaluation.prepare_pvs1_input(detail, detail["annotations"][0], choice)
     assert sample.disease_context["inheritance"] == "AUTOSOMAL_RECESSIVE"
     assert sample.disease_context["molecular_mechanism"] == "LoF"
     assert sample.disease_context["confidence"] == "DEFINITIVE"
@@ -492,7 +493,7 @@ def test_g2p_only_association_and_inheritance_are_selectable(local_g2p):
     choice = catalog["annotations"][0]["contexts"][0]
     assert choice["context"]["gene"]["identifier"] == "HGNC:999999"
     assert choice["context"]["inheritance_modes"] == ["AUTOSOMAL_RECESSIVE"]
-    sample, _, _, _ = api.prepare_pvs1_input(detail, detail["annotations"][0], choice)
+    sample, _, _, _ = acmg_evaluation.prepare_pvs1_input(detail, detail["annotations"][0], choice)
     assert sample.disease_context["molecular_mechanism"] == "LoF"
     assert local_g2p == before
 
@@ -504,8 +505,8 @@ def test_inferred_mechanism_does_not_overwrite_selected_association(local_g2p, m
     mechanism = dict(molecular_mechanism="LoF", confidence="INFERRED", scope="GENE_LEVEL",
                      source_refs={key: ["synthetic:ClinGen HI=3"]
                                   for key in ("molecular_mechanism", "confidence", "scope")})
-    monkeypatch.setattr(api, "resolve_pvs1_mechanism", lambda choice: (copy.deepcopy(mechanism), {}, []))
-    sample, *_ = api.prepare_pvs1_input(detail, detail["annotations"][0], choice)
+    monkeypatch.setattr(acmg_evaluation, "resolve_pvs1_mechanism", lambda choice: (copy.deepcopy(mechanism), {}, []))
+    sample, *_ = acmg_evaluation.prepare_pvs1_input(detail, detail["annotations"][0], choice)
     context = sample.disease_context
     assert context["scope"] == "DISEASE_SPECIFIC" and context["mechanism_scope"] == "GENE_LEVEL"
     assert context["source_refs"]["scope"][0].startswith("HELPER association")
@@ -530,7 +531,7 @@ def test_g2p_unqualified_or_different_scope_is_not_imported(local_g2p, change):
     detail["annotations"][0]["metadata"]["fields"]["HGNC_ID"] = "999999"
     choices = api.acmg_context.build(detail)["annotations"][0]["contexts"]
     choice = next(c for c in choices if c["context"]["disease"]["identifier"] == "MONDO:9999999")
-    sample, _, _, _ = api.prepare_pvs1_input(detail, detail["annotations"][0], choice)
+    sample, _, _, _ = acmg_evaluation.prepare_pvs1_input(detail, detail["annotations"][0], choice)
     assert sample.disease_context["molecular_mechanism"] == "UNKNOWN"
     assert not sample.disease_context.get("source_refs", {}).get("molecular_mechanism")
 
@@ -541,7 +542,7 @@ def test_unidentified_g2p_disease_is_not_matched_by_name(local_g2p):
     detail = detail_fixture()
     choices = api.acmg_context.build(detail)["annotations"][0]["contexts"]
     assert len(choices) == 1
-    sample, _, warnings, _ = api.prepare_pvs1_input(detail, detail["annotations"][0], choices[0])
+    sample, _, warnings, _ = acmg_evaluation.prepare_pvs1_input(detail, detail["annotations"][0], choices[0])
     assert sample.disease_context["molecular_mechanism"] == "UNKNOWN"
     assert any("G2P-SYNTHETIC" in warning and "identificativo di malattia" in warning for warning in warnings)
     local_g2p["associations"] = []
@@ -554,7 +555,7 @@ def test_conflicting_g2p_mechanisms_are_retained_without_definitive_result(local
     local_g2p["g2p_records"].append(opposite)
     detail = detail_fixture()
     choice = api.acmg_context.build(detail)["annotations"][0]["contexts"][0]
-    sample, _, _, _ = api.prepare_pvs1_input(detail, detail["annotations"][0], choice)
+    sample, _, _, _ = acmg_evaluation.prepare_pvs1_input(detail, detail["annotations"][0], choice)
     assert sample.disease_context["confidence"] == "DISPUTED"
     assert sample.disease_context["molecular_mechanism"] == "UNKNOWN"
     assert len(sample.disease_context["source_refs"]["molecular_mechanism"]) == 2
@@ -579,11 +580,10 @@ def test_route_rebuilds_and_imports_selected_local_g2p_context(local_g2p, monkey
 
 
 def test_input_adapter_does_not_infer_a_product_from_numerical_hgvs(monkeypatch):
-    from helper_next.api import acmg_calculator as api
     from helper_next.core.acmg_transcripts import TranscriptReferenceProvider
     monkeypatch.setattr(TranscriptReferenceProvider, "get", lambda *args, **kwargs: pytest.fail("Input adaptation must not acquire references"))
     detail = detail_fixture()
-    sample, origin, _, _ = api.prepare_pvs1_input(detail, detail["annotations"][0])
+    sample, origin, _, _ = acmg_evaluation.prepare_pvs1_input(detail, detail["annotations"][0])
     assert origin == "ANNOTATION_ONLY" and sample.molecular_effect is None
     assert sample.transcript["accession"] == TX
     assert calculate_pvs1(sample).status == "NOT_EVALUABLE"
@@ -604,7 +604,7 @@ def test_stored_molecular_input_uses_the_selected_mechanism_without_mutation(loc
     monkeypatch.setattr(api, "_entry", lambda _: {})
     monkeypatch.setattr(api, "_entry_database", lambda _: "synthetic")
     monkeypatch.setattr(api.query, "variant_detail", lambda *args: detail)
-    monkeypatch.setattr(api, "analyze_transcripts", lambda *args, **kwargs: pytest.fail("Stored RNA must not be reconstructed"))
+    monkeypatch.setattr(acmg_molecular_impact, "analyze_transcripts", lambda *args, **kwargs: pytest.fail("Stored RNA must not be reconstructed"))
     response = api.evaluate_pvs1(dict(run_id="synthetic", sample_id=1, variant_id=1, annotation_id=7,
                                       transcript=TX, context_id=choice["id"]))
     assert response["result"]["status"] == "REQUIRES_REVIEW"
@@ -665,12 +665,12 @@ def test_http_route_calls_new_calculator_and_binds_existing_allele_transcript(mo
     monkeypatch.setattr(api, "_entry", lambda identifier: {})
     monkeypatch.setattr(api, "_entry_database", lambda entry: "synthetic-index")
     monkeypatch.setattr(api.query, "variant_detail", lambda *args: detail)
-    monkeypatch.setattr(api, "analyze_transcripts", lambda *args, **kwargs: pytest.fail("Existing PVS1 input must not fetch reference"))
+    monkeypatch.setattr(acmg_molecular_impact, "analyze_transcripts", lambda *args, **kwargs: pytest.fail("Existing PVS1 input must not fetch reference"))
     app = FastAPI()
     app.include_router(api.router)
     payload = dict(run_id="synthetic", sample_id=1, variant_id=1, annotation_id=7, transcript=TX)
     assert any(route.path == "/api/acmg-calculator/pvs1" and "POST" in route.methods for route in app.routes)
-    with patch.object(api, "calculate_pvs1", wraps=calculate_pvs1) as calculator:
+    with patch.object(acmg_evaluation, "calculate_pvs1", wraps=calculate_pvs1) as calculator:
         response = api.evaluate_pvs1(payload)
         calculator.assert_called_once()
     assert response["result"]["status"] == "ACTIVE"

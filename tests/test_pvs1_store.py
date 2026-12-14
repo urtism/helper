@@ -7,7 +7,9 @@ import pytest
 from fastapi import HTTPException
 
 from helper_next.api import acmg_calculator as api
+from helper_next.core import acmg_evaluation, acmg_molecular_impact
 from helper_next.core import acmg_pvs1_store as saved
+from helper_next.core.acmg_digest import digest
 from helper_variants import store
 from pvs1.calculator import calculate_pvs1
 from test_pvs1_calculator import sample_fixture
@@ -133,8 +135,12 @@ def test_api_saves_the_evaluated_result_without_new_analysis(indexed, monkeypatc
     run_dir, _, payload = indexed
     response = api.evaluate_pvs1({**payload, "strength_override": "SUPPORTING"})
     assert "evaluation_id" in response and not saved.path(run_dir).exists()
-    for method in ("analyze_transcripts", "calculate_pvs1", "resolve_pvs1_mechanism"):
-        monkeypatch.setattr(api, method, lambda *args, **kwargs: pytest.fail("Persistence must not recalculate"))
+    def fail(*args, **kwargs):
+        pytest.fail("Persistence must not recalculate")
+
+    monkeypatch.setattr(acmg_molecular_impact, "analyze_transcripts", fail)
+    monkeypatch.setattr(acmg_evaluation, "calculate_pvs1", fail)
+    monkeypatch.setattr(acmg_evaluation, "resolve_pvs1_mechanism", fail)
     assert api.saved_evaluation(payload)["saved"] is None
     record = api.save_evaluation(dict(run_id="run", evaluation_id=response["evaluation_id"], note="Synthetic review"))["saved"]
     assert record["snapshot"]["result"]["applied_strength"] == "SUPPORTING"
@@ -163,7 +169,7 @@ def test_context_lookup_does_not_reload_public_associations(indexed, monkeypatch
     run_dir, _, payload = indexed
     context = dict(gene=dict(identifier="HGNC:1"), disease=dict(identifier="MONDO:1"),
                    inheritance_modes=["AUTOSOMAL_DOMINANT"])
-    context_id = "context-" + api.digest(dict(annotation_id=7, gene="HGNC:1", disease="MONDO:1"))["value"][:24]
+    context_id = "context-" + digest(dict(annotation_id=7, gene="HGNC:1", disease="MONDO:1"))["value"][:24]
     selection = {**payload, "context_id": context_id, "interpretation_context": context}
     monkeypatch.setattr(api.acmg_context, "build", lambda *args: pytest.fail("Lookup must not rebuild public associations"))
     _, identity, signature = api._saved_selection(selection)

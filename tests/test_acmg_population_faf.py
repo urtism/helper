@@ -6,6 +6,7 @@ import pytest
 from fastapi import HTTPException
 
 from helper_next.api import acmg_calculator as api
+from helper_next.core import acmg_evaluation, acmg_molecular_impact
 from helper_next.core import acmg_population as population
 from helper_next.core import acmg_population_rules as rules
 from helper_next.core import acmg_population_statistics as statistics
@@ -189,7 +190,7 @@ def test_automatic_view_uses_reconstructed_faf_without_fetching_or_writing(monke
     def cached(self, identity, attached=None, fetch=False):
         assert fetch is False
         return data
-    monkeypatch.setattr(api.SourceManager, "population", cached)
+    monkeypatch.setattr(acmg_evaluation.SourceManager, "population", cached)
     result = PopulationReader().apply(dict(identity=identity(), assessment=combine([])))
     assert result["assessment"]["criteria"][0]["code"] == "BA1"
     assert result["population"]["results"][0]["faf_source"] == "RECONSTRUCTED"
@@ -201,9 +202,9 @@ def test_reconstructed_faf_save_reload_and_change_to_official_is_audited(selecte
     source["gnomad_releases"] = ["4.1.1"]
     source["criteria"]["BS1"]["threshold"] = .0001
     monkeypatch.setattr(rules, "select", lambda identity: copy.deepcopy(source))
-    monkeypatch.setattr(api.SourceManager, "population", lambda *a, **k: copy.deepcopy(data))
-    monkeypatch.setattr(api, "calculate_pvs1", lambda *a, **k: pytest.fail("No molecular analysis"))
-    monkeypatch.setattr(api, "analyze_transcripts", lambda *a, **k: pytest.fail("No reference analysis"))
+    monkeypatch.setattr(acmg_evaluation.SourceManager, "population", lambda *a, **k: copy.deepcopy(data))
+    monkeypatch.setattr(acmg_evaluation, "calculate_pvs1", lambda *a, **k: pytest.fail("No molecular analysis"))
+    monkeypatch.setattr(acmg_molecular_impact, "analyze_transcripts", lambda *a, **k: pytest.fail("No reference analysis"))
     result = api.evaluate_population(payload)
     assert result["criteria"][0]["code"] == "BS1"
     compact = api.evaluate_population({**payload, "include_evidence": False})

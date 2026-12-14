@@ -8,6 +8,7 @@ import pytest
 from fastapi import HTTPException
 
 from helper_next.api import acmg_calculator as api
+from helper_next.core import acmg_evaluation, acmg_molecular_impact
 from helper_next.core import acmg_population as population
 from helper_next.core import acmg_population_rules as rules
 from helper_next.core.acmg_digest import digest
@@ -193,8 +194,8 @@ def test_automatic_views_share_one_cached_allele_across_hcm_and_dcm(monkeypatch)
         assert fetch is False
         reads.append(identity)
         return data
-    monkeypatch.setattr(api.SourceManager, "population", cached)
-    monkeypatch.setattr(api, "calculate_pvs1", lambda *a, **k: pytest.fail("No molecular analysis"))
+    monkeypatch.setattr(acmg_evaluation.SourceManager, "population", cached)
+    monkeypatch.setattr(acmg_evaluation, "calculate_pvs1", lambda *a, **k: pytest.fail("No molecular analysis"))
     reader = PopulationReader()
     for disease in ("MONDO:0005045", "MONDO:0005021"):
         result = reader.apply(dict(identity={**identity(), "disease": disease}, assessment=combine([])))
@@ -255,9 +256,9 @@ def test_myh7_public_pm2_can_be_saved_reloaded_and_invalidated_without_pvs1(sele
         assert not fetch
         assert identity["gene"] == "HGNC:7577" and identity["position"] == 23429278
         return copy.deepcopy(case["packet"])
-    monkeypatch.setattr(api.SourceManager, "population", cached)
-    monkeypatch.setattr(api, "calculate_pvs1", lambda *a, **k: pytest.fail("No PVS1 recalculation"))
-    monkeypatch.setattr(api, "analyze_transcripts", lambda *a, **k: pytest.fail("No reference analysis"))
+    monkeypatch.setattr(acmg_evaluation.SourceManager, "population", cached)
+    monkeypatch.setattr(acmg_evaluation, "calculate_pvs1", lambda *a, **k: pytest.fail("No PVS1 recalculation"))
+    monkeypatch.setattr(acmg_molecular_impact, "analyze_transcripts", lambda *a, **k: pytest.fail("No reference analysis"))
     evaluated = api.evaluate_population(payload)
     assert evaluated["criteria"][0]["code"] == "PM2"
     request = {**payload, "criteria": evaluated["criteria"], "signature": api.load_classification(payload)["signature"]}

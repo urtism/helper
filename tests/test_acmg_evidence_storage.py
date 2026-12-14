@@ -153,13 +153,13 @@ def test_export_and_restore_retains_audit_without_patient_identifiers(tmp_path, 
 
 
 def test_compact_view_marks_unavailable_archive_for_review(tmp_path):
-    from helper_next.api.acmg_calculator import _population_needs_review
+    from helper_next.core.acmg_evaluation import population_needs_review
     clinical_identity = context()
     store.save(tmp_path, clinical_identity, "signature", assessment(clinical_identity))
     compact = store.latest(tmp_path, clinical_identity, resolve_evidence=False)
     assert objects.available(objects.references(compact["assessment"]))
     objects.path().rename(tmp_path / "offline.sqlite")
-    assert _population_needs_review(compact, clinical_identity)
+    assert population_needs_review(compact, clinical_identity)
 
 
 def test_cache_is_bounded_and_object_reads_are_private_copies(monkeypatch):

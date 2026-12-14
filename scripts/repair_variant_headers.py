@@ -22,8 +22,8 @@ def backup(source, target):
 
 def recalculate(database, output, record):
     from helper_next.core import acmg_automatic_store
-    from helper_next.api.acmg_calculator import prepare_automatic_classification
     from helper_next.api.variants import prepare_run_sample_tables
+    from helper_next.core.acmg_evaluation import prepare_automatic_classification
     from helper_variants import run_evidence
     state = run_evidence._read(database)
     state.update(status="running", phase="ACMG", updated_at=datetime.now(timezone.utc).isoformat())

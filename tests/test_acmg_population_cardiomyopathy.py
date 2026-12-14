@@ -6,7 +6,7 @@ import copy
 
 import pytest
 
-from helper_next.api import acmg_calculator as api
+from helper_next.core import acmg_evaluation
 from helper_next.core import acmg_population as population
 from helper_next.core import acmg_population_rules as rules
 from helper_next.core.acmg_classification import combine
@@ -164,8 +164,8 @@ def test_automatic_views_reuse_one_cached_allele_across_all_eight_contexts(monke
         assert fetch is False
         calls.append(copy.deepcopy(identity))
         return data
-    monkeypatch.setattr(api.SourceManager, "population", cached)
-    monkeypatch.setattr(api, "calculate_pvs1", lambda *a, **k: pytest.fail("No PVS1 rerun"))
+    monkeypatch.setattr(acmg_evaluation.SourceManager, "population", cached)
+    monkeypatch.setattr(acmg_evaluation, "calculate_pvs1", lambda *a, **k: pytest.fail("No PVS1 rerun"))
     reader = PopulationReader()
     for case in CASES:
         result = reader.apply(dict(identity=chosen(case), assessment=combine([])))

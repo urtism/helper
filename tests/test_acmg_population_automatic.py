@@ -6,6 +6,7 @@ import pytest
 from fastapi import HTTPException
 
 from helper_next.api import acmg_calculator as api
+from helper_next.core import acmg_evaluation
 from helper_next.core import acmg_automatic_store as automatic_saved
 from helper_next.core import acmg_classification_store as worksheets
 from helper_next.core.acmg_population_automatic import PopulationReader
@@ -23,7 +24,7 @@ def frequencies(automatic, monkeypatch):
         reads.append(identity.copy())
         return copy.deepcopy(data)
 
-    monkeypatch.setattr(api.SourceManager, "population", cached)
+    monkeypatch.setattr(acmg_evaluation.SourceManager, "population", cached)
     monkeypatch.setattr(api.acmg_population_rules, "select", lambda identity: (
         copy.deepcopy(policy) if identity["disease"] == policy["disease"] else None))
     return automatic, policy, data, reads
@@ -186,7 +187,7 @@ def test_population_still_evaluates_when_molecular_analysis_fails(frequencies, m
     def failed(*args):
         raise ValueError("Molecular reference unavailable")
 
-    monkeypatch.setattr(api, "prepare_pvs1_input", failed)
+    monkeypatch.setattr(acmg_evaluation, "prepare_pvs1_input", failed)
     result = by_disease(api.automatic_classification(case["payload"]))["MONDO:2"]
     assert result["error"] == "Molecular reference unavailable"
     assert result["assessment"]["classification"] == "BENIGN" and result["assessment"]["requires_review"]

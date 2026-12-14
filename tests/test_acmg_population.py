@@ -6,6 +6,7 @@ import pytest
 from fastapi import HTTPException
 
 from helper_next.api import acmg_calculator as api
+from helper_next.core import acmg_evaluation, acmg_molecular_impact
 from helper_next.core import acmg_population as population
 from helper_next.core import acmg_population_rules as registry
 from helper_next.core import acmg_classification as scoring
@@ -228,9 +229,9 @@ def population_api(selected, monkeypatch):
     def cached(self, identity, attached=None, fetch=False):
         calls.append(fetch)
         return copy.deepcopy(data)
-    monkeypatch.setattr(api.SourceManager, "population", cached)
-    monkeypatch.setattr(api, "calculate_pvs1", lambda *a, **k: pytest.fail("No PVS1 calculation"))
-    monkeypatch.setattr(api, "analyze_transcripts", lambda *a, **k: pytest.fail("No sequence analysis"))
+    monkeypatch.setattr(acmg_evaluation.SourceManager, "population", cached)
+    monkeypatch.setattr(acmg_evaluation, "calculate_pvs1", lambda *a, **k: pytest.fail("No PVS1 calculation"))
+    monkeypatch.setattr(acmg_molecular_impact, "analyze_transcripts", lambda *a, **k: pytest.fail("No sequence analysis"))
     return payload, source, data, calls
 
 
