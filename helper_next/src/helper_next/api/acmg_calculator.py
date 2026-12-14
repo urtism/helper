@@ -157,15 +157,9 @@ def load_classification(payload: dict = Body(...)):
     try:
         run_dir, identity, signature, splice = _classification_selection(payload)
         record = saved_classification.latest(run_dir, identity, resolve_evidence=payload.get("include_evidence") is not False)
-        pvs1 = acmg_evaluation.classification_pvs1(run_dir, identity, signature)
-        stale = bool(record and (record["signature"] != signature or record["assessment"].get("version") != classification.VERSION))
-        imported = next((row for row in record["assessment"]["criteria"] if row.get("origin") == "PVS1_SAVED"), None) if record else None
-        stale = stale or bool(imported and (not pvs1 or pvs1["needs_review"] or imported["pvs1_revision"] != pvs1["revision"]))
-        if record and record["assessment"].get("automatic_pvs1"):
-            stale = stale or saved_pvs1.needs_review(dict(signature=record["signature"], snapshot=record["assessment"]["automatic_pvs1"]), signature)
-        if record:
-            stale = stale or acmg_evaluation.population_needs_review(record, identity)
-        return dict(saved=record, needs_review=stale, catalog=classification.catalog(), pvs1=pvs1, splice=splice,
+        context = acmg_evaluation.WorksheetContext(run_dir, identity, signature)
+        stale = acmg_evaluation.worksheet_needs_review(context, record)
+        return dict(saved=record, needs_review=stale, catalog=classification.catalog(), pvs1=context.pvs1, splice=splice,
                     signature=signature, model=classification.MODEL, source_url=classification.SOURCE, pm2_source_url=classification.PM2_SOURCE,
                     population_policy=acmg_population_rules.policy_summary(identity))
     except (KeyError, ValueError, TypeError) as exc:
@@ -196,39 +190,7 @@ def save_classification(payload: dict = Body(...)):
         if payload.get("signature") != signature:
             raise ValueError("Dati aggiornati: riapri la scheda prima di salvare")
         assessment = classification.combine(payload.get("criteria", []), splice=splice)
-        population = None
-        for row in assessment["criteria"]:
-            if row["origin"] == "PVS1_SAVED":
-                pvs1 = acmg_evaluation.classification_pvs1(run_dir, identity, signature)
-                if not pvs1 or pvs1["needs_review"] or pvs1["revision"] != row["pvs1_revision"] or pvs1["strength"] != row["strength"]:
-                    raise ValueError("Il PVS1 importato è cambiato: riapri la scheda e controlla il criterio")
-                acmg_evaluation.flag_applied_pvs1_review(assessment, pvs1)
-            elif row["origin"] == "PVS1_AUTO":
-                try:
-                    evidence = saved_pvs1.pending(row["pvs1_evaluation_id"], run_dir)
-                except ValueError:
-                    previous = saved_classification.latest(run_dir, identity)
-                    previous_row = next((item for item in (previous or {}).get("assessment", {}).get("criteria", [])
-                                         if all(item.get(key) == row.get(key) for key in ("code", "strength", "origin", "pvs1_evaluation_id"))), None)
-                    if not previous_row or not previous["assessment"].get("automatic_pvs1"):
-                        raise ValueError("Valutazione automatica scaduta: ricarica la variante")
-                    evidence = dict(identity=previous["identity"], signature=previous["signature"], snapshot=previous["assessment"]["automatic_pvs1"])
-                if (evidence["identity"] != identity or saved_pvs1.needs_review(evidence, signature)
-                        or evidence["snapshot"]["result"].get("applied_strength") != row["strength"]):
-                    raise ValueError("Il PVS1 automatico è cambiato: ricarica la variante")
-                assessment["automatic_pvs1"] = evidence["snapshot"]
-                acmg_evaluation.flag_applied_pvs1_review(assessment, evidence["snapshot"]["result"])
-            elif row["origin"] == "POPULATION_EVALUATED":
-                if population is None:
-                    population = acmg_evaluation.population_evaluation(identity)
-                if not any(all(candidate.get(key) == row.get(key) for key in (
-                        "code", "strength", "origin", "population_evidence_id")) for candidate in population["criteria"]):
-                    raise ValueError("Le frequenze o le soglie sono cambiate: rivaluta i criteri prima di salvare")
-                assessment["population_evidence"] = population
-        if population:
-            conflicts = acmg_population.context_conflicts(population, assessment["criteria"])
-            if conflicts:
-                raise ValueError("; ".join(conflicts.values()))
+        acmg_evaluation.verify_worksheet(acmg_evaluation.WorksheetContext(run_dir, identity, signature), assessment)
         record = saved_classification.save(run_dir, identity, signature, assessment, payload.get("note", ""), payload.get("expected_revision", 0),
                                            resolve_evidence=payload.get("include_evidence") is not False)
         return dict(saved=record, needs_review=False)

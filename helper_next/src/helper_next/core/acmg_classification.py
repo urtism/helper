@@ -59,27 +59,14 @@ def normalize(criteria):
                 raise ValueError("Nota o fonte del criterio troppo lunga")
             row[name] = text.strip()
         origin = item.get("origin", "MANUAL")
-        allowed = {"MANUAL", "PVS1_SAVED", "PVS1_AUTO", "POPULATION_EVALUATED"}
-        if (not isinstance(origin, str) or origin not in allowed
-                or (origin.startswith("PVS1_") and code != "PVS1")
-                or (origin == "POPULATION_EVALUATED" and code not in {"BA1", "BS1", "PM2"})):
+        if not isinstance(origin, str):
             raise ValueError("Origine del criterio non valida")
         row["origin"] = origin
-        if origin == "PVS1_SAVED":
-            revision = item.get("pvs1_revision")
-            if type(revision) is not int or revision < 1:
-                raise ValueError("Revisione PVS1 non valida")
-            row["pvs1_revision"] = revision
-        if origin == "PVS1_AUTO":
-            token = item.get("pvs1_evaluation_id")
-            if not isinstance(token, str) or len(token) != 32 or any(char not in "0123456789abcdef" for char in token):
-                raise ValueError("Valutazione PVS1 automatica non valida")
-            row["pvs1_evaluation_id"] = token
-        if origin == "POPULATION_EVALUATED":
-            token = item.get("population_evidence_id")
-            if not isinstance(token, str) or len(token) != 64 or any(char not in "0123456789abcdef" for char in token):
-                raise ValueError("Valutazione delle frequenze non valida")
-            row["population_evidence_id"] = token
+        if origin != "MANUAL":
+            from helper_next.core.acmg_evaluation import criterion_origin
+
+            provenance = criterion_origin(code, origin)
+            row[provenance.reference] = provenance.normalize_reference(item.get(provenance.reference))
         result.append(row)
     return sorted(result, key=lambda row: list(_LABELS).index(row["code"]))
 

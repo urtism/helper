@@ -3,6 +3,7 @@ import json
 import sqlite3
 import uuid
 from dataclasses import asdict, dataclass, replace
+from functools import cached_property
 from typing import Callable, Optional
 
 from helper_next.core import acmg_automatic_store as automatic_store
@@ -97,14 +98,7 @@ def _evaluate_automatic(payload, database, record, *, interactive):
                     result["identity"] = identity
                     saved = saved_classification.latest(run_dir, identity, resolve_evidence=False)
                     if saved:
-                        stale = saved["signature"] != signature or saved["assessment"].get("version") != classification.VERSION
-                        snapshot = saved["assessment"].get("automatic_pvs1")
-                        stale = stale or bool(snapshot and saved_pvs1.needs_review(dict(signature=saved["signature"], snapshot=snapshot), signature))
-                        stale = stale or population_needs_review(saved, identity)
-                        imported = next((row for row in saved["assessment"]["criteria"] if row.get("origin") == "PVS1_SAVED"), None)
-                        if imported:
-                            pvs1 = classification_pvs1(run_dir, identity, signature)
-                            stale = stale or not pvs1 or pvs1["needs_review"] or pvs1["revision"] != imported["pvs1_revision"]
+                        stale = worksheet_needs_review(WorksheetContext(run_dir, identity, signature), saved)
                         for summary in items:
                             if summary["identity"] == identity:
                                 summary["needs_review"] = stale
@@ -198,19 +192,138 @@ def _combine_pvs1(result, criteria, evaluated, *, splice, manual=None):
 
 
 @dataclass(frozen=True)
+class WorksheetContext:
+    run_dir: str
+    identity: dict
+    signature: str
+
+    @cached_property
+    def pvs1(self):
+        return classification_pvs1(self.run_dir, self.identity, self.signature)
+
+
+@dataclass(frozen=True)
+class CriterionOrigin:
+    name: str
+    reference: str
+    reference_error: str
+    verify: Callable
+    hex_length: Optional[int] = None
+
+    def normalize_reference(self, value):
+        if self.hex_length is None:
+            valid = type(value) is int and value > 0
+        else:
+            valid = (isinstance(value, str) and len(value) == self.hex_length
+                     and all(char in "0123456789abcdef" for char in value))
+        if not valid:
+            raise ValueError(self.reference_error)
+        return value
+
+
+@dataclass(frozen=True)
 class AutomaticEvaluator:
     codes: tuple
     prepare: Optional[Callable] = None
     reader: Optional[Callable] = None
+    origins: tuple = ()
+    needs_review: Optional[Callable] = None
 
 
 def _population_reader(identities):
     return PopulationReader(identities).outcome
 
 
+def criterion_origin(code, origin):
+    for evaluator in AUTOMATIC_EVALUATORS:
+        if code in evaluator.codes:
+            for provenance in evaluator.origins:
+                if provenance.name == origin:
+                    return provenance
+    raise ValueError("Origine del criterio non valida")
+
+
+def verify_worksheet(context, assessment):
+    """Verify the provenance of each proposed criterion before storing a revision."""
+    for row in assessment["criteria"]:
+        if row["origin"] != "MANUAL":
+            criterion_origin(row["code"], row["origin"]).verify(context, row, assessment)
+
+
+def worksheet_needs_review(context, record):
+    if not record:
+        return False
+    if record["signature"] != context.signature or record["assessment"].get("version") != classification.VERSION:
+        return True
+    for row in record["assessment"]["criteria"]:
+        origin = row.get("origin", "MANUAL")
+        if origin != "MANUAL":
+            try:
+                criterion_origin(row["code"], origin)
+            except ValueError:
+                return True
+    return any(evaluator.needs_review(context, record) for evaluator in AUTOMATIC_EVALUATORS if evaluator.needs_review)
+
+
+def _verify_saved_pvs1(context, row, assessment):
+    pvs1 = context.pvs1
+    if not pvs1 or pvs1["needs_review"] or pvs1["revision"] != row["pvs1_revision"] or pvs1["strength"] != row["strength"]:
+        raise ValueError("Il PVS1 importato è cambiato: riapri la scheda e controlla il criterio")
+    flag_applied_pvs1_review(assessment, pvs1)
+
+
+def _verify_automatic_pvs1(context, row, assessment):
+    try:
+        evidence = saved_pvs1.pending(row["pvs1_evaluation_id"], context.run_dir)
+    except ValueError:
+        previous = saved_classification.latest(context.run_dir, context.identity, resolve_evidence=False)
+        previous_assessment = (previous or {}).get("assessment", {})
+        snapshot = previous_assessment.get("automatic_pvs1")
+        keys = ("code", "strength", "origin", "pvs1_evaluation_id")
+        if not snapshot or not any(all(item.get(key) == row.get(key) for key in keys) for item in previous_assessment["criteria"]):
+            raise ValueError("Valutazione automatica scaduta: ricarica la variante")
+        evidence = dict(identity=previous["identity"], signature=previous["signature"], snapshot=snapshot)
+    if (evidence["identity"] != context.identity or saved_pvs1.needs_review(evidence, context.signature)
+            or evidence["snapshot"]["result"].get("applied_strength") != row["strength"]):
+        raise ValueError("Il PVS1 automatico è cambiato: ricarica la variante")
+    assessment["automatic_pvs1"] = evidence["snapshot"]
+    flag_applied_pvs1_review(assessment, evidence["snapshot"]["result"])
+
+
+def _worksheet_pvs1_needs_review(context, record):
+    assessment = record["assessment"]
+    snapshot = assessment.get("automatic_pvs1")
+    if snapshot and saved_pvs1.needs_review(dict(signature=record["signature"], snapshot=snapshot), context.signature):
+        return True
+    imported = next((row for row in assessment["criteria"] if row.get("origin") == "PVS1_SAVED"), None)
+    if not imported:
+        return False
+    pvs1 = context.pvs1
+    return not pvs1 or pvs1["needs_review"] or pvs1["revision"] != imported["pvs1_revision"]
+
+
+def _verify_population(context, row, assessment):
+    evaluated = assessment.get("population_evidence")
+    if evaluated is None:
+        evaluated = population_evaluation(context.identity)
+    keys = ("code", "strength", "origin", "population_evidence_id")
+    if not any(all(candidate.get(key) == row.get(key) for key in keys) for candidate in evaluated["criteria"]):
+        raise ValueError("Le frequenze o le soglie sono cambiate: rivaluta i criteri prima di salvare")
+    conflicts = acmg_population.context_conflicts(evaluated, assessment["criteria"])
+    if conflicts:
+        raise ValueError("; ".join(conflicts.values()))
+    assessment["population_evidence"] = evaluated
+
+
 AUTOMATIC_EVALUATORS = (
-    AutomaticEvaluator(_PVS1_CODES, prepare=_prepare_pvs1),
-    AutomaticEvaluator(acmg_population_rules.CODES, reader=_population_reader),
+    AutomaticEvaluator(_PVS1_CODES, prepare=_prepare_pvs1, needs_review=_worksheet_pvs1_needs_review, origins=(
+        CriterionOrigin("PVS1_SAVED", "pvs1_revision", "Revisione PVS1 non valida", _verify_saved_pvs1),
+        CriterionOrigin("PVS1_AUTO", "pvs1_evaluation_id", "Valutazione PVS1 automatica non valida", _verify_automatic_pvs1, hex_length=32),
+    )),
+    AutomaticEvaluator(acmg_population_rules.CODES, reader=_population_reader,
+                       needs_review=lambda context, record: population_needs_review(record, context.identity), origins=(
+        CriterionOrigin("POPULATION_EVALUATED", "population_evidence_id", "Valutazione delle frequenze non valida", _verify_population, hex_length=64),
+    )),
 )
 
 

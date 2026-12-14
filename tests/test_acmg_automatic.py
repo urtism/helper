@@ -293,6 +293,76 @@ def test_automatic_provenance_is_verified_saved_and_reusable_after_ticket_expiry
     with pytest.raises(HTTPException): api.save_classification({**request, "signature": refreshed["signature"], "expected_revision": 2})
 
 
+def test_registered_origin_is_verified_saved_and_reopened(automatic, monkeypatch):
+    revision = 1
+
+    def evidence_id(identity):
+        return digest([identity, revision])["value"]
+
+    def reader(_identities):
+        def evaluate(identity):
+            criterion = dict(code="BS2", strength="STRONG", origin="SYNTHETIC_EVALUATED",
+                             synthetic_evidence_id=evidence_id(identity), source="Synthetic test")
+            return scoring.AutomaticOutcome([criterion] if identity["disease"] == "MONDO:1" else [], {})
+        return evaluate
+
+    def verify(context, row, assessment):
+        expected = evidence_id(context.identity)
+        if row["synthetic_evidence_id"] != expected or row["strength"] != "STRONG":
+            raise ValueError("Synthetic evidence changed")
+        assessment["synthetic_evidence"] = {"evidence_id": expected}
+
+    def needs_review(context, record):
+        archived = record["assessment"].get("synthetic_evidence")
+        return bool(archived and archived["evidence_id"] != evidence_id(context.identity))
+
+    provenance = acmg_evaluation.CriterionOrigin("SYNTHETIC_EVALUATED", "synthetic_evidence_id",
+                                               "Invalid synthetic reference", verify, hex_length=64)
+    evaluator = acmg_evaluation.AutomaticEvaluator(("BS2",), reader=reader, origins=(provenance,), needs_review=needs_review)
+    registry = acmg_evaluation.AUTOMATIC_EVALUATORS
+    monkeypatch.setattr(acmg_evaluation, "AUTOMATIC_EVALUATORS", (*registry, evaluator))
+
+    payload = automatic["payload"]
+    response = api.automatic_classification(payload)
+    proposed = next(row for row in response["automatic"] if row["identity"]["disease"] == "MONDO:1")
+    criterion = next(row for row in proposed["assessment"]["criteria"] if row["code"] == "BS2")
+    context = response["contexts"]["annotations"][0]["contexts"][0]["context"]
+    selection = {**payload, "context_id": proposed["context_id"], "interpretation_context": context}
+    loaded = api.load_classification(selection)
+    request = {**selection, "signature": loaded["signature"], "criteria": [criterion]}
+    assert api.preview_classification(request)["criteria"] == [criterion]
+    for code, strength, message in (("BS3", "STRONG", "Origine del criterio non valida"),
+                                     ("BS2", "SUPPORTING", "Synthetic evidence changed")):
+        with pytest.raises(HTTPException) as error:
+            api.save_classification({**request, "criteria": [{**criterion, "code": code, "strength": strength}]})
+        assert error.value.status_code == 400 and error.value.detail == message
+
+    saved = api.save_classification(request)["saved"]
+    assert saved["assessment"]["criteria"] == [criterion]
+    assert saved["assessment"]["synthetic_evidence"]["evidence_id"] == criterion["synthetic_evidence_id"]
+    reopened = api.load_classification(selection)
+    assert reopened["saved"] == saved and not reopened["needs_review"]
+    assert all(row["identity"]["disease"] != "MONDO:1" for row in api.automatic_classification(payload)["automatic"])
+
+    revision = 2
+    reopened = api.load_classification(selection)
+    assert reopened["saved"] == saved and reopened["needs_review"]
+    with pytest.raises(HTTPException) as error:
+        api.save_classification({**request, "expected_revision": 1})
+    assert error.value.status_code == 400 and error.value.detail == "Synthetic evidence changed"
+
+    refreshed = api.automatic_classification(payload)
+    assert refreshed["items"][0]["needs_review"]
+    proposed = next(row for row in refreshed["automatic"] if row["identity"]["disease"] == "MONDO:1")
+    criterion = next(row for row in proposed["assessment"]["criteria"] if row["code"] == "BS2")
+    updated = api.save_classification({**request, "criteria": [criterion], "expected_revision": 1})["saved"]
+    assert updated["revision"] == 2 and not api.load_classification(selection)["needs_review"]
+
+    monkeypatch.setattr(acmg_evaluation, "AUTOMATIC_EVALUATORS", registry)
+    reopened = api.load_classification(selection)
+    assert reopened["saved"] == updated and reopened["needs_review"]
+
+
 def test_provisional_pvs1_counts_and_keeps_review_warning_after_save(automatic, monkeypatch):
     case = automatic
     prepare = acmg_evaluation.prepare_pvs1_input
