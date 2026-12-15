@@ -8,7 +8,7 @@ import threading
 from pathlib import Path
 from urllib.parse import unquote
 
-from fastapi import APIRouter, BackgroundTasks, Header, HTTPException, Query, Request, Response
+from fastapi import APIRouter, BackgroundTasks, Body, Header, HTTPException, Query, Request, Response
 from fastapi.responses import JSONResponse, StreamingResponse
 from pydantic import BaseModel, Field, PositiveInt
 from starlette.concurrency import run_in_threadpool
@@ -19,7 +19,7 @@ from helper_next.core import external_vcf
 from helper_next.core import acmg_context
 from helper_next.core import acmg_classification_store
 from helper_next.core import acmg_automatic_store
-from helper_next.core import sample_table_cache
+from helper_next.core import sample_table_cache, sample_variant_view
 from helper_next.core.acmg_transcripts import primary_chromosome
 from helper_next.core.variant_import import ArchivedRunImportError, create_archived_run
 from helper_prioritization import apply_clinvar_evidence
@@ -438,11 +438,15 @@ def variant_samples(identifier: str):
     entry = _entry(identifier)
     try:
         database = _entry_database(entry)
+        samples = variant_query.list_samples(database)
+        paged = sample_variant_view.page_mode_samples(samples)
+        for sample in samples:
+            sample["paged_variants"] = sample["sample_id"] in paged
         return {
             "history_id": identifier, "run_id": entry["run_id"],
             "run": _public_run(entry["record"]),
             "summary": variant_query.run_summary(database),
-            "samples": variant_query.list_samples(database),
+            "samples": samples,
         }
     except (OSError, sqlite3.Error, ValueError) as exc:
         raise HTTPException(status_code=409, detail=str(exc))
@@ -606,6 +610,11 @@ def _file_chunks(path, start, end, chunk_size=1024 * 1024):
             yield chunk
 
 
+class PreparedGeneFilter(BaseModel):
+    genes: list[str] = Field(..., max_items=5000)
+
+
+@router.post("/runs/{identifier}/samples/{sample_id}/variants/prepared-page")
 @router.get("/runs/{identifier}/samples/{sample_id}/variants")
 def sample_variants(identifier: str, sample_id: int, cursor: str = "",
                     limit: int = Query(100, ge=1, le=500),
@@ -621,9 +630,13 @@ def sample_variants(identifier: str, sample_id: int, cursor: str = "",
                     min_depth: float | None = None, min_vaf: float | None = None,
                     min_quality: float | None = None, possible_compound: bool = False,
                     sort_by: str = "priority", sort_direction: str = "", scoring_version: str | None = None,
-                    load_all: bool = False, compact: bool = False):
+                    load_all: bool = False, compact: bool = False, prepared: bool = False,
+                    gene_filter: PreparedGeneFilter | None = Body(None)):
     entry = _entry(identifier)
     try:
+        if isinstance(gene_filter, PreparedGeneFilter):
+            genes = gene_filter.genes
+            prepared = True
         options = dict(cursor=cursor or None, limit=limit, gene=gene,
             variant_id=variant_id,
             genes=genes, max_af=max_af, population_frequency=population_frequency,
@@ -639,6 +652,12 @@ def sample_variants(identifier: str, sample_id: int, cursor: str = "",
             sort_by=sort_by, sort_direction=sort_direction, scoring_version=scoring_version,
             load_all=load_all,
         )
+        if prepared:
+            result, cache_status = sample_variant_view.page(_entry_database(entry), entry.get('record') or {}, identifier, sample_id, options)
+            _attach_classification_summaries(entry, sample_id, result['items'])
+            result.update(history_id=identifier, sample_id=sample_id)
+            return JSONResponse(compact_table(result) if compact else result,
+                                headers={'X-Helper-Sample-View': cache_status})
         if load_all and compact:
             return _prepared_sample_table(entry, identifier, sample_id, options)
         result = _build_sample_table(entry, identifier, sample_id, options)
@@ -671,6 +690,7 @@ def prepare_run_sample_tables(database, record, state, checkpoint, stopping):
     """Finish the browser's default table before declaring a new run ready."""
     with variant_store.connect(database) as db:
         samples = [row[0] for row in db.execute('SELECT id FROM samples ORDER BY id')]
+    paged = sample_variant_view.page_mode_samples(variant_query.list_samples(database))
     state['phase'] = 'TABLES'
     progress = state.setdefault('table_preparation', {})
     progress.update(status='running', attempted=0, total=len(samples), last_sample_id=None)
@@ -681,7 +701,10 @@ def prepare_run_sample_tables(database, record, state, checkpoint, stopping):
             progress['status'] = 'interrupted'
             checkpoint()
             return
-        _prepared_sample_table(entry, record['id'], sample_id, dict(limit=200, load_all=True))
+        if sample_id in paged:
+            sample_variant_view.page(database, record, record['id'], sample_id, dict(limit=1))
+        else:
+            _prepared_sample_table(entry, record['id'], sample_id, dict(limit=200, load_all=True))
         progress['attempted'] += 1
         progress['last_sample_id'] = sample_id
         checkpoint()
@@ -828,8 +851,9 @@ def sample_variant_submissions(identifier: str, sample_id: int, variant_id: int,
 def _sample_variant_detail(entry, sample_id, variant_id, source, refresh_clinvar,
                            submissions_limit, submissions_offset, scoring_version=None):
     try:
+        database = _entry_database(entry)
         detail = variant_query.variant_detail(
-            _entry_database(entry), sample_id, variant_id,
+            database, sample_id, variant_id,
             record=entry.get("record"), clinvar_session=source,
             submissions_limit=submissions_limit, submissions_offset=submissions_offset,
         )
@@ -845,20 +869,25 @@ def _sample_variant_detail(entry, sample_id, variant_id, source, refresh_clinvar
             "message": "ClinVar Local uses the installed snapshot; update the local dataset to refresh ClinVar.",
         }
     detail.setdefault("database_ids", {})["clinvar"] = []
+    priority = None
     try:
-        priority_page = variant_query.list_variants(
-            _entry_database(entry), sample_id, variant_id=variant_id, limit=1,
-            record=entry.get("record"), clinvar_session=source,
-            scoring_version=scoring_version,
-        )
+        if not refresh_clinvar and detail["clinvar_evidence"].get("matching_status") != "ERROR":
+            priority = sample_variant_view.cached_priority(database, entry.get('record') or {}, sample_id, variant_id,
+                                                          scoring_version, detail["clinvar_evidence"].get("snapshot_id"))
+        if priority is None:
+            priority_page = variant_query.list_variants(
+                database, sample_id, variant_id=variant_id, limit=1,
+                record=entry.get("record"), clinvar_session=source,
+                scoring_version=scoring_version,
+            )
+            if priority_page["items"]:
+                priority = priority_page["items"][0]["priority"]
     except variant_query.VariantQueryError as exc:
         raise HTTPException(status_code=404 if "sample not found" in str(exc) else 400, detail=str(exc))
     except (OSError, sqlite3.Error, ValueError) as exc:
         raise HTTPException(status_code=409, detail=str(exc))
-    if priority_page["items"]:
-        detail["priority"] = apply_clinvar_evidence(
-            priority_page["items"][0]["priority"], detail["clinvar_evidence"]
-        )
+    if priority is not None:
+        detail["priority"] = apply_clinvar_evidence(priority, detail["clinvar_evidence"])
         detail["priority"]["clinvar_snapshot_id"] = detail["clinvar_evidence"].get("snapshot_id")
         detail["priority"]["clinvar_matching_status"] = detail["clinvar_evidence"].get("matching_status")
     _include_clinvar_identifiers(detail)

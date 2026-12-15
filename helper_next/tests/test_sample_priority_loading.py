@@ -711,6 +711,8 @@ def test_sort_changes_during_loading_keep_the_same_acquisition_and_use_the_lates
 
 
 def test_local_filters_match_query_filters_without_requests_or_score_changes(tmp_path):
+    from helper_next.core import sample_variant_view
+
     database, sample, mother = query_store(tmp_path)
     with store.connect(database) as db:
         db.execute("UPDATE samples SET metadata_json=? WHERE id=?", (
@@ -766,6 +768,8 @@ def test_local_filters_match_query_filters_without_requests_or_score_changes(tmp
     comparisons = []
     for options in cases:
         expected = query.list_variants(database, sample, **options)["items"]
+        prepared, _ = sample_variant_view.page(database, {}, "RUN", sample, dict(limit=100, **options))
+        assert sorted(item["variant_id"] for item in prepared["items"]) == sorted(item["variant_id"] for item in expected), options
         comparisons.append(dict(
             filters={field_names[key]: value.split(",") if key in array_fields else value
                      for key, value in options.items()},
@@ -785,6 +789,54 @@ def test_local_filters_match_query_filters_without_requests_or_score_changes(tmp
       viewer.resetFilters(workspace);
       assert.equal(workspace.items.length, workspace.allItems.length);
       assert.ok(workspace.items.every(item => item.priority === scores.get(item.variant_id)));
+    ''')
+
+
+def test_large_browser_sample_requests_pages_and_sends_filters_to_server():
+    run_loading_js(r'''
+      workspace.sample.paged_variants = true;
+      workspace.sample.variant_count = 5000;
+      const calls = [];
+      let prepared = 0;
+      viewer.request = async (path, options) => {
+        if (path.includes('/priority-evidence')) {
+          prepared++;
+          return {status: 'complete'};
+        }
+        const parameters = new URLSearchParams(path.split('?')[1]);
+        calls.push(parameters);
+        assert.equal(parameters.get('prepared'), 'true');
+        assert.equal(parameters.has('load_all'), false);
+        assert.equal(parameters.get('limit'), '200');
+        if (path.includes('/prepared-page?')) {
+          assert.equal(options.method, 'POST');
+          assert.equal(parameters.has('genes'), false);
+          assert.equal(JSON.parse(options.body).genes.length, 1000);
+        }
+        if (parameters.has('cursor')) return {items: [{variant_id: 201}], next_cursor: null, previous_cursor: 'first'};
+        if (parameters.has('genes')) return {items: [{variant_id: 3001}], next_cursor: null};
+        return {items: [{variant_id: 1}], next_cursor: 'second'};
+      };
+      await viewer.loadPage(workspace);
+      assert.deepEqual(workspace.items.map(row => row.variant_id), [1]);
+      assert.equal(workspace.cursor, 'second');
+      await viewer.loadPreparedPage(workspace, workspace.cursor);
+      assert.deepEqual(workspace.items.map(row => row.variant_id), [201]);
+      assert.equal(workspace.previousCursor, 'first');
+      assert.equal(calls[1].get('cursor'), 'second');
+      workspace.filters = {...viewer.emptyFilters(), genes: ['GENE2'], minPriority: '10'};
+      await viewer.restartFilteredWorkspace(workspace);
+      assert.deepEqual(workspace.items.map(row => row.variant_id), [3001]);
+      assert.equal(calls[2].get('genes'), 'GENE2');
+      assert.equal(calls[2].get('min_priority'), '10');
+      assert.equal(calls[2].has('cursor'), false);
+      await viewer.toggleVariantSort(workspace, 'gene');
+      assert.equal(calls[3].get('sort_by'), 'gene');
+      workspace.filters.genes = Array.from({length: 1000}, (_, index) => `TESTGENE${index}`);
+      await viewer.restartFilteredWorkspace(workspace);
+      assert.equal(calls[4].has('genes'), false);
+      assert.equal(prepared, 1);
+      assert.equal(workspace.allItems, undefined);
     ''')
 
 

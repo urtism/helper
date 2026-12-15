@@ -25,6 +25,15 @@ Keep context small. Start from the user request, then open only the listed area.
 - `helper_next/tests/`: focused tests for core/API behavior.
 - `tests/test_pvs1_*.py`: local calculator, molecular fixtures and optional browser checks.
 
+## Variants And Prepared Priority
+
+1. Nextflow publishes the annotated VCF. `helper_variants/indexer.py` imports alleles, sample calls and transcript annotations into the run-local `variants.sqlite`.
+2. `helper_variants/run_evidence.py` prepares evidence, ACMG results and sample tables. For a sample at the pagination threshold, `core/sample_variant_view.py` runs the existing Priority query for the complete sample and publishes a disposable, indexed SQLite view. Small samples continue to use `core/sample_table_cache.py` and local browser filtering.
+3. Variants requests prepared pages through `api/variants.py`. The view applies filters and ordering across the whole sample using saved scores. The API attaches ACMG summaries to the visible rows. The detail can reuse the saved Priority result for a matching view.
+4. The view tracks revisions of the index, scoring profile, reference, quality report and evidence sources. A change to these inputs can rebuild the view. Worksheet revisions are read separately from Priority. The page cursor binds the sample, filters, order and view generation.
+
+See [the shared variant catalog plan](../VARIANT_SHARED_CATALOG_PLAN.md#6-apertura-api-e-frontend) for the broader design and [prepared sample table tests](../../helper_next/tests/test_prepared_sample_tables.py) for the current behavior.
+
 ## Legacy Notes
 
 - `legacy/root_gui/` contains old GUI copies for comparison. Do not edit unless specifically asked.

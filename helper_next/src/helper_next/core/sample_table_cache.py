@@ -38,7 +38,7 @@ def path(database, sample_id):
     return Path(str(Path(database).resolve()) + '.sample-tables') / (str(int(sample_id)) + '.json')
 
 
-def _index_revision(database):
+def index_revision(database, *, include_acmg_source=True):
     with store.connect(database) as db:
         queue = acmg_work_queue.metadata(db)
         builds = [row[0] for row in db.execute('SELECT DISTINCT reference_build FROM runs ORDER BY reference_build')]
@@ -46,12 +46,14 @@ def _index_revision(database):
     stat = Path(database).stat()
     # Run progress writes must not invalidate the tables just prepared. Queue
     # triggers instead track annotation, call, sample and variant input edits.
-    index = [stat.st_dev, stat.st_ino, queue['format'], queue['input_revision'], queue['source_revision']] if queue else file_revision(database)
+    index = file_revision(database) if queue is None else [stat.st_dev, stat.st_ino, queue['format'], queue['input_revision']]
+    if queue is not None and include_acmg_source:
+        index.append(queue['source_revision'])
     return [index, sources, builds]
 
 
 def signature(database, record, dependencies):
-    index = _index_revision(database)
+    index = index_revision(database)
     paths = [clinvar_local.database_path(), gene_phenotype.cache_path(), gnomad_frequency.cache_path(), liftover.cache_path()]
     if record.get('run_dir'):
         paths.append(acmg_pvs1_store.path(record['run_dir']))

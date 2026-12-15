@@ -1183,6 +1183,7 @@ class VariantBrowser extends HTMLElement {
   }
 
   async loadPage(workspace) {
+    if (workspace.sample.paged_variants) return this.loadPreparedPage(workspace);
     if (workspace.loading || (workspace.initialized && !workspace.cursor)) return;
     workspace.loading = true;
     workspace.error = "";
@@ -1237,6 +1238,77 @@ class VariantBrowser extends HTMLElement {
       if (error.name !== "AbortError" && workspace.pageController === controller) workspace.error = error.message;
     } finally {
       if (workspace.pageController === controller) {
+        workspace.loading = false;
+        if (workspace.key === this.activeWorkspace) this.renderWorkspace();
+      }
+    }
+  }
+
+  preparedPageParams(workspace, cursor) {
+    const filters = {...this.emptyFilters(), ...workspace.filters};
+    const params = new URLSearchParams({limit: String(PAGE_SIZE), compact: "true", prepared: "true"});
+    const values = {
+      cursor, gene: workspace.gene, genes: workspace.gene ? [] : filters.genes,
+      max_af: filters.maxAf, population_frequency: filters.populationFrequency, include_missing_af: filters.includeMissingAf,
+      consequences: filters.consequences, clinical_significances: filters.clinicalSignificances,
+      inheritance_candidates: filters.inheritanceCandidates, family_evidence: filters.familyEvidence, family_pattern: filters.familyPattern,
+      priority_classes: filters.priorityClasses, min_priority: filters.minPriority, max_priority: filters.maxPriority,
+      filter_mode: filters.filterMode, filter_statuses: filters.filterStatuses, min_depth: filters.minDepth,
+      min_vaf: filters.minVaf, min_quality: filters.minQuality, sort_by: workspace.sort?.key, sort_direction: workspace.sort?.direction,
+    };
+    for (const [key, value] of Object.entries(values)) {
+      if (value !== undefined && value !== null && String(value) !== "") params.set(key, String(value));
+    }
+    return params;
+  }
+
+  async loadPreparedPage(workspace, cursor = null) {
+    workspace.pageController?.abort();
+    const controller = new AbortController();
+    workspace.pageController = controller;
+    workspace.loading = true;
+    workspace.error = "";
+    workspace.loadingMessage = workspace.initialized ? "Loading variant page…" : "Checking prepared run evidence…";
+    if (workspace.key === this.activeWorkspace) this.renderWorkspace();
+    const superseded = () => controller.signal.aborted || workspace.pageController !== controller;
+    try {
+      if (!workspace.initialized) await this.preparePriorityEvidence(workspace, controller);
+      if (superseded()) return;
+      const params = this.preparedPageParams(workspace, cursor);
+      let resource = `/runs/${encodeURIComponent(workspace.runId)}/samples/${workspace.sample.sample_id}/variants`;
+      const requestOptions = {signal: controller.signal, cache: "no-store"};
+      if (params.get("genes") && params.toString().length > 4096) {
+        resource += "/prepared-page";
+        requestOptions.method = "POST";
+        requestOptions.headers = {"Content-Type": "application/json"};
+        requestOptions.body = JSON.stringify({genes: params.get("genes").split(",")});
+        params.delete("genes");
+      }
+      const payload = this.expandVariantTable(await this.request(
+        `${resource}?${params}`, requestOptions,
+      ));
+      if (superseded()) return;
+      workspace.clinvarRevision = JSON.stringify([payload.clinvar_snapshot_id, payload.clinvar_status]);
+      workspace.clinvarSnapshot = payload.clinvar_snapshot_id;
+      workspace.clinvarStatus = payload.clinvar_status;
+      workspace.items = payload.items || [];
+      workspace.cursor = payload.next_cursor;
+      workspace.previousCursor = payload.previous_cursor;
+      workspace.pageOffset = payload.page_offset || 0;
+      workspace.pinnedVariantId = null;
+      workspace.priorityExplanation = null;
+      workspace.scrollTop = 0;
+      workspace.initialized = true;
+      const selected = workspace.items.find(item => item.variant_id === workspace.detail?.variant_id);
+      if (selected) workspace.detail.priority = selected.priority;
+    } catch (error) {
+      if (superseded() || error.name === "AbortError") return;
+      if (cursor && error.message === "Prepared variant page changed. Reload the first page.") {
+        return this.loadPreparedPage(workspace);
+      }
+      workspace.error = error.message;
+    } finally {
+      if (!superseded()) {
         workspace.loading = false;
         if (workspace.key === this.activeWorkspace) this.renderWorkspace();
       }
@@ -1936,6 +2008,13 @@ class VariantBrowser extends HTMLElement {
 
   restartFilteredWorkspace(workspace) {
     workspace.error = "";
+    if (workspace.sample.paged_variants) {
+      workspace.items = [];
+      workspace.cursor = null;
+      workspace.previousCursor = null;
+      workspace.pageOffset = 0;
+      return this.loadPreparedPage(workspace);
+    }
     this.updateFilteredVariants(workspace);
     if (!workspace.initialized && !workspace.loading) return this.loadPage(workspace);
   }
@@ -2175,6 +2254,7 @@ class VariantBrowser extends HTMLElement {
         ? (workspace.sort.direction === "asc" ? "desc" : "asc")
         : definition.firstDirection,
     };
+    if (workspace.sample.paged_variants) return this.restartFilteredWorkspace(workspace);
     this.sortVariantItems(workspace);
     workspace.scrollTop = 0;
     if (workspace.key === this.activeWorkspace) this.renderWorkspace();
@@ -2472,10 +2552,13 @@ class VariantBrowser extends HTMLElement {
       this.renderWorkspace();
       if (workspace.filtersOpen) this.loadFilterOptions(workspace);
     });
+    const pageLabel = workspace.sample.paged_variants && workspace.items.length
+      ? `${workspace.pageOffset + 1}–${workspace.pageOffset + workspace.items.length} shown${workspace.gene || activeFilters ? " · filtered" : ""}`
+      : null;
     headingActions.append(
-      node("span", workspace.gene
+      node("span", pageLabel || (workspace.gene
         ? `${workspace.items.length} gene variants loaded`
-        : `${workspace.items.length} loaded${activeFilters ? " · filtered" : ` / ${workspace.sample.variant_count}`}`, "loaded-count"),
+        : `${workspace.items.length} loaded${activeFilters ? " · filtered" : ` / ${workspace.sample.variant_count}`}`), "loaded-count"),
       filterButton,
     );
     heading.append(
@@ -2512,7 +2595,7 @@ class VariantBrowser extends HTMLElement {
       layer.style.transform = `translateY(${start * ROW_HEIGHT}px)`;
       layer.replaceChildren(...workspace.items.slice(start, end).map(item => this.variantRow(workspace, item)));
       this.loadVisibleCarrierCounts(workspace);
-      if (viewport.scrollTop + viewport.clientHeight >= viewport.scrollHeight - 240 && workspace.cursor && !workspace.loading) {
+      if (!workspace.sample.paged_variants && viewport.scrollTop + viewport.clientHeight >= viewport.scrollHeight - 240 && workspace.cursor && !workspace.loading) {
         this.loadPage(workspace);
       }
     };
@@ -2524,7 +2607,16 @@ class VariantBrowser extends HTMLElement {
     tablePanel.append(viewport);
     const footer = node("div", undefined, "table-footer");
     if (workspace.loading) footer.append(node("span", workspace.loadingMessage || "Preparing Priority…", "loading"));
-    else if (workspace.cursor) {
+    else if (workspace.sample.paged_variants && (workspace.previousCursor || workspace.cursor)) {
+      for (const [label, cursor] of [["Previous page", workspace.previousCursor], ["Next page", workspace.cursor]]) {
+        const button = node("button", label);
+        button.disabled = !cursor;
+        button.addEventListener("click", () => this.loadPreparedPage(workspace, cursor));
+        footer.append(button);
+      }
+      if (workspace.geneContextWarning) footer.append(node("span", workspace.geneContextWarning, "filter-message"));
+      if (workspace.clinvarStatus === "ERROR") footer.append(node("span", "Local ClinVar data unavailable", "filter-message"));
+    } else if (workspace.cursor) {
       const more = node("button", "Load next page");
       more.addEventListener("click", () => this.loadPage(workspace));
       footer.append(more);
@@ -4082,6 +4174,7 @@ class VariantBrowser extends HTMLElement {
         let item = workspace.allItems?.find(candidate => candidate.variant_id === variantId);
         if (!item) {
           const params = new URLSearchParams({limit: "1", variant_id: String(variantId)});
+          if (workspace.sample.paged_variants) params.set("prepared", "true");
           const payload = await this.request(
             `/runs/${encodeURIComponent(workspace.runId)}/samples/${workspace.sample.sample_id}/variants?${params}`,
             {signal: workspace.focusVariantController.signal},

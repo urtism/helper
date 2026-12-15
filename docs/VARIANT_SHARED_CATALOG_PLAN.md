@@ -262,6 +262,22 @@ da completezza biologica delle evidenze.
 
 ## 6. Apertura, API e frontend
 
+La prima implementazione usa l’indice locale già presente. In fase `TABLES`,
+`core/sample_variant_view.py` prepara una vista SQLite per i campioni con almeno
+2.000 varianti conteggiate nelle analisi. Il browser usa `GET .../variants?prepared=true`
+e visualizza una pagina da 200 righe. I punteggi e le spiegazioni vengono salvati
+con la versione delle fonti. I filtri e l’ordine leggono la vista completa e
+i riepiloghi ACMG sono aggiunti alle sole righe della pagina. Un cambiamento delle
+dipendenze di Priority produce una nuova generazione e richiede di ripartire
+dalla prima pagina. Una modifica alla scheda ACMG viene letta alla pagina
+successiva con riuso dei punteggi Priority.
+
+Questa implementazione riusa il calcolo completo iniziale e le dipendenze
+locali della run. La preparazione iniziale conserva la stessa query completa.
+Un cambio di una dipendenza Priority ricostruisce la vista del campione.
+Il catalogo globale e l’invalidazione per singolo allele fanno parte delle
+fasi progettuali descritte sotto.
+
 Una vista pronta si apre leggendo manifest e pagina. Se manca una vista valida,
 avviare o riagganciare un unico job per input; il browser osserva i contatori.
 Chiudere una scheda interrompe l'osservazione, non il lavoro degli altri consumer.

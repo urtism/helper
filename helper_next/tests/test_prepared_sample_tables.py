@@ -11,8 +11,8 @@ import threading
 import pytest
 
 from helper_next.api import variants as api
-from helper_next.core import acmg_work_queue, acmg_population_preferences, sample_table_cache as cache
-from helper_variants import store
+from helper_next.core import acmg_work_queue, acmg_population_preferences, sample_table_cache as cache, sample_variant_view
+from helper_variants import query, store
 from test_clinvar_integration import install, at
 from test_variant_detail_optimization import local_entry
 
@@ -54,6 +54,93 @@ print(status,hashlib.sha256(body).hexdigest())
                             capture_output=True, text=True, timeout=20)
     assert result.returncode == 0, result.stderr
     assert result.stdout.strip() == 'hit ' + hashlib.sha256(first.body).hexdigest()
+
+
+def test_prepared_pages_reuse_global_priority_for_paging_filters_and_sort(prepared, monkeypatch):
+    database, sample, _, record, _, _ = prepared
+    expected = query.list_variants(database, sample, record=record, load_all=True)['items']
+
+    def page(**options):
+        response = api.sample_variants('RUN', sample, limit=1, prepared=True, **options)
+        return json.loads(response.body), response.headers['X-Helper-Sample-View']
+
+    first, status = page()
+    assert status == 'miss'
+    assert first['items'][0]['variant_id'] == expected[0]['variant_id']
+    assert first['previous_cursor'] is None
+    monkeypatch.setattr(query, 'score_variant', lambda *args, **kwargs: pytest.fail('A prepared page must reuse Priority'))
+    second, status = page(cursor=first['next_cursor'])
+    assert status == 'hit' and second['items'][0]['variant_id'] == expected[1]['variant_id']
+    previous, _ = page(cursor=second['previous_cursor'])
+    assert previous == first
+    filtered, status = page(gene='GENE2')
+    expected_gene = next(item for item in expected if item['gene'] == 'GENE2')
+    assert status == 'hit' and filtered['items'][0]['priority'] == expected_gene['priority']
+    ascending, status = page(sort_direction='asc')
+    assert status == 'hit' and ascending['items'][0]['variant_id'] == query._sort_priority(expected, 'asc')[0]['variant_id']
+    script = '''import json,sys
+from pathlib import Path
+from helper_next.core.sample_variant_view import page
+from helper_variants import query
+def forbidden(*args, **kwargs):
+    raise AssertionError('Prepared priorities must survive process restart')
+query.list_variants=forbidden
+payload,status=page(Path(sys.argv[1]),json.loads(sys.argv[2]),'RUN',int(sys.argv[3]),dict(limit=1))
+print(status,payload['items'][0]['variant_id'])
+'''
+    reopened = subprocess.run([sys.executable, '-c', script, str(database), json.dumps(record), str(sample)],
+                              capture_output=True, text=True, timeout=20)
+    assert reopened.returncode == 0, reopened.stderr
+    assert reopened.stdout.strip() == f"hit {expected[0]['variant_id']}"
+
+
+def test_prepared_pages_invalidate_on_clinvar_but_reuse_priority_after_worksheet_save(prepared, tmp_path, monkeypatch):
+    from fastapi import HTTPException
+    from helper_next.core import acmg_classification, acmg_classification_store
+
+    database, sample, _, record, _, _ = prepared
+    first = api.sample_variants('RUN', sample, limit=1, prepared=True)
+    result = json.loads(first.body)
+    row = result['items'][0]
+    with store.connect(database) as db:
+        sample_key = db.execute('SELECT sample_key FROM samples WHERE id=?', (sample,)).fetchone()[0]
+    identity = dict(sample=sample_key, assembly='GRCh38', chromosome='1', position=row['position'],
+                    reference=row['reference'], alternate=row['alternate'], transcript='TX1', gene='HGNC:1',
+                    disease='MONDO:1', inheritance=['AUTOSOMAL_DOMINANT'])
+    assessment = acmg_classification.combine([dict(code='PM3', strength='MODERATE')])
+    acmg_classification_store.save(record['run_dir'], identity, 'synthetic', assessment)
+    reopened = api.sample_variants('RUN', sample, limit=1, prepared=True)
+    assert reopened.headers['X-Helper-Sample-View'] == 'hit'
+    assert json.loads(reopened.body)['items'][0]['priority'] == row['priority']
+    assert json.loads(reopened.body)['items'][0]['acmg_classifications'][0]['revision'] == 1
+    install(tmp_path, monkeypatch, [at(1, ClinicalSignificance='Benign')])
+    with pytest.raises(HTTPException) as error:
+        api.sample_variants('RUN', sample, limit=1, prepared=True, cursor=result['next_cursor'])
+    assert error.value.status_code == 409 and 'Reload the first page' in error.value.detail
+    updated = api.sample_variants('RUN', sample, limit=1, prepared=True, variant_id=row['variant_id'])
+    assert json.loads(updated.body)['clinvar_snapshot_id'] != result['clinvar_snapshot_id']
+
+
+def test_background_prepares_sqlite_view_for_large_samples(prepared, monkeypatch):
+    database, sample, _, record, _, _ = prepared
+    monkeypatch.setattr(sample_variant_view, 'PAGED_SAMPLE_SIZE', 1)
+    state = {}
+    api.prepare_run_sample_tables(database, record, state, lambda: None, lambda: False)
+    assert state['table_preparation']['status'] == 'complete'
+    response = api.sample_variants('RUN', sample, limit=2, prepared=True, compact=True)
+    assert response.headers['X-Helper-Sample-View'] == 'hit'
+    payload = json.loads(response.body)
+    assert len(payload['table']['items']) == 2 and payload['table']['next_cursor']
+
+
+def test_variant_detail_reuses_priority_from_prepared_view(prepared, monkeypatch):
+    _, sample, _, _, _, _ = prepared
+    prepared_page = api.sample_variants('RUN', sample, limit=1, prepared=True)
+    row = json.loads(prepared_page.body)['items'][0]
+    monkeypatch.setattr(query, 'list_variants', lambda *args, **kwargs: pytest.fail('A prepared detail must reuse Priority'))
+    detail = api.sample_variant_detail('RUN', sample, row['variant_id'])
+    assert detail['priority']['normalized_score'] == row['priority']['normalized_score']
+    assert detail['priority']['components'] == row['priority']['components']
 
 
 @pytest.mark.parametrize('change', ['annotation', 'call', 'gnomad', 'interpretation', 'threshold', 'reference', 'clinvar'])
