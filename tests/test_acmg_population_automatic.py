@@ -57,6 +57,54 @@ def test_automatic_rarity_is_context_specific_compact_and_reuses_molecular_cache
             assert "POPULATION_EVALUATED" not in payload  # Molecular cache stays independent.
 
 
+def test_population_outcomes_survive_requests_and_refresh_only_changed_inputs(frequencies, monkeypatch):
+    case, policy, data, _ = frequencies
+    evaluated = []
+    evaluate = acmg_evaluation.acmg_population.evaluate
+
+    def counted(identity, *args, **kwargs):
+        evaluated.append(identity["disease"])
+        return evaluate(identity, *args, **kwargs)
+
+    monkeypatch.setattr(acmg_evaluation.acmg_population, "evaluate", counted)
+    first = by_disease(api.automatic_classification(case["payload"]))
+    identity = first["MONDO:1"]["identity"]
+    variant = worksheets.variant_key(identity)
+    assert sorted(evaluated) == ["MONDO:1", "MONDO:2"]
+    with sqlite3.connect(automatic_saved.pvs1.path(case["run_dir"])) as db:
+        assert db.execute("SELECT COUNT(*) FROM evaluator_results").fetchone()[0] == 2
+    evaluated.clear()
+    case["evaluations"].clear()
+    data["data"]["retrieved_at"] = "same evidence, later acquisition"
+
+    second = by_disease(api.automatic_classification(case["payload"]))
+    assert second["MONDO:1"]["population"] == first["MONDO:1"]["population"]
+    summaries = automatic_saved.batch_summaries(case["run_dir"], [identity], case["database"], {variant: 1})
+    assert next(row for row in summaries[variant] if row["identity"] == identity)["points"] == 9
+    selection = {**case["payload"], "context_id": first["MONDO:1"]["context_id"], "interpretation_context": dict(
+        gene={"identifier": identity["gene"]}, disease={"identifier": identity["disease"]},
+        inheritance_modes=identity["inheritance"])}
+    assert api.evaluate_population(selection)["evidence_id"] == first["MONDO:1"]["population"]["evidence_id"]
+    assert not evaluated
+
+    policy["criteria"]["PM2"]["threshold"] = .000001
+    updated = by_disease(api.automatic_classification(case["payload"]))
+    assert updated["MONDO:1"]["assessment"]["total_points"] == 8
+    assert evaluated == ["MONDO:1"]
+    assert not case["evaluations"]
+
+
+def test_temporary_population_error_is_retried(frequencies, monkeypatch):
+    case, _, data, _ = frequencies
+    data["status"] = "ERROR"
+    first = by_disease(api.automatic_classification(case["payload"]))
+    assert first["MONDO:1"]["assessment"]["total_points"] == 8
+    with sqlite3.connect(automatic_saved.pvs1.path(case["run_dir"])) as db:
+        assert not db.execute("SELECT 1 FROM sqlite_master WHERE name='evaluator_results'").fetchone()
+    data["status"] = "AVAILABLE"
+    assert by_disease(api.automatic_classification(case["payload"]))["MONDO:1"]["assessment"]["total_points"] == 9
+
+
 def test_lof_annotation_warning_keeps_pm2_without_recomputing_or_changing_pvs1(frequencies):
     case, policy, data, reads = frequencies
     baseline = by_disease(api.automatic_classification(case["payload"]))["MONDO:1"]
@@ -114,7 +162,7 @@ def test_registered_evaluator_reaches_detail_and_table_and_respects_population_p
     case["analyses"].clear()
     case["evaluations"].clear()
 
-    def reader(identities):
+    def reader(identities, *, results):
         def evaluate(identity):
             if identity["disease"] != "MONDO:1":
                 raise ValueError("Synthetic evidence unavailable")

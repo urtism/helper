@@ -2,28 +2,30 @@
 import json
 import sqlite3
 import uuid
+from contextlib import contextmanager
 from dataclasses import asdict, dataclass, replace
 from functools import cached_property
 from typing import Callable, Optional
 
 from helper_next.core import acmg_automatic_store as automatic_store
+from helper_next.core.acmg_cache_writer import write_batch
 from helper_next.core import acmg_classification as classification
 from helper_next.core import acmg_classification_store as saved_classification
 from helper_next.core import acmg_context
 from helper_next.core import acmg_evidence_store
+from helper_next.core.acmg_evaluator_store import evaluator_results
 from helper_next.core import acmg_molecular_impact
 from helper_next.core import acmg_population
-from helper_next.core import acmg_population_reviews
 from helper_next.core import acmg_population_rules
 from helper_next.core import acmg_pvs1_store as saved_pvs1
 from helper_next.core.acmg_digest import digest
 from helper_next.core.acmg_population_automatic import PopulationReader
 from helper_next.core.acmg_pvs1_mechanism import resolve_pvs1_mechanism
-from helper_next.core.acmg_sources import SourceManager
+from helper_next.core.acmg_sources import SourceManager as SourceManager
 from helper_next.core.acmg_transcripts import primary_chromosome
 from helper_variants import query, store as variant_store
 from pvs1.calculator import calculate_pvs1, LEGACY_REGION_REASON, RULESET_VERSION
-from pvs1.models import PVS1Input
+from pvs1.models import PVS1Input, PVS1Result
 
 
 MANUAL_STRENGTHS = {"VERY_STRONG", "STRONG", "MODERATE", "SUPPORTING", "NONE"}
@@ -36,7 +38,7 @@ def evaluate_automatic(payload, entry, *, interactive=True):
     record = entry["record"]
     run_dir = record["run_dir"]
     sample_id, variant_id = int(payload["sample_id"]), int(payload["variant_id"])
-    with automatic_store.evaluation_lock(run_dir, sample_id, variant_id), automatic_store.write_batch(run_dir):
+    with automatic_store.evaluation_lock(run_dir, sample_id, variant_id), write_batch(run_dir):
         database = entry["database"]
         if not database.is_file():
             raise FileNotFoundError("Variant index is not available for this run")
@@ -51,6 +53,7 @@ def prepare_automatic_classification(payload, entry):
 
 def _evaluate_automatic(payload, database, record, *, interactive):
     """Reuse durable automatic results; user worksheets always take precedence."""
+    run_dir = record["run_dir"]
     detail = query._variant_detail(database, int(payload["sample_id"]), int(payload["variant_id"]))
     if detail is None:
         raise ValueError("Variante non disponibile per questo campione")
@@ -94,7 +97,7 @@ def _evaluate_automatic(payload, database, record, *, interactive):
                 try:
                     if mode is None:
                         raise ValueError("Ereditarietà non disponibile per questa associazione")
-                    run_dir, identity, signature = saved_selection(selection, database, record, choice=choice)
+                    _, identity, signature = saved_selection(selection, database, record, choice=choice)
                     result["identity"] = identity
                     saved = saved_classification.latest(run_dir, identity, resolve_evidence=False)
                     if saved:
@@ -110,8 +113,8 @@ def _evaluate_automatic(payload, database, record, *, interactive):
                     result["assessment"]["requires_review"] = True
                 automatic.append(result)
     if interactive:
-        apply_view = automatic_view()
-        automatic = [apply_view(result) for result in automatic]
+        with automatic_view(run_dir, (result["identity"] for result in automatic)) as apply_view:
+            automatic = [apply_view(result) for result in automatic]
     return dict(items=items, automatic=automatic, mains=mains, contexts=catalog, context_ready=ready,
                 automatic_criteria=[code for evaluator in AUTOMATIC_EVALUATORS for code in evaluator.codes])
 
@@ -168,6 +171,10 @@ def _prepare_pvs1(detail, annotation, record, source, inputs, *, interactive):
         response = pvs1_response(sample, origin, warnings, assessment, molecular.get("impact") if origin != "EXISTING_PVS1_INPUT" else None)
         evaluated = response["result"]
         snapshot = saved_pvs1.compact_snapshot(response, annotation)
+        impact = response["molecular_impact"]
+        if impact:
+            row = next((row for row in impact["transcripts"] if row.get("selected")), {})
+            snapshot["reference_files"].update(acmg_molecular_impact.reference_files(detail, annotation, row.get("transcript")))
         criteria = []
         if evaluated["applied_strength"]:
             token = (saved_pvs1.remember(run_dir, selection, identity, signature, snapshot)
@@ -230,8 +237,8 @@ class AutomaticEvaluator:
     needs_review: Optional[Callable] = None
 
 
-def _population_reader(identities):
-    return PopulationReader(identities).outcome
+def _population_reader(identities, *, results):
+    return PopulationReader(identities, results=results).outcome
 
 
 def criterion_origin(code, origin):
@@ -305,7 +312,7 @@ def _worksheet_pvs1_needs_review(context, record):
 def _verify_population(context, row, assessment):
     evaluated = assessment.get("population_evidence")
     if evaluated is None:
-        evaluated = population_evaluation(context.identity)
+        evaluated = population_evaluation(context.identity, run_dir=context.run_dir)
     keys = ("code", "strength", "origin", "population_evidence_id")
     if not any(all(candidate.get(key) == row.get(key) for key in keys) for candidate in evaluated["criteria"]):
         raise ValueError("Le frequenze o le soglie sono cambiate: rivaluta i criteri prima di salvare")
@@ -321,29 +328,33 @@ AUTOMATIC_EVALUATORS = (
         CriterionOrigin("PVS1_AUTO", "pvs1_evaluation_id", "Valutazione PVS1 automatica non valida", _verify_automatic_pvs1, hex_length=32),
     )),
     AutomaticEvaluator(acmg_population_rules.CODES, reader=_population_reader,
-                       needs_review=lambda context, record: population_needs_review(record, context.identity), origins=(
+                       needs_review=lambda context, record: population_needs_review(record, context.identity, run_dir=context.run_dir), origins=(
         CriterionOrigin("POPULATION_EVALUATED", "population_evidence_id", "Valutazione delle frequenze non valida", _verify_population, hex_length=64),
     )),
 )
 
 
-def automatic_view(identities=()):
-    """Build the live evaluators once for an interactive view or a table batch."""
+@contextmanager
+def automatic_view(run_dir, identities):
+    """Share evidence reads and store results once per detail or table batch."""
     identities = tuple(identities)
-    readers = [(evaluator.codes, evaluator.reader(identities)) for evaluator in AUTOMATIC_EVALUATORS if evaluator.reader]
 
-    def apply(result):
-        outcomes = []
-        for codes, read in readers:
-            try:
-                outcome = read(result["identity"])
-            except (KeyError, ValueError, TypeError, OSError, sqlite3.Error) as exc:
-                warning = f"{', '.join(codes)} non valutabile: {exc}"
-                outcome = classification.AutomaticOutcome(None, {}, requires_review=True, warnings=(warning,))
-            outcomes.append((codes, outcome))
-        return classification.combine_automatic(result, outcomes)
+    with evaluator_results(run_dir, identities) as results:
+        readers = [(evaluator.codes, evaluator.reader(identities, results=results))
+                   for evaluator in AUTOMATIC_EVALUATORS if evaluator.reader]
 
-    return apply
+        def apply(result):
+            outcomes = []
+            for codes, read in readers:
+                try:
+                    outcome = read(result["identity"])
+                except (KeyError, ValueError, TypeError, OSError, sqlite3.Error) as exc:
+                    warning = f"{', '.join(codes)} non valutabile: {exc}"
+                    outcome = classification.AutomaticOutcome(None, {}, requires_review=True, warnings=(warning,))
+                outcomes.append((codes, outcome))
+            return classification.combine_automatic(result, outcomes)
+
+        yield apply
 
 
 def saved_selection(payload, database, record, *, choice=None):
@@ -472,21 +483,21 @@ def flag_applied_pvs1_review(assessment, result):
             assessment["warnings"].append(warning)
 
 
-def population_evaluation(identity, *, fetch=False):
-    packet = SourceManager().population(identity, fetch=fetch)
-    profile = acmg_population_rules.select(identity)
-    return acmg_population.evaluate(identity, packet, profile, policy_coverage=acmg_population_rules.coverage(identity),
-                                    founder_review=acmg_population_reviews.latest(identity, profile))
+def population_evaluation(identity, *, run_dir=None, fetch=False):
+    if run_dir is None:
+        return PopulationReader().evaluate(identity, fetch=fetch)
+    with evaluator_results(run_dir, [identity]) as results:
+        return PopulationReader(results=results).evaluate(identity, fetch=fetch)
 
 
-def population_needs_review(record, identity):
+def population_needs_review(record, identity, *, run_dir=None):
     previous = record["assessment"].get("population_evidence")
     if not previous:
         return False
     try:
         if not acmg_evidence_store.available(acmg_evidence_store.references(record["assessment"])):
             return True
-        return previous.get("evidence_id") != population_evaluation(identity)["evidence_id"]
+        return previous.get("evidence_id") != population_evaluation(identity, run_dir=run_dir)["evidence_id"]
     except (OSError, ValueError, TypeError, sqlite3.Error):
         return True
 
@@ -510,6 +521,13 @@ def _strength_override(result, strength):
     warning = "Strength scelta manualmente: " + ("PVS1 non applicato." if applied is None else applied + ".")
     return replace(result, applied_strength=applied, warnings=[*result.warnings, warning],
                    decision_trace=[*result.decision_trace, trace]), selection
+
+
+def pvs1_override(response, strength):
+    if strength is None:
+        return response
+    result, override = _strength_override(PVS1Result(**response["result"]), strength)
+    return {**response, "result": asdict(result), "strength_override": override}
 
 
 def prepare_pvs1_input(detail, annotation, choice=None):

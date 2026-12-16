@@ -16,7 +16,7 @@ from helper_next.core import acmg_input_revision_cache
 from helper_next.core import acmg_work_queue
 from helper_next.core import acmg_classification_store as worksheets
 from helper_next.core import acmg_pvs1_store as pvs1
-from helper_next.core.acmg_cache_writer import CacheWriteError, CacheWriter, use_writer, write_batch, write_row
+from helper_next.core.acmg_cache_writer import CacheWriteError, CacheWriter, use_writer, write_row
 from helper_variants import gene_phenotype, store
 
 
@@ -97,6 +97,7 @@ def source_revision(assembly, record=None, gene_symbols=None, *, legacy_catalog=
     from helper_next.core.acmg_sources import SourceManager
     from helper_next.core.acmg_classification import VERSION
     from helper_next.core.acmg_molecular_impact import VERSION as impact_version
+    from helper_next.core.acmg_molecular_impact import reference_settings
     from helper_next.core.acmg_splice import VERSION as splice_version
     from helper_next.core.acmg_mechanism_assessment import RULES_VERSION as mechanism_version
     from pvs1.calculator import RULESET_VERSION
@@ -112,9 +113,13 @@ def source_revision(assembly, record=None, gene_symbols=None, *, legacy_catalog=
     else:
         sources = SourceManager(mechanism_fetch=False)
         knowledge = sources.mechanism_revision() if legacy_catalog else sources.mechanism_catalog_revision()
-    return digest([VERSION, RULESET_VERSION, molecular_version, impact_version, splice_version, mechanism_version,
-                   "pvs1-provisional-supporting:v1",
-                   config, reference.get("run_config", {}).get("reference_version"), files, knowledge])["value"]
+    inputs = [VERSION, RULESET_VERSION, molecular_version, impact_version, splice_version, mechanism_version,
+              "pvs1-provisional-supporting:v1",
+              config, reference.get("run_config", {}).get("reference_version"), files, knowledge]
+    settings = reference_settings()
+    if any(settings):
+        inputs.append(settings)
+    return digest(inputs)["value"]
 
 
 def input_revisions(database, variant_ids):
@@ -219,27 +224,31 @@ def batch_summaries(run_dir, identities, database, variant_ids, record=None):
     inputs = input_revisions(database, [variant_ids[row["variant_key"]] for row in rows if row["variant_key"] in variant_ids])
     genes = _input_genes(database, inputs)
     sources, result = {}, {}
-    for index, row in enumerate(rows):
-        if index % 400 == 0:
-            # Keep frequency reads batched and memory bounded. Each reader also
-            # shares one allele packet across its disease/inheritance contexts.
-            apply_view = automatic_view(json.loads(item["identity_json"]) for item in rows[index:index + 400])
-        if row["variant_key"] not in variant_ids:
+    for start in range(0, len(rows), 400):
+        batch = []
+        for row in rows[start:start + 400]:
+            variant_id = variant_ids.get(row["variant_key"])
+            if variant_id is None:
+                continue
+            identity = json.loads(row["identity_json"])
+            assembly = identity["assembly"]
+            source_key = (assembly, tuple(genes.get(variant_id, [])))
+            if source_key not in sources:
+                sources[source_key] = source_revision(assembly, record, source_key[1])
+            if row["source_revision"] != sources[source_key] or row["input_revision"] != inputs.get(variant_id):
+                continue
+            snapshot = json.loads(row["snapshot_json"])
+            if snapshot and pvs1.needs_review(dict(signature=row["signature"], snapshot=snapshot), row["signature"]):
+                continue
+            batch.append((row, identity))
+        if not batch:
             continue
-        identity = json.loads(row["identity_json"])
-        assembly = identity["assembly"]
-        source_key = (assembly, tuple(genes.get(variant_ids[row["variant_key"]], [])))
-        if source_key not in sources:
-            sources[source_key] = source_revision(assembly, record, source_key[1])
-        if row["source_revision"] != sources[source_key] or row["input_revision"] != inputs.get(variant_ids[row["variant_key"]]):
-            continue
-        snapshot = json.loads(row["snapshot_json"])
-        if snapshot and pvs1.needs_review(dict(signature=row["signature"], snapshot=snapshot), row["signature"]):
-            continue
-        assessment = apply_view(json.loads(row["result_json"]))["assessment"]
-        result.setdefault(row["variant_key"], []).append(dict(identity=identity, automatic=True,
-            classification=assessment["classification"], points=assessment["total_points"], requires_review=assessment["requires_review"],
-            applied_criteria=[{key: criterion[key] for key in ("code", "strength")} for criterion in assessment["criteria"]]))
+        with automatic_view(run_dir, (identity for _, identity in batch)) as apply_view:
+            for row, identity in batch:
+                assessment = apply_view(json.loads(row["result_json"]))["assessment"]
+                result.setdefault(row["variant_key"], []).append(dict(identity=identity, automatic=True,
+                    classification=assessment["classification"], points=assessment["total_points"], requires_review=assessment["requires_review"],
+                    applied_criteria=[{key: criterion[key] for key in ("code", "strength")} for criterion in assessment["criteria"]]))
     return result
 
 

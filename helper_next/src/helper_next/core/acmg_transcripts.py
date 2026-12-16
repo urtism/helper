@@ -126,6 +126,10 @@ class TranscriptReferenceProvider:
         self.fetch_json = fetch_json or self._fetch_json
         self.rest_url = rest_url or os.environ.get("HELPER_ENSEMBL_REST_URL", "")
 
+    def cache_file(self, kind, identifier, assembly):
+        key = {"schema": VERSION, "assembly": assembly, kind: identifier, "release": self.release}
+        return key, self.cache / (digest(key)["value"] + ".json")
+
     def _host(self, assembly):
         return self.rest_url.rstrip("/") or (
             "https://rest.ensembl.org" if assembly == "GRCh38" else "https://grch37.rest.ensembl.org")
@@ -143,8 +147,7 @@ class TranscriptReferenceProvider:
                 raise ValueError("An exact Ensembl gene identifier is required")
             if assembly not in ("GRCh37", "GRCh38") or not self.release.isdigit():
                 raise ValueError("Explicit assembly and annotation Ensembl release required")
-            key = {"schema": VERSION, "assembly": assembly, "gene": gene, "release": self.release}
-            path = self.cache / (digest(key)["value"] + ".json")
+            key, path = self.cache_file("gene", gene, assembly)
             if path.is_file():
                 cached = json.loads(path.read_text())
                 if cached["key"] != key or cached["digest"] != digest(cached["raw"]):
@@ -234,8 +237,7 @@ class TranscriptReferenceProvider:
                 raise ValueError("An exact versioned Ensembl transcript is required; no RefSeq substitution")
             if assembly not in ("GRCh37", "GRCh38") or not self.release.isdigit():
                 raise ValueError("Explicit GRCh37/GRCh38 and HELPER_ENSEMBL_RELEASE required")
-            key = {"schema": VERSION, "assembly": assembly, "transcript": transcript, "release": self.release}
-            path = self.cache / (digest(key)["value"] + ".json")
+            key, path = self.cache_file("transcript", transcript, assembly)
             if path.is_file():
                 cached = json.loads(path.read_text())
                 if cached["key"] != key or cached["digest"] != digest(cached["raw"]):

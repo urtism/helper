@@ -5,7 +5,7 @@ import os
 import time
 from pathlib import Path
 
-from helper_next.core import acmg_reference, acmg_automatic_store
+from helper_next.core import acmg_automatic_store, acmg_population_preferences, acmg_population_rules, acmg_reference
 from helper_prioritization import RULESET_VERSION
 from helper_variants import clinvar_local, clingen_vcep_local, gene_phenotype, gnomad_frequency, liftover, quality_evidence
 
@@ -45,6 +45,7 @@ def detail_etag(database, record, identity, sample_id, variant_id, *, compact=Fa
     token = dict(format="helper-detail-revision-2", files=[file_revision(path) for path in paths],
                  record=record, reference_config=config, ruleset=RULESET_VERSION,
                  interpretations=acmg_automatic_store.user_revision((record or {}).get("run_dir")),
+                 population_policy=[acmg_population_rules.revision(), acmg_population_preferences.revision()],
                  sample=sample_id, variant=variant_id, compact=compact,
                  limit=submissions_limit, offset=submissions_offset, scoring_version=scoring_version,
                  freshness_window=int(time.time() // 60))

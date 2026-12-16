@@ -83,7 +83,7 @@ export function installVariantTooltips(root) {
       if (tooltip.showPopover) tooltip.showPopover();
       position();
     };
-    if (event.type === "focusin") show();
+    if (event.type === "focusin" || event.type === "click") show();
     else showTimer = setTimeout(show, 180);
   };
   const leave = event => {
@@ -103,7 +103,10 @@ export function installVariantTooltips(root) {
       event.stopPropagation();
     }
   }, options);
-  root.addEventListener("click", hide, options);
+  root.addEventListener("click", event => {
+    if (event.target instanceof Element && event.target.closest("[data-tooltip-on-click]")) enter(event);
+    else hide();
+  }, options);
   root.addEventListener("scroll", event => { if (!tooltip.contains(event.target)) hide(); }, options);
   window.addEventListener("resize", hide, options);
   window.addEventListener("scroll", event => { if (!event.composedPath().includes(tooltip)) hide(); }, options);

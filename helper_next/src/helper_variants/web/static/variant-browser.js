@@ -1,10 +1,10 @@
 import {vusScoreTier} from "./acmg-vus.js";
-import {installVariantTooltips} from "./variant-tooltips.js?v=20261125-local-chart-1";
+import {installVariantTooltips} from "./variant-tooltips.js?v=20261215-annotation-display";
 
 const ROW_HEIGHT = 36;
 const PAGE_SIZE = 200;
 const OVERSCAN = 8;
-const STYLESHEET_URL = new URL("./variant-browser.css?v=20261201-acmg-vus-colors", import.meta.url).href;
+const STYLESHEET_URL = new URL("./variant-browser.css?v=20261215-annotation-indicators", import.meta.url).href;
 const IGV_THEME_URL = new URL("./igv-theme.css?v=20261008-2", import.meta.url).href;
 const IGV_MODULE_URL = "https://cdn.jsdelivr.net/npm/igv@3.8.5/dist/igv.esm.min.js";
 const CLINICAL_BROWSER_URL = new URL("./clinical-browser.html?v=20261009-1", import.meta.url);
@@ -177,6 +177,37 @@ function filterTooltip(trigger, label, groups, message) {
   }
   if (message) tooltip.append(node("span", message));
   wrapper.append(trigger, tooltip);
+  return wrapper;
+}
+
+function selectedAnnotationGenes(workspace) {
+  const genes = workspace.gene ? [workspace.gene] : workspace.filters?.genes || [];
+  return new Set(genes.map(gene => gene.toUpperCase()));
+}
+
+function displayedAnnotation(item, genes) {
+  // The backend orders representatives by impact, overlap and gene name.
+  return item.display_annotations?.find(row => !genes.size || genes.has(row.gene.toUpperCase()));
+}
+
+function annotationDescription(annotation) {
+  return [annotation.transcript, annotation.transcript_type, annotation.consequence, annotation.impact].filter(Boolean).join(" · ");
+}
+
+function annotationHint(symbol, label, descriptions) {
+  const wrapper = node("span", undefined, "annotation-hint");
+  const button = node("button", symbol, "annotation-hint-button");
+  button.type = "button";
+  button.dataset.tooltipOnClick = "";
+  button.setAttribute("aria-label", label);
+  button.addEventListener("click", event => event.stopPropagation());
+  button.addEventListener("keydown", event => event.stopPropagation());
+  const tooltip = node("span");
+  tooltip.setAttribute("role", "tooltip");
+  const list = node("ul");
+  list.append(...descriptions.map(text => node("li", text)));
+  tooltip.append(node("strong", label), list);
+  wrapper.append(button, tooltip);
   return wrapper;
 }
 
@@ -1229,7 +1260,7 @@ class VariantBrowser extends HTMLElement {
       this.updateFilteredVariants(workspace);
       if (workspace.detail && !workspace.detail.loading) {
         const current = workspace.items.find(item => String(item.variant_id) === String(workspace.detail.variant_id));
-        if (current) workspace.detail.priority = current.priority;
+        if (current) Object.assign(workspace.detail, {priority: current.priority, tableItem: current});
         else workspace.detail = null;
       }
       workspace.cursor = null;
@@ -1300,7 +1331,7 @@ class VariantBrowser extends HTMLElement {
       workspace.scrollTop = 0;
       workspace.initialized = true;
       const selected = workspace.items.find(item => item.variant_id === workspace.detail?.variant_id);
-      if (selected) workspace.detail.priority = selected.priority;
+      if (selected) Object.assign(workspace.detail, {priority: selected.priority, tableItem: selected});
     } catch (error) {
       if (superseded() || error.name === "AbortError") return;
       if (cursor && error.message === "Prepared variant page changed. Reload the first page.") {
@@ -2264,6 +2295,11 @@ class VariantBrowser extends HTMLElement {
     const {key = "priority", direction = "desc"} = workspace.sort || {};
     const sign = direction === "desc" ? -1 : 1;
     const compare = (left, right) => left < right ? -1 : left > right ? 1 : 0;
+    const annotationOrder = key === "gene" || key === "consequence";
+    const genes = selectedAnnotationGenes(workspace);
+    const sortValues = annotationOrder ? new Map(workspace.items.map(item => [
+      item, (displayedAnnotation(item, genes) || item)[key],
+    ])) : null;
     // Sort only the complete rows already calculated by the server. Keep the
     // row/priority objects intact so the selected detail and explanations agree.
     workspace.items = workspace.items.slice().sort((left, right) => {
@@ -2273,9 +2309,9 @@ class VariantBrowser extends HTMLElement {
           || compare(left.priority?.score ?? 0, right.priority?.score ?? 0);
       } else if (key === "population_af") {
         order = compare(left.population_af ?? -1, right.population_af ?? -1);
-      } else if (key === "gene" || key === "consequence") {
-        let a = left[key] || "";
-        let b = right[key] || "";
+      } else if (annotationOrder) {
+        let a = sortValues.get(left) || "";
+        let b = sortValues.get(right) || "";
         // Empty text stays last in either direction, matching the table query.
         const missing = Number(!a.trim()) - Number(!b.trim());
         if (missing) return missing;
@@ -2375,7 +2411,7 @@ class VariantBrowser extends HTMLElement {
     this.loadVisibleCarrierCounts(workspace);
   }
 
-  variantCellNode(workspace, item, key) {
+  variantCellNode(workspace, item, key, annotation, genes = new Set()) {
     const cell = node("span");
     if (key === "population_af") {
       const button = this.variantSectionButton(
@@ -2453,14 +2489,45 @@ class VariantBrowser extends HTMLElement {
       cell.append(badge);
       return cell;
     }
-    if (key === "gene" && item.gene) {
-      cell.classList.add("gene-cell");
-      cell.title = `Right-click to open all ${item.gene} variants for this sample`;
+    if (key === "gene" && (annotation?.gene || item.gene)) {
+      const gene = (annotation || item).gene;
+      cell.classList.add("gene-cell", "annotation-cell");
+      const label = node("span", gene, "annotation-cell-label");
+      label.title = `Right-click to open all ${gene} variants for this sample`;
+      cell.append(label);
       cell.addEventListener("contextmenu", event => {
         event.preventDefault();
         event.stopPropagation();
-        this.openGeneWorkspace(workspace, item.gene);
+        this.openGeneWorkspace(workspace, gene);
       });
+      const related = item.display_annotations || [];
+      if (related.length > 1) {
+        const heading = related.every(row => row.overlaps) ? "Geni sovrapposti" : "Geni annotati";
+        cell.append(annotationHint("ⓘ", heading, related.map(row => {
+          const proximity = row.overlaps === false ? " · gene vicino" : "";
+          const outside = genes.size && !genes.has(row.gene.toUpperCase()) ? " · fuori pannello" : "";
+          const description = annotationDescription(row);
+          return `${row.gene}${description ? ` · ${description}` : ""}${proximity}${outside}`;
+        })));
+      }
+      return cell;
+    }
+    if (annotation && key === "consequence") {
+      cell.classList.add("annotation-cell", "annotation-effect-cell");
+      const label = node("span", value(annotation.consequence), "annotation-cell-label");
+      label.title = annotationDescription(annotation);
+      cell.append(label);
+      if (annotation.more_severe_transcript) {
+        cell.append(annotationHint("▲", "Conseguenza più severa su un altro trascritto", [
+          `${annotation.gene} · ${annotationDescription(annotation.more_severe_transcript)}`,
+        ]));
+      }
+      return cell;
+    }
+    if (annotation && ["hgvsc", "hgvsp", "exon_intron", "transcript"].includes(key)) {
+      cell.textContent = value(this.variantCell(annotation, key));
+      if (key === "transcript") cell.title = annotationDescription(annotation);
+      return cell;
     }
     cell.append(document.createTextNode(value(this.variantCell(item, key))));
     return cell;
@@ -2587,13 +2654,14 @@ class VariantBrowser extends HTMLElement {
     const layer = node("div", undefined, "row-layer");
     body.append(layer);
     viewport.append(header, body);
+    const genes = selectedAnnotationGenes(workspace);
     const renderVisible = () => {
       const offset = Math.max(0, viewport.scrollTop - header.offsetHeight);
       const start = Math.max(0, Math.floor(offset / ROW_HEIGHT) - OVERSCAN);
       const count = Math.ceil(viewport.clientHeight / ROW_HEIGHT) + OVERSCAN * 2;
       const end = Math.min(workspace.items.length, start + count);
       layer.style.transform = `translateY(${start * ROW_HEIGHT}px)`;
-      layer.replaceChildren(...workspace.items.slice(start, end).map(item => this.variantRow(workspace, item)));
+      layer.replaceChildren(...workspace.items.slice(start, end).map(item => this.variantRow(workspace, item, genes)));
       this.loadVisibleCarrierCounts(workspace);
       if (!workspace.sample.paged_variants && viewport.scrollTop + viewport.clientHeight >= viewport.scrollHeight - 240 && workspace.cursor && !workspace.loading) {
         this.loadPage(workspace);
@@ -2650,7 +2718,7 @@ class VariantBrowser extends HTMLElement {
     });
   }
 
-  variantRow(workspace, item) {
+  variantRow(workspace, item, genes = selectedAnnotationGenes(workspace)) {
     const selected = workspace.detail?.variant_id === item.variant_id;
     const row = node("div", undefined, `variant-grid variant-row${selected ? " selected" : ""}`);
     row.setAttribute("role", "button");
@@ -2658,7 +2726,8 @@ class VariantBrowser extends HTMLElement {
     row.tabIndex = 0;
     row.style.gridTemplateColumns = this.columnTemplate();
     row.style.minWidth = `${this.columnTableWidth()}px`;
-    this.columnOrder.forEach(key => row.append(this.variantCellNode(workspace, item, key)));
+    const annotation = displayedAnnotation(item, genes);
+    this.columnOrder.forEach(key => row.append(this.variantCellNode(workspace, item, key, annotation, genes)));
     row.addEventListener("click", () => this.loadDetail(workspace, item.variant_id));
     row.addEventListener("keydown", event => {
       if (event.key === "Enter" || event.key === " ") {
@@ -3314,6 +3383,8 @@ class VariantBrowser extends HTMLElement {
       workspace.items = workspace.items.filter(item => item.variant_id !== workspace.pinnedVariantId);
       workspace.pinnedVariantId = null;
     }
+    const openedItem = workspace.items?.find(item => String(item.variant_id) === String(variantId))
+      || (workspace.detail?.variant_id === variantId ? workspace.detail.tableItem : null);
     workspace.detailController?.abort();
     workspace.liftoverController?.abort();
     workspace.gnomadFrequencyController?.abort();
@@ -3360,6 +3431,7 @@ class VariantBrowser extends HTMLElement {
       }
       workspace.detail = {
         ...detail, variant_id: variantId, carriers: null, carriersLoading: true,
+        tableItem: priorityItem || openedItem,
         openSection: section,
         genePhenotypes: [], genePhenotypesLoading: true,
         classifications: [], classificationsLoading: true,
@@ -3893,7 +3965,10 @@ class VariantBrowser extends HTMLElement {
     const calls = detail.calls || [];
     const annotations = detail.annotations || [];
     const identity = node("div", undefined, "detail-identity");
-    const annotationLabel = this.variantDetailAnnotationLabel(annotations);
+    const tableItem = workspace.items?.find(item => String(item.variant_id) === String(detail.variant_id))
+      || detail.tableItem;
+    const representative = tableItem && (displayedAnnotation(tableItem, selectedAnnotationGenes(workspace)) || tableItem);
+    const annotationLabel = this.variantDetailAnnotationLabel(annotations, representative);
     identity.append(this.variantDetailIdentityRow({
       reference_build: detail.reference_build, chromosome: detail.chromosome,
       position: detail.position, reference: detail.reference, alternate: detail.alternate,
@@ -4347,8 +4422,8 @@ class VariantBrowser extends HTMLElement {
     return row;
   }
 
-  variantDetailAnnotationLabel(annotations = []) {
-    const annotation = annotations.find(item => item.canonical)
+  variantDetailAnnotationLabel(annotations = [], representative = null) {
+    const annotation = representative || annotations.find(item => item.canonical)
       || annotations.find(item => item.gene || item.hgvsc || item.hgvsp);
     if (!annotation) return "";
     const gene = String(annotation.gene || "").trim();

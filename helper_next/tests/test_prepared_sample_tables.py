@@ -94,6 +94,44 @@ print(status,payload['items'][0]['variant_id'])
     assert reopened.stdout.strip() == f"hit {expected[0]['variant_id']}"
 
 
+def test_annotation_display_reuses_mane_and_orders_paged_genes_within_panel(prepared, monkeypatch):
+    database, sample, _, record, _, _ = prepared
+    with store.connect(database) as db:
+        release = db.execute("SELECT id FROM annotation_releases").fetchone()[0]
+        store.record_annotation(db, 1, release, gene="GENE1", transcript="TX-MANE.1", impact="MODERATE",
+                                consequence="missense_variant", hgvsc="c.8A>G",
+                                metadata={"fields": {"MANE_SELECT": "NM_000001.1", "EXON": "3/6"}})
+        store.record_annotation(db, 1, release, gene="GENE1", transcript="TX-STOP.1", impact="HIGH",
+                                consequence="stop_gained", metadata={"fields": {"MANE_PLUS_CLINICAL": "NM_000002.1"}})
+        store.record_annotation(db, 1, release, gene="ZETA", transcript="TX-ZETA.1", impact="HIGH",
+                                consequence="stop_gained", canonical=True)
+        store.record_annotation(db, 3, release, gene="GENE2", transcript="TX-3-ALT", impact="MODERATE",
+                                consequence="missense_variant")
+
+    items = query.list_variants(database, sample, record=record, load_all=True)["items"]
+    first_item = next(item for item in items if item["variant_id"] == 1)
+    zeta, gene1 = first_item["display_annotations"]
+    assert (zeta["gene"], zeta["transcript_type"], zeta["impact"]) == ("ZETA", "Canonical", "HIGH")
+    assert (gene1["gene"], gene1["transcript"], gene1["transcript_type"], gene1["exon_intron"]) == (
+        "GENE1", "TX-MANE.1", "MANE Select", "Exon 3/6")
+    assert gene1["more_severe_transcript"] == dict(transcript="TX-STOP.1", transcript_type="MANE Plus Clinical",
+                                                  consequence="stop_gained", impact="HIGH")
+    assert next(item for item in items if item["variant_id"] == 3)["display_annotations"][0]["transcript"] == "TX-3-ALT"
+
+    unfiltered, status = sample_variant_view.page(database, record, "RUN", sample, dict(limit=1, sort_by="gene"))
+    assert status == "miss" and unfiltered["items"][0]["variant_id"] == 2
+    monkeypatch.setattr(query, "score_variant", lambda *args, **kwargs: pytest.fail("Panel display must reuse Priority"))
+    filtered, status = sample_variant_view.page(database, record, "RUN", sample,
+                                                 dict(limit=1, sort_by="gene", genes=["GENE1", "GENE2"]))
+    assert status == "hit" and filtered["items"][0]["variant_id"] == 1
+    assert filtered["items"][0]["display_annotations"] == first_item["display_annotations"]
+    assert filtered["items"][0]["priority"] == first_item["priority"]
+    second, status = sample_variant_view.page(database, record, "RUN", sample,
+                                               dict(limit=1, sort_by="gene", genes=["GENE1", "GENE2"],
+                                                    cursor=filtered["next_cursor"]))
+    assert status == "hit" and second["items"][0]["variant_id"] == 2
+
+
 def test_prepared_pages_invalidate_on_clinvar_but_reuse_priority_after_worksheet_save(prepared, tmp_path, monkeypatch):
     from fastapi import HTTPException
     from helper_next.core import acmg_classification, acmg_classification_store

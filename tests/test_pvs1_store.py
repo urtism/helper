@@ -134,13 +134,14 @@ def test_pending_saves_are_bounded_expire_and_are_run_scoped(monkeypatch, tmp_pa
 def test_api_saves_the_evaluated_result_without_new_analysis(indexed, monkeypatch):
     run_dir, _, payload = indexed
     response = api.evaluate_pvs1({**payload, "strength_override": "SUPPORTING"})
-    assert "evaluation_id" in response and not saved.path(run_dir).exists()
+    assert "evaluation_id" in response and saved.path(run_dir).is_file()
     def fail(*args, **kwargs):
         pytest.fail("Persistence must not recalculate")
 
     monkeypatch.setattr(acmg_molecular_impact, "analyze_transcripts", fail)
     monkeypatch.setattr(acmg_evaluation, "calculate_pvs1", fail)
     monkeypatch.setattr(acmg_evaluation, "resolve_pvs1_mechanism", fail)
+    assert api.evaluate_pvs1(payload)["result"]["applied_strength"] == "VERY_STRONG"
     assert api.saved_evaluation(payload)["saved"] is None
     record = api.save_evaluation(dict(run_id="run", evaluation_id=response["evaluation_id"], note="Synthetic review"))["saved"]
     assert record["snapshot"]["result"]["applied_strength"] == "SUPPORTING"
@@ -183,7 +184,7 @@ def test_context_lookup_does_not_reload_public_associations(indexed, monkeypatch
             api._saved_selection({**selection, "interpretation_context": {**context, field: None}})
 
 
-def test_updated_annotation_is_flagged_and_old_evaluation_cannot_be_saved(indexed):
+def test_updated_annotation_is_flagged_and_old_evaluation_cannot_be_saved(indexed, monkeypatch):
     _, database, payload = indexed
     response = api.evaluate_pvs1(payload)
     api.save_evaluation(dict(run_id="run", evaluation_id=response["evaluation_id"]))
@@ -193,6 +194,17 @@ def test_updated_annotation_is_flagged_and_old_evaluation_cannot_be_saved(indexe
     with pytest.raises(HTTPException) as exc:
         api.save_evaluation(dict(run_id="run", evaluation_id=response["evaluation_id"]))
     assert "Dati aggiornati" in exc.value.detail
+    evaluated = []
+    calculate = acmg_evaluation.calculate_pvs1
+
+    def counted(*args, **kwargs):
+        evaluated.append(True)
+        return calculate(*args, **kwargs)
+
+    monkeypatch.setattr(acmg_evaluation, "calculate_pvs1", counted)
+    assert api.evaluate_pvs1(payload)["evaluation_signature"] != response["evaluation_signature"]
+    api.evaluate_pvs1(payload)
+    assert evaluated == [True]
 
 
 def test_storage_preparation_failure_does_not_block_calculation(indexed, monkeypatch):

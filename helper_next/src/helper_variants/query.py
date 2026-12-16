@@ -7,9 +7,10 @@ import os
 import re
 import threading
 from contextlib import nullcontext
+from itertools import groupby
 
 from helper_prioritization import RULESET_VERSION, apply_clinvar_evidence, get_profile, score_variant
-from helper_variants import gene_phenotype, gnomad_frequency, quality_evidence, store
+from helper_variants import annotation_display, gene_phenotype, gnomad_frequency, quality_evidence, store
 from helper_variants.clinvar_adapter import LocalEvidence, table_classifications
 
 
@@ -435,8 +436,9 @@ def _list_variants(database, sample_id, cursor=None, limit=DEFAULT_PAGE_SIZE, ge
             next_cursor = _encode_cursor(int(sample_id), items[-1]["variant_id"], signature)
         else:
             next_cursor = None
+        annotations = _attach_annotation_display(db, items, include_filters=load_all)
         if load_all:
-            _attach_sample_filter_data(database, db, sample_id, items)
+            _attach_sample_filter_data(database, db, sample_id, items, annotations)
         indexed = {row["variant_id"]: (row["genotype_filter"], metadata, row["call_count"])
                    for row, metadata in zip(score_rows, variant_metadata)}
         _attach_quality_flags(items, indexed, (record or {}).get("run_dir"), sample["display_name"])
@@ -1206,26 +1208,41 @@ def _family_call_exists(prefix, variant_expression, heterozygous=False):
     ).format(call, analysis, variant_expression, _family_call_condition(call, heterozygous))
 
 
-def _attach_sample_filter_data(database, db, sample_id, items):
+def _attach_annotation_display(db, items, *, include_filters):
+    if not items:
+        return {}
+    indexed = {item["variant_id"]: item for item in items}
+    annotations = {}
+    rows = db.execute(
+        "SELECT variant_id,gene,transcript,consequence,impact,canonical,hgvsc,hgvsp,population_af,metadata_json FROM annotations "
+        "WHERE variant_id IN (SELECT value FROM json_each(?)) "
+        "ORDER BY variant_id, canonical DESC, CASE impact WHEN 'HIGH' THEN 0 WHEN 'MODERATE' THEN 1 "
+        "WHEN 'LOW' THEN 2 WHEN 'MODIFIER' THEN 3 ELSE 4 END, release_id DESC,id", (json.dumps(list(indexed)),)
+    )
+    for variant, group in groupby(rows, key=lambda row: row["variant_id"]):
+        display, filters = [], []
+        for row in group:
+            metadata = _json_value(row["metadata_json"])
+            fields = (metadata or {}).get("fields") or {}
+            display.append(dict(row, fields=fields, exon_intron=_annotation_exon_intron(metadata, row["consequence"])))
+            if include_filters:
+                frequencies = {"MAX_AF": row["population_af"]}
+                frequencies.update((key, value) for key, value in fields.items()
+                                   if key != "MAX_AF" and (key.upper() == "AF" or key.upper().endswith("_AF")))
+                filters.append(dict(gene=row["gene"], consequence=row["consequence"], population_frequencies=frequencies))
+        summaries = annotation_display.gene_summaries(display)
+        if summaries:
+            indexed[variant]["display_annotations"] = summaries
+        if include_filters:
+            annotations[variant] = filters
+    return annotations
+
+
+def _attach_sample_filter_data(database, db, sample_id, items, annotations):
     """Supply local table filters once, without changing already computed scores."""
     if not items:
         return
     ids = json.dumps([item["variant_id"] for item in items])
-    annotations = {}
-    for row in db.execute(
-        "SELECT variant_id,gene,consequence,population_af,metadata_json FROM annotations "
-        "WHERE variant_id IN (SELECT value FROM json_each(?)) "
-        "ORDER BY canonical DESC, CASE impact WHEN 'HIGH' THEN 0 WHEN 'MODERATE' THEN 1 "
-        "WHEN 'LOW' THEN 2 WHEN 'MODIFIER' THEN 3 ELSE 4 END, release_id DESC,id", (ids,)
-    ):
-        fields = (_json_value(row["metadata_json"]) or {}).get("fields") or {}
-        annotations.setdefault(row["variant_id"], []).append(dict(
-            gene=row["gene"], consequence=row["consequence"],
-            population_frequencies={"MAX_AF": row["population_af"], **{
-                key: value for key, value in fields.items()
-                if key != "MAX_AF" and (key.upper() == "AF" or key.upper().endswith("_AF"))
-            }},
-        ))
     father, mother = _family_parent_ids(database, sample_id)
     members = _family_member_ids(database, sample_id) | {int(sample_id)}
     members.update(parent for parent in (father, mother) if parent is not None)

@@ -13,11 +13,11 @@ from helper_next.core import sample_table_cache
 from helper_next.core.acmg_digest import digest
 from helper_next.core.variant_detail_cache import file_revision
 from helper_prioritization import engine, get_profile
-from helper_variants import clinvar_adapter, clinvar_local, gene_phenotype, gnomad_frequency, liftover, quality_evidence, query, store
+from helper_variants import annotation_display, clinvar_adapter, clinvar_local, gene_phenotype, gnomad_frequency, liftover, quality_evidence, query, store
 
 
 PAGED_SAMPLE_SIZE = 2000
-VERSION = 1
+VERSION = 2
 _SCHEMA = """
 CREATE TABLE manifest (value TEXT NOT NULL);
 CREATE TABLE results (
@@ -77,7 +77,7 @@ def _signature(database, record, sample_id, profile):
     paths = [
         clinvar_local.database_path(), gene_phenotype.cache_path(),
         gnomad_frequency.cache_path(), liftover.cache_path(),
-        __file__, query.__file__, engine.__file__, clinvar_adapter.__file__,
+        __file__, query.__file__, engine.__file__, annotation_display.__file__, clinvar_adapter.__file__,
         clinvar_local.__file__, gene_phenotype.__file__, gnomad_frequency.__file__,
         liftover.__file__, quality_evidence.__file__,
     ]
@@ -132,9 +132,10 @@ def _row(item):
         if status.strip()
     })
     payload = {key: value for key, value in item.items() if key != "filter_data"}
+    representative = (item.get("display_annotations") or [item])[0]
     return (
         item["variant_id"], priority["normalized_score"], priority["score"], priority["band"],
-        item.get("gene") or "", item.get("consequence") or "", _clinical_rank(item.get("clinical_significance") or ""),
+        representative.get("gene") or "", representative.get("consequence") or "", _clinical_rank(item.get("clinical_significance") or ""),
         _number(item.get("population_af"), 1), _number(item.get("depth")), _number(item.get("allele_fraction"), 1),
         _number(item.get("quality")), _encode([value.lower() for value in item.get("zygosities", [])]),
         item["chromosome"].upper().removeprefix("CHR"), _encode(statuses), _encode(filters), _encode(payload),
@@ -258,7 +259,7 @@ def _filter_sql(filters, variant_id):
     return join + where, join_parameters + parameters
 
 
-def _read_page(db, manifest, sample_id, selection, cursor, limit, sort, direction, clauses, parameters):
+def _read_page(db, manifest, sample_id, selection, cursor, limit, sort, direction, clauses, parameters, genes):
     cursor_key = digest([selection, manifest["generation"]])["value"]
     offset = 0
     if cursor:
@@ -273,9 +274,21 @@ def _read_page(db, manifest, sample_id, selection, cursor, limit, sort, directio
         "population_af": f"r.af {direction}",
         "clinical_significance": f"r.clinical_rank {direction}",
     }[sort]
+    sort_projection, sort_parameters = "", ()
+    if genes and sort in {"gene", "consequence"}:
+        # Match the browser's first representative in the active panel before paginating.
+        sort_projection = f""", COALESCE((
+            SELECT a.value ->> '$.{sort}' FROM json_each(r.payload, '$.display_annotations') a
+            WHERE a.value ->> '$.gene' COLLATE NOCASE IN (SELECT value FROM json_each(?))
+            ORDER BY a.key LIMIT 1
+        ), r.{sort}) AS display_order"""
+        sort_parameters = (_encode(genes),)
+        collation = " COLLATE NOCASE" if sort == "gene" else ""
+        expression = f"trim(display_order) = '', display_order{collation} {direction}"
     db.create_function("valid_frequency", 1, lambda raw: _number(raw, 1), deterministic=True)
-    rows = db.execute("SELECT r.payload, r.filter_data FROM results r" + clauses
-                      + f" ORDER BY {expression}, r.variant_id LIMIT ? OFFSET ?", (*parameters, limit + 1, offset)).fetchall()
+    rows = db.execute("SELECT r.payload, r.filter_data" + sort_projection + " FROM results r" + clauses
+                      + f" ORDER BY {expression}, r.variant_id LIMIT ? OFFSET ?",
+                      (*sort_parameters, *parameters, limit + 1, offset)).fetchall()
     return dict(manifest["header"], items=[dict(json.loads(row[0]), filter_data=json.loads(row[1])) for row in rows[:limit]],
                 limit=limit, page_offset=offset, sort_by=sort, sort_direction=direction,
                 next_cursor=query._encode_offset_cursor(sample_id, offset + limit, cursor_key) if len(rows) > limit else None,
@@ -376,7 +389,8 @@ def page(database, record, identifier, sample_id, options):
         return query.list_variants(database, sample_id, record=record, load_all=True, scoring_version=profile["version"])
 
     def read(db, manifest):
-        return _read_page(db, manifest, sample_id, selection, options.get("cursor"), limit, sort, direction, clauses, parameters)
+        return _read_page(db, manifest, sample_id, selection, options.get("cursor"), limit, sort, direction,
+                          clauses, parameters, filters["genes"])
 
     return _get_or_build(filename, current_signature, build, read)
 

@@ -114,6 +114,21 @@ def _reference(chunk, token, info_path, info_token, gene, chromosome, transcript
     return reference
 
 
+def reference_regions(assembly, release, chromosome, position, cache_root=None):
+    root = Path(cache_root or os.environ.get("HELPER_VEP_CACHE", Path.home() / ".vep")).expanduser().resolve()
+    for species in ("homo_sapiens_merged", "homo_sapiens"):
+        directory = root / species / (release + "_" + assembly)
+        info = directory / "info.txt"
+        region = directory / chromosome
+        chunks = []
+        if info.is_file():
+            for chunk in sorted(region.glob("*.gz")):
+                span = re.fullmatch(r"([0-9]+)-([0-9]+)\.gz", chunk.name)
+                if span and int(span[1]) <= position <= int(span[2]):
+                    chunks.append(chunk)
+        yield info, region, chunks
+
+
 def local_transcript_reference(variant, gene, transcript, release, *, cache_root=None):
     """Read only configured/default VEP roots; never use paths supplied by a VCF."""
     result = {"source_id": "vep_transcript", "status": "NOT_AVAILABLE", "data": None}
@@ -123,16 +138,10 @@ def local_transcript_reference(variant, gene, transcript, release, *, cache_root
             or not re.fullmatch(r"ENSG[0-9]+", gene or "") or not release.isdigit()
             or assembly not in {"GRCh37", "GRCh38"} or not re.fullmatch(r"[1-9]|1[0-9]|2[0-2]|X|Y", chromosome)):
         return result
-    root = Path(cache_root or os.environ.get("HELPER_VEP_CACHE", Path.home() / ".vep")).expanduser().resolve()
-    for species in ("homo_sapiens_merged", "homo_sapiens"):
-        directory = root / species / (release + "_" + assembly)
-        info = directory / "info.txt"
+    for info, _, chunks in reference_regions(assembly, release, chromosome, variant["position"], cache_root):
         if not info.is_file():
             continue
-        for chunk in sorted((directory / chromosome).glob("*.gz")):
-            span = re.fullmatch(r"([0-9]+)-([0-9]+)\.gz", chunk.name)
-            if not span or not int(span[1]) <= variant["position"] <= int(span[2]):
-                continue
+        for chunk in chunks:
             try:
                 reference = _reference(str(chunk), _token(chunk), str(info), _token(info), gene, chromosome,
                                        transcript, assembly, release)

@@ -18,7 +18,7 @@ from helper_next.core import acmg_population, acmg_population_automatic, acmg_po
 from helper_next.core.acmg_digest import digest
 from helper_next.core.variant_detail_cache import file_revision
 from helper_prioritization import RULESET_VERSION
-from helper_variants import clinvar_local, gene_phenotype, gnomad_frequency, liftover, quality_evidence, query, store, table_transport
+from helper_variants import annotation_display, clinvar_local, gene_phenotype, gnomad_frequency, liftover, quality_evidence, query, store, table_transport
 
 
 FORMAT = 'helper-sample-table-cache-1'
@@ -60,7 +60,7 @@ def signature(database, record, dependencies):
     paths.extend(dependencies)
     # Code updates also invalidate disposable responses when a scientific
     # module's version constant has not changed.
-    paths.extend(module.__file__ for module in (query, quality_evidence, table_transport, acmg_automatic_store, acmg_classification,
+    paths.extend(module.__file__ for module in (query, annotation_display, quality_evidence, table_transport, acmg_automatic_store, acmg_classification,
                                               acmg_evaluation, acmg_population,
                                               acmg_population_automatic, gnomad_frequency))
     paths.extend((__file__, Path(__file__).parents[1] / 'api' / 'variants.py'))

@@ -16,8 +16,9 @@ from functools import lru_cache
 from helper_next.core.acmg_sources import SourceManager
 from helper_next.core.acmg_digest import digest
 from helper_next.core.acmg_pvs1 import SOFTWARE as NONSENSE_VERSION
+from helper_next.core.acmg_pvs1_store import file_states
 from helper_next.core.acmg_transcripts import TranscriptReferenceProvider, primary_chromosome
-from helper_next.core.acmg_vep_reference import local_transcript_reference
+from helper_next.core.acmg_vep_reference import local_transcript_reference, reference_regions
 from helper_next.core.acmg_splice import splice_impact
 from helper_next.core.acmg_splice_prediction import spliceai_prediction
 from pvs1.impact import VERSION, molecular_impact
@@ -117,6 +118,33 @@ def _gene(annotation):
         if candidate and re.fullmatch(r"ENSG[0-9]+(?:\.[0-9]+)?", candidate):
             return candidate
     return None
+
+
+def reference_settings():
+    return [os.environ.get(name) for name in ("HELPER_VEP_CACHE", "HELPER_TRANSCRIPT_CACHE",
+            "HELPER_TRANSCRIPT_FETCH", "HELPER_ENSEMBL_RELEASE", "HELPER_ENSEMBL_REST_URL")]
+
+
+def reference_files(detail, annotation, resolved_transcript=None):
+    """Track selected local and Ensembl artifacts, including newly installed ones."""
+    release, basis = annotation_release(annotation)
+    if not release and "Conflicting" not in basis:
+        release = os.environ.get("HELPER_ENSEMBL_RELEASE", "")
+    if not release or not release.isdigit():
+        return {}
+    assembly = {"hg19": "GRCh37", "hg38": "GRCh38", "grch37": "GRCh37", "grch38": "GRCh38"}.get(
+        str(detail["reference_build"]).lower(), detail["reference_build"])
+    chromosome = str(primary_chromosome(detail["chromosome"]))
+    transcript = annotation.get("transcript") or ""
+    gene = _gene(annotation)
+    provider = TranscriptReferenceProvider(release=release)
+    files = [provider.cache_file("transcript", resolved_transcript or transcript, assembly)[1]]
+    if gene and not re.fullmatch(r"ENST[0-9]+\.[0-9]+", transcript):
+        files.append(provider.cache_file("gene", gene, assembly)[1])
+    if assembly in {"GRCh37", "GRCh38"} and re.fullmatch(r"[1-9]|1[0-9]|2[0-2]|X|Y", chromosome):
+        for info, directory, chunks in reference_regions(assembly, release, chromosome, detail["position"]):
+            files.extend((info, directory, *chunks))
+    return file_states(map(str, files))
 
 
 def analyze_transcripts(detail, selected, manager=None, *, selected_only=False, record=None):

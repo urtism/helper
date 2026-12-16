@@ -166,11 +166,13 @@ def test_source_errors_are_not_cached_as_healthy_details(tmp_path, monkeypatch):
     assert "etag" not in response.headers
 
 
-@pytest.mark.parametrize("change", ["run_wal", "gnomad", "clinvar", "vcep", "gene", "quality", "fasta", "fai", "profile", "representation", "freshness"])
+@pytest.mark.parametrize("change", ["run_wal", "gnomad", "clinvar", "vcep", "gene", "quality", "fasta", "fai", "profile", "acmg_policy", "representation", "freshness"])
 def test_detail_validator_tracks_evidence_reference_and_representation(tmp_path, monkeypatch, change):
     database, sample, _, record = local_entry(tmp_path, monkeypatch)
     clock = [1800000000]
     monkeypatch.setattr(variant_detail_cache.time, "time", lambda: clock[0])
+    policy = tmp_path / "population-policy.json"
+    monkeypatch.setenv("HELPER_ACMG_POPULATION_RULES", str(policy))
     identity = query.variant_identity(database, sample, 1)
     options = {}
     token = lambda: variant_detail_cache.detail_etag(database, record, identity, sample, 1, **options)
@@ -198,6 +200,8 @@ def test_detail_validator_tracks_evidence_reference_and_representation(tmp_path,
             path.write_text("updated sample quality report\n")
         elif change == "profile":
             options["scoring_version"] = "other-profile"
+        elif change == "acmg_policy":
+            policy.write_text('{"schema_version":1,"profiles":[]}')
         elif change == "representation":
             options["compact"] = True
         else:

@@ -575,6 +575,12 @@ h3, h4, h5, p { margin: 0; }
 .priority-p4 { background: #eef1f4; border-color: #d6dce4; color: #596879; }
 .priority-badge:hover, .priority-badge:focus-visible { box-shadow: 0 0 0 2px rgba(50, 107, 136, .18); }
 .gene-cell { cursor: context-menu; font-weight: 600; text-decoration: underline dotted #9ba8b6; text-underline-offset: 3px; }
+.annotation-cell { align-items: center; display: flex; gap: 5px; }
+.annotation-cell-label { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.annotation-hint { display: inline-flex; flex: 0 0 17px; }
+.annotation-hint-button { background: transparent; border: 0; border-radius: 3px; color: #276a8a; cursor: help; font-size: 11px; line-height: 1.3; min-width: 17px; padding: 1px 2px; }
+.annotation-hint-button:hover, .annotation-hint-button:focus-visible { background: #dceaf1; outline: 1px solid #326b88; }
+.annotation-effect-cell .annotation-hint-button { color: #8a5412; }
 .virtual-body { min-width: 1060px; position: relative; }
 .row-layer { left: 0; position: absolute; right: 0; top: 0; }
 .variant-row {

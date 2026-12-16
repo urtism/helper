@@ -478,7 +478,8 @@ def test_variant_hgvs_is_compact_and_detail_panel_can_be_closed():
     assert 'workspace-grid${displayDetail ? "" : " detail-closed"}' in source
     assert 'node("button", "×", "detail-close")' in source
     assert "workspace.detail = null" in source
-    assert "variantDetailAnnotationLabel(annotations = [])" in source
+    assert "variantDetailAnnotationLabel(annotations, representative)" in source
+    assert "displayedAnnotation(tableItem, selectedAnnotationGenes(workspace))" in source
     assert "annotations.find(item => item.canonical)" in source
     assert 'const coding = [gene, hgvsc].filter(Boolean).join(":")' in source
     assert 'hgvsp ? `(${hgvsp})` : ""' in source

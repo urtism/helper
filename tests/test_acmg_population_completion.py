@@ -355,7 +355,7 @@ def test_classification_preview_save_and_automatic_view_enforce_source_context_g
     benign=[dict(code='BS2',strength='STRONG'),dict(code='BS3',strength='STRONG')]
     criteria=evaluated['criteria']+benign
     monkeypatch.setattr(api,'_classification_selection',lambda payload:(tmp_path,selected,'signature',False))
-    monkeypatch.setattr(acmg_evaluation,'population_evaluation',lambda identity:evaluated)
+    monkeypatch.setattr(acmg_evaluation,'population_evaluation',lambda identity,**kwargs:evaluated)
     preview=api.preview_classification(dict(context_id='synthetic',criteria=criteria))
     assert preview['requires_review'] and any('benigna' in warning for warning in preview['warnings'])
     with pytest.raises(HTTPException) as exc:

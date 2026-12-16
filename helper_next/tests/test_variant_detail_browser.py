@@ -26,6 +26,12 @@ def test_detail_updates_preserve_table_sections_and_focus_in_browser(tmp_path, m
         "chr1\t2\tS1\tA\tG\tREVIEW\tPASS\tPASS\tQC_ALLELE_BALANCE_OUTLIER\t0.8\t.\t.\t.\t.\n"
     )
     with store.connect(database) as db:
+        release = db.execute("SELECT id FROM annotation_releases").fetchone()[0]
+        store.record_annotation(db, 1, release, gene="GENE1", transcript="TX-STOP",
+                                consequence="stop_gained", impact="HIGH")
+        newer = store.register_annotation_release(db, "release-2", "VEP", "GRCh38")
+        store.record_annotation(db, 1, newer, gene="OTHER", transcript="TX-OTHER", hgvsc="c.-10A>G",
+                                consequence="upstream_gene_variant", impact="MODIFIER", canonical=True)
         db.execute(
             "UPDATE calls SET depth=19, reference_depth=16, alternate_depth=3, allele_fraction=NULL, genotype_quality=15 "
             "WHERE variant_id=1 AND analysis_id IN (SELECT id FROM analyses WHERE sample_id=?)", (sample,),
@@ -77,6 +83,25 @@ def test_detail_updates_preserve_table_sections_and_focus_in_browser(tmp_path, m
         assert(JSON.stringify(viewer.loadColumnOrder().filter(key=>!newColumns.includes(key)))===JSON.stringify(originalColumns),'Migration retains existing column order');
         const tableItem=workspace.items.find(item=>item.variant_id===1);
         await new Promise(resolve=>requestAnimationFrame(resolve));
+        const annotationRow=viewer.shadowRoot.querySelector('.table-population-af[data-variant-id="1"]').closest('.variant-row');
+        const geneHint=annotationRow.querySelector('.gene-cell .annotation-hint-button');
+        const impactHint=annotationRow.querySelector('.annotation-effect-cell .annotation-hint-button');
+        const floatingTooltip=viewer.shadowRoot.querySelector('.variant-tooltip');
+        assert(geneHint.textContent==='ⓘ' && impactHint.textContent==='▲','Both annotation indicators are rendered');
+        for (const hint of [geneHint, impactHint]) {
+          const button=hint.getBoundingClientRect();
+          const cell=hint.closest('.annotation-cell').getBoundingClientRect();
+          assert(button.width>0 && button.left>=cell.left && button.right<=cell.right,
+            'The annotation indicator fits inside its table cell');
+        }
+        geneHint.click();
+        assert(!floatingTooltip.hidden && floatingTooltip.textContent.includes('OTHER · TX-OTHER · Canonical · upstream_gene_variant · MODIFIER · gene vicino'),
+          'The gene indicator opens a tooltip with the neighboring gene and transcript');
+        impactHint.focus({preventScroll:true});
+        assert(!floatingTooltip.hidden && floatingTooltip.textContent.includes('GENE1 · TX-STOP · stop_gained · HIGH'),
+          'The impact indicator opens its own tooltip on keyboard focus');
+        impactHint.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
+        assert(floatingTooltip.hidden && !workspace.detail,'Closing an annotation tooltip leaves the table selected');
         const priorityBadge=viewer.shadowRoot.querySelector('.priority-badge');
         priorityBadge.click();
         const priorityPanel=viewer.shadowRoot.querySelector('.priority-explanation-panel');
@@ -126,8 +151,24 @@ def test_detail_updates_preserve_table_sections_and_focus_in_browser(tmp_path, m
         assert(acmg.open && viewer.shadowRoot.querySelector('.detail-panel')===openedPanel,'Existing detail opens ACMG without rebuilding');
         await viewer.loadDetail(workspace,1);
         await new Promise(resolve=>setTimeout(resolve,0));
-        assert(workspace.detail.annotations.length===2,'Compact detail restores all transcript annotations');
+        assert(workspace.detail.annotations.length===4,'Compact detail restores all transcript annotations');
         assert(typeof workspace.detail.annotations[0].release_resources==='object','Release provenance expanded');
+        assert(workspace.detail.annotations[0].gene==='OTHER','The first canonical annotation differs from the table gene');
+        const detailGene=()=>viewer.shadowRoot.querySelector('.detail-identity-row.original .detail-annotation').textContent;
+        const tableGene=()=>viewer.shadowRoot.querySelector('.table-population-af[data-variant-id="1"]').closest('.variant-row')
+          .querySelector('.gene-cell .annotation-cell-label').textContent;
+        assert(tableGene()==='GENE1' && detailGene()==='GENE1:c.1A>G (p.Lys1Arg)',
+          'The detail header uses the table gene and transcript before the first canonical annotation');
+        workspace.filters.genes=['OTHER'];
+        viewer.updateFilteredVariants(workspace);
+        await new Promise(resolve=>requestAnimationFrame(resolve));
+        assert(tableGene()==='OTHER' && detailGene()==='OTHER:c.-10A>G',
+          'Changing the panel updates the table and the open detail header together');
+        workspace.filters.genes=[];
+        viewer.updateFilteredVariants(workspace);
+        await new Promise(resolve=>requestAnimationFrame(resolve));
+        assert(tableGene()==='GENE1' && detailGene()==='GENE1:c.1A>G (p.Lys1Arg)',
+          'Clearing the panel restores the primary gene in both views');
         const table=viewer.shadowRoot.querySelector('.variant-viewport');
         const panel=viewer.shadowRoot.querySelector('.detail-panel');
         const panelBody=panel.querySelector('.detail-panel-scroll');

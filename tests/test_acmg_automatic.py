@@ -299,7 +299,7 @@ def test_registered_origin_is_verified_saved_and_reopened(automatic, monkeypatch
     def evidence_id(identity):
         return digest([identity, revision])["value"]
 
-    def reader(_identities):
+    def reader(_identities, *, results):
         def evaluate(identity):
             criterion = dict(code="BS2", strength="STRONG", origin="SYNTHETIC_EVALUATED",
                              synthetic_evidence_id=evidence_id(identity), source="Synthetic test")

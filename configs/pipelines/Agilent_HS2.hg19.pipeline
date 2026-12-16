@@ -399,7 +399,9 @@
                     "--allele_number",
                     "--safe",
                     "--plugin",
-                    "SpliceAI,snv=/media/jarvis/STORAGE1/VEP_PLUGINS/SPLICE_AI/spliceai_scores.raw.snv.hg19.vcf.gz,indel=/media/jarvis/STORAGE1/VEP_PLUGINS/SPLICE_AI/spliceai_scores.raw.indel.hg19.vcf.gz"
+                    "SpliceAI,snv=/media/jarvis/STORAGE1/VEP_PLUGINS/SPLICE_AI/spliceai_scores.raw.snv.hg19.vcf.gz,indel=/media/jarvis/STORAGE1/VEP_PLUGINS/SPLICE_AI/spliceai_scores.raw.indel.hg19.vcf.gz",
+                    "--plugin",
+                    "AlphaMissense,file=/home/jarvis/.vep/Plugins/AlphaMissense/AlphaMissense_hg19.tsv.gz"
                 ]
             },
             "VEP v.95": {

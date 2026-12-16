@@ -840,6 +840,66 @@ def test_large_browser_sample_requests_pages_and_sends_filters_to_server():
     ''')
 
 
+def test_browser_shows_panel_transcript_and_distinct_annotation_hints():
+    run_loading_js(r'''
+      const makeNode = (tag) => ({
+        tag, classList: {add() {}}, children: [], events: {}, attributes: {}, dataset: {},
+        ownText: '', set textContent(value) {this.ownText = value;},
+        get textContent() {return this.ownText + this.children.map(node => node.textContent).join('');},
+        append(...nodes) {this.children.push(...nodes);},
+        addEventListener(name, callback) {this.events[name] = callback;},
+        setAttribute(name, value) {this.attributes[name] = value;},
+      });
+      document.createElement = makeNode;
+      document.createTextNode = textContent => ({textContent});
+      const row = {variant_id: 1, gene: 'LEGACY', consequence: 'intron_variant', display_annotations: [
+        {gene: 'B', transcript: 'TXB', transcript_type: 'Canonical', impact: 'HIGH', impact_rank: 0,
+          consequence: 'stop_gained', overlaps: true},
+        {gene: 'POLD1', transcript: 'TX-POLD1', transcript_type: 'MANE Select', impact: 'MODIFIER', impact_rank: 3,
+          consequence: 'intron_variant', hgvsc: 'TX-POLD1:c.8+9A>G', overlaps: true,
+          more_severe_transcript: {transcript: 'TX-POLD1-ALT', impact: 'HIGH', consequence: 'stop_gained'}},
+        {gene: 'SPIB', transcript: 'TX-SPIB', impact: 'MODIFIER', impact_rank: 3,
+          consequence: 'upstream_gene_variant', overlaps: false},
+      ]};
+      workspace.filters = {genes: ['pold1', 'SPIB']};
+      const makeCells = Function('viewer', 'workspace', 'item', 'document', `
+        ${htmlHelpers}
+        const genes = selectedAnnotationGenes(workspace);
+        const annotation = displayedAnnotation(item, genes);
+        return ['gene', 'consequence', 'transcript', 'hgvsc'].map(key =>
+          viewer.variantCellNode(workspace, item, key, annotation, genes));
+      `);
+      let [gene, consequence, transcript, hgvs] = makeCells(viewer, workspace, row, document);
+      assert.equal(gene.children.length, 2);
+      assert.equal(gene.children[0].textContent, 'POLD1');
+      const overlap = gene.children[1];
+      assert.equal(overlap.children[0].textContent, 'ⓘ');
+      assert.match(overlap.children[1].textContent, /B · TXB · Canonical · stop_gained · HIGH · fuori pannello/);
+      assert.match(overlap.children[1].textContent, /POLD1 · TX-POLD1 · MANE Select · intron_variant · MODIFIER/);
+      assert.match(overlap.children[1].textContent, /SPIB · TX-SPIB · upstream_gene_variant · MODIFIER · gene vicino/);
+      const alternative = consequence.children[1];
+      assert.equal(alternative.children[0].textContent, '▲');
+      assert.match(alternative.children[1].textContent, /POLD1 · TX-POLD1-ALT · stop_gained · HIGH/);
+      assert.equal(transcript.textContent, 'TX-POLD1');
+      assert.equal(hgvs.textContent, 'c.8+9A>G');
+      workspace.filters.genes = [];
+      [gene, consequence] = makeCells(viewer, workspace, row, document);
+      assert.equal(gene.children[0].textContent, 'B');
+      assert.equal(consequence.children[0].textContent, 'stop_gained');
+      const sameImpact = {...row, display_annotations: row.display_annotations.slice(1)};
+      [gene, consequence] = makeCells(viewer, workspace, sameImpact, document);
+      assert.equal(gene.children.length, 2);
+      assert.equal(gene.children[0].textContent, 'POLD1');
+      assert.equal(gene.children[1].children[0].textContent, 'ⓘ');
+      assert.equal(consequence.children[1].children[0].textContent, '▲');
+      delete sameImpact.display_annotations[0].more_severe_transcript;
+      [gene, consequence] = makeCells(viewer, workspace, sameImpact, document);
+      assert.equal(gene.children[1].children[0].textContent, 'ⓘ');
+      assert.equal(consequence.children.length, 1);
+      assert.equal(consequence.children[0].textContent, 'intron_variant');
+    ''')
+
+
 def test_filters_changed_during_loading_do_not_restart_acquisition_or_hide_the_source_rows():
     run_loading_js(r'''
       let release;

@@ -7,6 +7,8 @@ from helper_next.api.variants import _entry, _entry_database
 from helper_next.core import acmg_classification as classification
 from helper_next.core import acmg_classification_store as saved_classification
 from helper_next.core import acmg_context, acmg_evaluation, acmg_molecular_impact
+from helper_next.core.acmg_evaluator_store import evaluator_results
+from helper_next.core.acmg_digest import digest
 from helper_next.core import acmg_population
 from helper_next.core import acmg_population_preferences
 from helper_next.core import acmg_population_reviews
@@ -87,8 +89,8 @@ def _classification_selection(payload):
 @router.post("/classification/population/evaluate")
 def evaluate_population(payload: dict = Body(...)):
     try:
-        _, identity, _, _ = _classification_selection(payload)
-        result = acmg_evaluation.population_evaluation(identity, fetch=payload.get("fetch_population") is True)
+        run_dir, identity, _, _ = _classification_selection(payload)
+        result = acmg_evaluation.population_evaluation(identity, run_dir=run_dir, fetch=payload.get("fetch_population") is True)
         from helper_next.core.acmg_population_evaluability import build as population_evaluability
         from helper_next.core.acmg_population_chart import build as population_chart
         result["evaluability"] = population_evaluability(result)
@@ -267,23 +269,32 @@ def evaluate_pvs1(payload: dict = Body(...)):
                                                   inheritance=payload.get("inheritance", ""))
             if payload.get("inheritance"):
                 choice = {**choice, "context": selected}
-        if payload.get("prepare_save") is True:
-            try:
-                save_context = _saved_selection(payload, choice=choice)
-            except (OSError, sqlite3.Error, ValueError, KeyError) as exc:
+        prepare_save = payload.get("prepare_save") is True
+        try:
+            save_context = _saved_selection(payload, choice=choice)
+        except (OSError, sqlite3.Error, ValueError, KeyError) as exc:
+            if prepare_save:
                 persistence_error = str(exc)
-        sample, origin, warnings, assessment = acmg_evaluation.prepare_pvs1_input(detail, annotation, choice)
-        # A supplied RNA/product input is already explicit evidence; do not
-        # fetch references or overwrite it with a reference-splicing prediction.
-        impact = None if origin == "EXISTING_PVS1_INPUT" else acmg_molecular_impact.analyze_transcripts(
-            detail, annotation, selected_only=True,
-            record=_entry(payload["run_id"]).get("record") if payload.get("run_id") else None)
-        response = acmg_evaluation.pvs1_response(sample, origin, warnings, assessment, impact, policy=payload.get("policy", "STANDARD"), strength=strength)
-        response["molecular_impact"] = _public_impact(impact)
+        policy = payload.get("policy", "STANDARD")
+
+        def calculate():
+            return _calculate_pvs1(detail, annotation, choice, policy, payload["run_id"])
+
         if save_context:
+            run_dir, identity, signature = save_context
+            cache_identity = {**identity, "calculator_policy": policy}
+            cache_signature = digest([signature, "pvs1-calculator:1", acmg_molecular_impact.reference_settings()])["value"]
+            with evaluator_results(run_dir, [cache_identity]) as results:
+                cached = results.evaluate(("PVS1",), cache_identity, cache_signature, calculate,
+                                          valid=lambda result: saved_pvs1.file_states(result["files"]) == result["files"],
+                                          cacheable=lambda result: result["cacheable"])
+        else:
+            cached = calculate()
+        response = acmg_evaluation.pvs1_override(cached["response"], strength)
+        if prepare_save and save_context:
             try:
-                run_dir, identity, signature = save_context
                 snapshot = saved_pvs1.compact_snapshot(response, annotation)
+                snapshot["reference_files"].update(cached["files"])
                 selection = {key: payload.get(key) for key in ("run_id", "sample_id", "variant_id", "annotation_id", "transcript", "context_id")}
                 selection["interpretation_context"] = choice["context"] if choice else None
                 response["evaluation_id"] = saved_pvs1.remember(run_dir, selection, identity, signature, snapshot)
@@ -297,3 +308,17 @@ def evaluate_pvs1(payload: dict = Body(...)):
         raise HTTPException(status_code=400, detail=str(exc))
     except (OSError, sqlite3.Error) as exc:
         raise HTTPException(status_code=409, detail=str(exc))
+
+
+def _calculate_pvs1(detail, annotation, choice, policy, run_id):
+    sample, origin, warnings, assessment = acmg_evaluation.prepare_pvs1_input(detail, annotation, choice)
+    # Explicit product evidence already supplies the molecular input.
+    impact = None if origin == "EXISTING_PVS1_INPUT" else acmg_molecular_impact.analyze_transcripts(
+        detail, annotation, selected_only=True, record=_entry(run_id).get("record"))
+    response = acmg_evaluation.pvs1_response(sample, origin, warnings, assessment, impact, policy=policy)
+    response["molecular_impact"] = _public_impact(impact)
+    selected = next((row for row in (impact or {}).get("transcripts", ()) if row.get("selected")), {})
+    status = (selected.get("provenance") or {}).get("source_status")
+    files = acmg_molecular_impact.reference_files(detail, annotation, selected.get("transcript")) if impact else {}
+    return dict(response=response, files=files,
+                cacheable=status not in {"ERROR", "UNREACHABLE", "AVAILABLE"})
