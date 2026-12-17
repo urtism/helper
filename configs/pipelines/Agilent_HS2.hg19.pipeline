@@ -401,7 +401,13 @@
                     "--plugin",
                     "SpliceAI,snv=/media/jarvis/STORAGE1/VEP_PLUGINS/SPLICE_AI/spliceai_scores.raw.snv.hg19.vcf.gz,indel=/media/jarvis/STORAGE1/VEP_PLUGINS/SPLICE_AI/spliceai_scores.raw.indel.hg19.vcf.gz",
                     "--plugin",
-                    "AlphaMissense,file=/home/jarvis/.vep/Plugins/AlphaMissense/AlphaMissense_hg19.tsv.gz"
+                    "MaxEntScan,/home/jarvis/.vep/Plugins/MaxEntScan/fordownload",
+                    "--plugin",
+                    "AlphaMissense,file=/home/jarvis/.vep/Plugins/AlphaMissense/AlphaMissense_hg19.tsv.gz",
+                    "--plugin",
+                    "CADD,/media/jarvis/STORAGE1/VEP_PLUGINS/CADD/hg19/whole_genome_SNVs.tsv.gz",
+                    "--plugin",
+                    "REVEL,file=/media/jarvis/STORAGE1/VEP_PLUGINS/REVEL/v1.3/revel.hg19.tsv.gz"
                 ]
             },
             "VEP v.95": {
